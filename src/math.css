@@ -1,0 +1,24 @@
+/* ---------- 수학의숲: 분수·그림·숫자 키패드 ---------- */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .12em;line-height:1.08;font-size:.9em;font-weight:800}
+.fr i{font-style:normal;padding:0 .22em;min-width:.8em;text-align:center}
+.fr i:first-child{border-bottom:2px solid currentColor}
+.mx{display:inline-flex;align-items:center;gap:.04em;white-space:nowrap}
+.q-text .qfig{display:block;margin:10px auto 2px;max-width:100%;height:auto;background:#fff;border-radius:12px;border:1.5px solid #d6e2f3}
+.q-text .seq{margin:10px 0 2px;padding:10px 14px;background:#eef5fd;border-radius:12px;font-size:20px;letter-spacing:.5px;text-align:center}
+.q-text table.ctab{margin:10px auto 2px;border-collapse:collapse;font-size:15px;background:#fff}
+.ctab th,.ctab td{border:1.5px solid #9fb6d8;padding:6px 12px;text-align:center}
+.ctab th{background:#e3eefb;font-weight:800}
+.q-opt .fr{font-size:1em}
+.q-tag{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:9px;background:rgba(255,255,255,.22);font-size:11.5px;font-weight:700}
+.ans-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ans-row .q-input{margin:0;flex:1;font-size:22px;font-weight:800;letter-spacing:.5px}
+.ans-row .unit{font-size:19px;font-weight:900;color:#35507a;min-width:30px}
+.ans-prev{min-height:34px;font-size:22px;text-align:center;color:#35507a;margin-bottom:6px}
+.npad{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:6px;user-select:none;touch-action:manipulation}
+.npad button{height:52px;border-radius:12px;background:#fff;border:1.5px solid #b9cbe6;box-shadow:0 2px 0 #a8bcdc;font-size:22px;font-weight:800;color:#1e2b4d}
+.npad button:active{transform:translateY(2px);box-shadow:none;background:#dbe8fb}
+.npad .fn{background:#d3e1f5;font-size:16px}
+.npad .ok{background:linear-gradient(180deg,#7cc0f5,#4a96e0);color:#fff;border-color:#3b82d6;font-size:18px}
+.wnote{margin:6px 0 10px;padding:8px 12px;border-radius:10px;background:#eef8f0;color:#256b45;font-weight:700;font-size:14px}
+.modal:has(.npad) #cs{display:none}
+.wexp{line-height:1.7;margin:4px 0 14px;word-break:keep-all;font-size:15px}

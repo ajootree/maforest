@@ -1,0 +1,6 @@
+.DS_Store
+Thumbs.db
+assets/web/
+src/art.js
+src/bgm.js
+src/ox.js
