@@ -127,3 +127,30 @@ table.vl td.vl-q{color:#1e2b4d}
 /* 분수 분수: 분수 카드가 퐁퐁 */
 .fpop{transform-box:fill-box;transform-origin:center;animation:fpop 2.8s ease-in-out infinite}
 @keyframes fpop{0%{transform:translateY(6px) scale(.55);opacity:0}18%{opacity:1}55%{transform:translateY(-9px) scale(1)}85%{opacity:1}100%{transform:translateY(3px) scale(.85);opacity:0}}
+/* 📈 학습 현황판 */
+.modal.dash{width:min(980px,96vw)}
+.db-date{font-size:14px;color:#55678f;font-weight:700;margin-left:8px}
+.db-tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
+.db-tiles.sm{grid-template-columns:repeat(4,1fr)}
+.db-t{background:#fff;border:1.5px solid #d6e2f3;border-radius:14px;padding:10px 6px;text-align:center}
+.db-t b{display:block;font-size:22px;color:#1e2b4d}.db-t small{font-size:12.5px;color:#55678f;font-weight:700}
+.db-sec{font-weight:900;color:#1f3d6b;margin:12px 0 6px}
+.db-zones{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.db-z{background:#fff;border:1.5px solid #d6e2f3;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+.db-z span{font-size:13px;color:#55678f;font-weight:700}
+.db-bar{display:inline-block;width:100%;max-width:140px;height:8px;border-radius:4px;background:#e2e8f0;overflow:hidden;vertical-align:middle}
+.db-bar i{display:block;height:100%;border-radius:4px}
+.db-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.db-tip{padding:7px 10px;border-radius:10px;background:#f1f5fb;margin-bottom:5px;font-weight:800;font-size:14px}
+.db-tip.ok{background:#e6f8ef;color:#1f7a4c}.db-tip.no{background:#fff0f0;color:#b42318}
+.db-tip small{font-weight:600;opacity:.8;margin-left:4px}
+.db-days{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;height:110px;align-items:end;background:#fff;border:1.5px solid #d6e2f3;border-radius:12px;padding:8px}
+.db-days div{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.db-days i{display:block;width:70%;min-height:2px;background:#60a5fa;border-radius:4px 4px 0 0}
+.db-days small{font-size:10px;color:#7a8bb0;margin-top:3px}.db-days b{position:absolute;top:0;font-size:11px;color:#1e2b4d}
+.db-all{margin-top:10px}.db-all summary{cursor:pointer;font-weight:800;color:#35507a}
+.db-tab{width:100%;border-collapse:collapse;margin-top:6px;font-size:13.5px}
+.db-tab th,.db-tab td{padding:5px 6px;border-bottom:1px solid #e2e8f0;text-align:left}
+.db-tab tr.cur td{background:#f8fbff;font-weight:700}
+.db-btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.db-note{font-size:12.5px;color:#55678f;margin-top:8px}

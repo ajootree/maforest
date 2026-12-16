@@ -24,7 +24,7 @@ function defState(){
     night:true,
     stats:{sells:0, crafts:{bead:0,potion:0,block:0,cloth:0}, gen:{lantern:0,windmill:0}, harvest:0, bulk:0, fert:0,
       stars:0, starStreak:0, starBest:0, nightQuiz:0, balloons:0, cones:0, chal:0, chalBest:0, chalFirstFail:0, wordOK:0,
-      arcade:0, arcBest:0, painted:0, correct:0, zoneBest:0, cropKinds:{}, topic:{}, scaf:0, guide:0, guidePerfect:0, comeback:0, fracBox:0, down:0, zStreak:{}, guideKinds:{}, arcTop:{}},
+      arcade:0, arcBest:0, painted:0, correct:0, zoneBest:0, cropKinds:{}, topic:{}, scaf:0, guide:0, guidePerfect:0, comeback:0, fracBox:0, down:0, zStreak:{}, guideKinds:{}, arcTop:{}, tTry:{}, wordTry:0, days:{}},
     treeLit:false, ending:0, treeDeco:{orn:[], lights:null}, achs:{}, achSeen:{},
     introSeen:false, pad:{}, uid:1, zoom:1, panX:0, panY:0
   };
@@ -1093,6 +1093,7 @@ function askZone(){
   m.querySelector('#qexit').onclick = () => m.close();
   scratchPad(m, 'z' + session.zone, z.pad);
   const judge = ok => {
+    logTry(q.tid, ok);
     if(ok){
       sndOK(); const zone = session.zone; ladderRight();
       { const id = q.tid || ''; S.stats.topic = S.stats.topic || {}; if(id.startsWith('S:')) S.stats.scaf++; else if(id) S.stats.topic[id] = (S.stats.topic[id] || 0) + 1;
@@ -1154,7 +1155,7 @@ function askGuide(){
   };
   const submit = () => {
     if(busy) return; if(box.empty()) return toast('칸을 눌러 수를 써 주세요', 'warn');
-    const st = gd.steps[i], ok = (TEST_EASY && box.testOne()) || Number(box.text()) === Number(st.v); busy = true;
+    const st = gd.steps[i], ok = (TEST_EASY && box.testOne()) || Number(box.text()) === Number(st.v); busy = true; logDay();
     const h = $m('#ghint');
     if(ok){ sndOK(); h.className = 'g-hint ok'; h.innerHTML = `⭕ 맞아요! ${st.v}`; }
     else { sndNo(); miss++; h.className = 'g-hint no'; h.innerHTML = `❌ 정답은 <b>${st.v}</b>예요. ${st.hint}`; }
@@ -1175,6 +1176,12 @@ function askGuide(){
   document.addEventListener('keydown', onKey);
   show();
 }
+// ---------- 학습 기록 (현황판용) ----------
+// 주제별로 푼 횟수(tTry)와 맞힌 수(topic), 날짜별로 푼 문제 수(days, 최근 60일)
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+function logDay(){ const D = S.stats.days = S.stats.days || {}, t = today(); D[t] = (D[t] || 0) + 1;
+  const ks = Object.keys(D).sort(); while(ks.length > 60) delete D[ks.shift()]; }
+function logTry(tid){ logDay(); if(!tid || /^[SG]:/.test(tid)) return; const T = S.stats.tTry = S.stats.tTry || {}; T[tid] = (T[tid] || 0) + 1; }
 function explain(q, next){
   const wk = q.scaf ? '' : WORK.show(q.wk);
   const m = modal(`<h2>❌ 아쉬워요!</h2><p style="font-size:15px;margin-bottom:8px">정답: <b>${q.o[q.a]}</b></p>${wk}<div class="${wk ? 'exp-small' : ''}" style="line-height:1.7;margin-bottom:14px;word-break:keep-all">${q.exp}</div><button class="mbtn" id="nx">다음 문제 ▶</button>`, '', () => { if(next && !m._n) { session = null; render(); } });
@@ -1970,6 +1977,7 @@ function startChallenge(){
       if(TEST_EASY && box.testOne()){ var r = {ok:true}; }
       else { if(box.missing()) return toast('분자와 분모를 모두 써 주세요', 'warn'); var r = MATH.check(box.text(), q); }
       if(r.bad) return toast('답을 다시 확인해 주세요', 'warn');
+      S.stats.wordTry = (S.stats.wordTry || 0) + 1; logDay();
       m.remove(); document.removeEventListener('keydown', onKey);
       if(r.ok){ score++; S.stats.wordOK++; if(q.kind === 'frac') S.stats.fracBox++; S.gold += 30; sndOK(); toast(r.note ? `⭕ ${r.note} 🪙30` : '⭕ 정답! 🪙30', '', r.note ? 4500 : 2600); first = false; afterChange(false); ask(); }
       else {
@@ -2529,7 +2537,7 @@ function init(){
   fixSizes();
   setupResTokens(); loadArt(); startIconize();
   document.querySelectorAll('#rail [data-go]').forEach(b => b.onclick = () => { closeModals(); go(b.dataset.go); });
-  document.querySelectorAll('#rail [data-open]').forEach(b => b.onclick = () => { closeModals(); ({build:openBuild, shop:openShop, bag:openBag, ach:openAch, set:openSettings})[b.dataset.open](); });
+  document.querySelectorAll('#rail [data-open]').forEach(b => b.onclick = () => { closeModals(); ({build:openBuild, shop:openShop, bag:openBag, ach:openAch, set:openSettings, dash:learnDash})[b.dataset.open](); });
   $('#btn-edit').onclick = () => { if(screen !== 'forest') go('forest'); setEdit(!editMode); };
   // 밤·낮은 자동으로 바뀌어요. 표시만 하고, 누르면 안내
   ['#tg-night','#tg-day'].forEach(id => $(id).onclick = () => nightLock() ? toast('🌙 지금은 별이 반짝이는 밤이에요. 별똥별 퀘스트를 마치면 낮과 밤이 바뀌기 시작해요') : toast('🌙☀️ 밤과 낮은 시간이 지나면 저절로 바뀌어요. 낮에는 온실 채소가 2배 빨리 자라고, 밤에는 별똥별 OX 퀴즈가 떨어져요'));
