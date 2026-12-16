@@ -935,9 +935,15 @@ function bulkHarvest(){
 let session = null;
 // ⚠️ 임시 테스트 모드: 객관식 정답은 항상 1번, 주관식은 1을 써도 정답. 배포 전에 false로!
 const TEST_EASY = true;
-function shuffledQ(q){ const idx = TEST_EASY ? [q.a, ...q.o.map((_,i)=>i).filter(i => i !== q.a)] : q.o.map((_,i)=>i).sort(()=>Math.random()-.5); return {q:q.q, o:idx.map(i=>q.o[i]), a:idx.indexOf(q.a), exp:q.exp, tag:q.tag, tid:q.tid}; }
+function shuffledQ(q){ const idx = TEST_EASY ? [q.a, ...q.o.map((_,i)=>i).filter(i => i !== q.a)] : q.o.map((_,i)=>i).sort(()=>Math.random()-.5); return {q:q.q, o:idx.map(i=>q.o[i]), a:idx.indexOf(q.a), exp:q.exp, tag:q.tag, tid:q.tid, wk:q.wk, scaf:q.scaf}; }
 // 문제는 math.js가 숫자를 바꿔 가며 그때그때 새로 만들어요
-function nextQ(zone, id){ return shuffledQ(MATH.quiz(zone, id)); }
+// id가 'S:주제'면 그 주제의 단계 문제(work.js)를 내요
+function nextQ(zone, id){
+  if(id && id.startsWith('S:')){ const base = id.slice(2), sq = WORK.scaffold(base), t = MATH.topic(base);
+    if(sq){ sq.tag = t ? `${t.g} · ${t.n}` : ''; sq.tid = id; return shuffledQ(sq); }
+    id = base; }
+  return shuffledQ(MATH.quiz(zone, id));
+}
 // 돌발 퀴즈는 OX
 function nextOX(zone){ const x = MATH.ox(zone), a = TEST_EASY ? 0 : (x.truth ? 0 : 1); return {ox:true, q:x.q, o:['O (맞아요)','X (아니에요)'], a, exp:x.exp}; }
 const STREAK_GOLD = 10; // 구역 퀴즈 5연속 정답마다 골드
@@ -947,7 +953,11 @@ function startZoneQuiz(zone){ session = {zone, streak:0, solved:0, got:0, gold:0
 function ladderWrong(T){
   const s = session; s.fails[T] = (s.fails[T]||0) + 1;
   if(s.fails[T] >= 3){ s.drill = s.path.pop() || null; s.mode = s.drill ? 'up' : ''; return; } // 같은 주제를 세 번 틀리면 넘어가요
-  const pre = ((MATH.topic(T)||{}).pre || []).filter(id => MATH.G[id]);
+  const base = T.replace(/^S:/, '');
+  // 1단계: 같은 유형의 단계 문제(세로셈 한 칸 채우기)로 과정 짚기
+  if(!T.startsWith('S:') && WORK.has(base) && s.path.length < 3){ if(s.path[s.path.length-1] !== T) s.path.push(T); s.drill = 'S:' + base; s.mode = 'scaf'; return; }
+  // 2단계: 먼저 알아야 할 주제로 내려가기
+  const pre = ((MATH.topic(base)||{}).pre || []).filter(id => MATH.G[id]);
   if(pre.length && s.path.length < 3){ if(s.path[s.path.length-1] !== T) s.path.push(T); s.drill = pre[Math.floor(Math.random()*pre.length)]; s.mode = 'down'; }
   else { s.drill = T; s.mode = 'again'; }
 }
@@ -957,7 +967,7 @@ function ladderRight(){
 }
 function askZone(){
   const z = ZONES[session.zone], q = nextQ(session.zone, session.drill);
-  const lad = {down:'<i class="q-lad down">🌱 기초 다지기</i>', up:'<i class="q-lad up">🔁 다시 도전</i>', again:'<i class="q-lad up">🔁 한 번 더</i>'}[session.mode] || '';
+  const lad = (session.drill && session.drill.startsWith('S:')) ? '<i class="q-lad down">🪜 한 단계씩</i>' : {scaf:'<i class="q-lad down">🪜 한 단계씩</i>', down:'<i class="q-lad down">🌱 기초 다지기</i>', up:'<i class="q-lad up">🔁 다시 도전</i>', again:'<i class="q-lad up">🔁 한 번 더</i>'}[session.mode] || '';
   const m = modal(`<div class="q-meta" style="--zbg:${z.bg}"><span>${z.e} ${z.name}<i class="q-tag">${q.tag||z.unit}</i>${lad}</span><span>🔥 연속 ${session.streak} · 이번에 ${RES[z.res].e}${session.got} 🪙${session.gold}</span></div>
     <div class="q-text">${q.q}</div><div class="q-opts">${q.o.map((o,i)=>`<button class="q-opt" data-i="${i}"><i class="ol">${'ABCD'[i]}</i>${o}</button>`).join('')}</div>
     <div class="row" style="margin-top:14px"><span class="spacer"></span><button class="mbtn sub" id="qexit">🚪 그만 풀기</button></div>`, 'quiz', () => { session = null; render(); });
@@ -983,7 +993,8 @@ function askZone(){
   });
 }
 function explain(q, next){
-  const m = modal(`<h2>❌ 아쉬워요!</h2><p style="font-size:15px;margin-bottom:8px">정답: <b>${q.o[q.a]}</b></p><p style="line-height:1.7;margin-bottom:14px;word-break:keep-all">${q.exp}</p><button class="mbtn" id="nx">다음 문제 ▶</button>`, '', () => { if(next && !m._n) { session = null; render(); } });
+  const wk = q.scaf ? '' : WORK.show(q.wk);
+  const m = modal(`<h2>❌ 아쉬워요!</h2><p style="font-size:15px;margin-bottom:8px">정답: <b>${q.o[q.a]}</b></p>${wk}<div class="${wk ? 'exp-small' : ''}" style="line-height:1.7;margin-bottom:14px;word-break:keep-all">${q.exp}</div><button class="mbtn" id="nx">다음 문제 ▶</button>`, '', () => { if(next && !m._n) { session = null; render(); } });
   m.querySelector('#nx').onclick = () => { m._n = true; m.remove(); next && next(); };
 }
 
@@ -1589,7 +1600,7 @@ function startChallenge(){
       if(r.ok){ score++; S.stats.wordOK++; S.gold += 30; sndOK(); toast(r.note ? `⭕ ${r.note} 🪙30` : '⭕ 정답! 🪙30', '', r.note ? 4500 : 2600); first = false; afterChange(false); ask(); }
       else {
         sndNo(); lives--; if(first){ S.stats.chalFirstFail++; first = false; }
-        const mm = modal(`<h2>❌ 아쉬워요</h2><p style="font-size:16px;margin-bottom:6px">정답: <b>${MATH.show(q)} ${q.unit}</b></p><p class="wexp">${q.exp}</p><button class="mbtn" id="nx">${lives>0?'계속하기':'결과 보기'}</button>`, '', () => {});
+        const mm = modal(`<h2>❌ 아쉬워요</h2><p style="font-size:16px;margin-bottom:6px">정답: <b>${MATH.show(q)} ${q.unit}</b></p>${WORK.show(q.wk)}<p class="wexp${q.wk ? ' exp-small' : ''}">${q.exp}</p><button class="mbtn" id="nx">${lives>0?'계속하기':'결과 보기'}</button>`, '', () => {});
         mm.querySelector('#nx').onclick = () => { mm.remove(); if(lives > 0) ask(); else finish(); };
       }
     };

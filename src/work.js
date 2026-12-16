@@ -1,0 +1,289 @@
+// =====================================================================
+//  모여봐요 수학의숲 — 세로셈·단계별 풀이 (수학익힘 스타일)
+//  1) 풀이 보기: 틀렸을 때 그 문제의 숫자로 세로셈/계산 과정을 네모 칸에 그려 보여 줘요.
+//  2) 단계 문제(비계): 같은 과정에서 한 칸만 '?'로 비워 "□ 안에 알맞은 수는?"을 물어요.
+//     틀리면 이전 학년 개념으로 바로 내려가지 않고, 먼저 이 단계 문제로 과정을 짚어요.
+//  유형마다 make(숫자 만들기), view(그리기, 숨길 칸), parts(물어볼 칸), tip(한 줄 요령)이 있어요.
+// =====================================================================
+const WORK = (() => {
+const {F, fr, H, decStr} = MATH;
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pk = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => { const a = arr.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const gcd = (a, b) => { while(b){ [a, b] = [b, a % b]; } return a; };
+const lcm = (a, b) => a / gcd(a, b) * b;
+const N = n => Number(n).toLocaleString('ko-KR');
+
+// ---------- 칸 ----------
+// 글자 하나가 한 칸: 숫자, ' '(빈칸), '?'(물어보는 칸), '_'(아직 안 채운 칸), 'o'(자리 맞춤용 흐린 0), '.'(앞 칸 오른쪽 아래 소수점)
+function tk(s){
+  const out = [];
+  for(const ch of String(s)){
+    if(ch === '.'){ if(out.length) out[out.length - 1].dot = 1; continue; }
+    out.push(ch === ' ' ? {v: ''} : ch === '?' ? {tg: 1} : ch === '_' ? {bx: 1} : ch === 'o' ? {v: '0', f: 1} : {v: ch});
+  }
+  return out;
+}
+const Q = s => String(s).replace(/\d/g, '?');   // 물어보는 칸
+const E = s => String(s).replace(/\d/g, '_');   // 아직 안 채운 칸
+const BQ = '<span class="bxq">?</span>', BE = '<span class="bxe"></span>';
+// 계산 과정의 값: 순서상 물어보는 값은 ?, 그 뒤 값은 빈 네모, 앞 값은 그대로
+const slot = (i, k, v) => k === null || k === undefined || i < k ? v : i === k ? BQ : BE;
+const rowv = (i, k, s) => k === null || k === undefined || i < k ? String(s) : i === k ? Q(s) : E(s);
+
+// rows: {t, end(오른쪽 끝 칸, 기본 맨 끝), op(왼쪽 기호), left(나누는 수), line(true: 아래 줄 전체, 'own': 쓴 칸만), br(나눗셈 기호), note}
+function grid(rows, cols){
+  const R = rows.map(r => Object.assign({}, r, {k: tk(r.t)}));
+  cols = cols || Math.max(...R.map(r => r.end || r.k.length));
+  let h = '<table class="vc"><tbody>';
+  R.forEach(r => {
+    const end = r.end || cols, st = end - r.k.length;
+    h += `<tr><td class="vc-g${r.line === true ? ' vc-u' : ''}">${r.left !== undefined ? r.left : (r.op || '')}</td>`;
+    for(let c = 0; c < cols; c++){
+      const t = c >= st && c < end ? r.k[c - st] : null, cl = [];
+      if(r.line === true || (r.line === 'own' && t)) cl.push('vc-u');
+      if(r.br && t){ cl.push('vc-b'); if(c === st) cl.push('vc-bl'); }
+      if(t){ if(t.tg) cl.push('vc-q'); if(t.bx) cl.push('vc-e'); if(t.f) cl.push('vc-f'); if(t.dot) cl.push('vc-d'); }
+      h += `<td class="${cl.join(' ')}">${t ? (t.tg ? '?' : t.v || '') : ''}</td>`;
+    }
+    h += `<td class="vc-n">${r.note || ''}</td></tr>`;
+  });
+  return h + '</tbody></table>';
+}
+const steps = lines => `<div class="wk-st">${lines.map(l => `<div>${l}</div>`).join('')}</div>`;
+const fx = (int, p) => { if(!p) return String(int); const s = String(int).padStart(p + 1, '0'); return s.slice(0, -p) + '.' + s.slice(-p); };
+const fade0 = s => s.includes('.') ? s.replace(/0+$/, m => 'o'.repeat(m.length)) : s; // 소수 끝의 0은 흐리게
+
+// ---------- 유형 ----------
+const T = {};
+
+// (세 자리) × (두 자리)
+function mulRows(a, b, k){
+  const o = b % 10, t = Math.floor(b / 10), rows = [{t: a}, {t: b, op: '×', line: true}];
+  if(t === 0){ rows.push({t: rowv(0, k, a * b)}); return rows; }
+  rows.push({t: rowv(0, k, a * o), note: `← ${a} × ${o}`});
+  rows.push({t: rowv(1, k, a * t) + 'o', note: `← ${a} × ${t * 10}`, line: true});
+  rows.push({t: rowv(2, k, a * b), note: '← 두 줄을 더해요'});
+  return rows;
+}
+T.mul = {
+  make: () => { const b = ri(12, 49); return b % 10 ? {a: ri(112, 489), b} : null; },
+  view: (p, k) => grid(mulRows(p.a, p.b, k)),
+  parts: ({a, b}) => { const o = b % 10, t = Math.floor(b / 10);
+    return [{k: 0, v: a * o, w: [a * o + a, a * o - a, a * t, a * o + 10]},
+            {k: 1, v: a * t, w: [a * t * 10, a * o, a * t + a, a * t - a], ask: '회색 0은 한 칸 옮겨 쓴 자리를 나타내요. ?에 들어갈 수는?'},
+            {k: 2, v: a * b, w: [a * o + a * t, a * b + 100, a * b - 100, a * b + 10]}]; },
+  tip: () => '십의 자리 숫자를 곱할 때는 한 칸 왼쪽으로 옮겨 써요(끝에 0이 있는 것과 같아요).'
+};
+
+// (세 자리) ÷ (두 자리)
+function divRows(a, b, k){
+  const D = String(a).split('').map(Number), n = D.length, q = Math.floor(a / b);
+  const body = []; let cur = 0, started = false, rem = null, idx = 1; // idx: 0=몫, 1.. 과정 순서
+  for(let i = 0; i < n; i++){
+    cur = cur * 10 + D[i];
+    if(rem) { rem.t = String(cur); rem.end = i + 1; }
+    if(!started && cur < b && i < n - 1) continue;
+    started = true; const qd = Math.floor(cur / b);
+    if(qd === 0) continue;
+    if(rem) rem.ord = idx++;
+    const pr = {t: String(qd * b), end: i + 1, line: 'own', ord: idx++, note: `← ${b} × ${qd}`};
+    body.push(pr); cur -= qd * b; rem = {t: String(cur), end: i + 1}; body.push(rem);
+  }
+  rem.ord = idx++;
+  // 몫(0번) 먼저, 그다음 과정 순서대로
+  const rows = [{t: rowv(0, k, q), end: n}, {t: a, left: b, br: true}];
+  body.forEach(r => rows.push(Object.assign({}, r, {t: rowv(r.ord, k, r.t), note: k !== undefined && k !== null && r.ord >= k ? '' : r.note})));
+  return {rows, last: rem.ord, m1: 1};
+}
+T.div = {
+  make: () => { const b = ri(12, 35), q = ri(11, 29), r = ri(1, b - 1), a = b * q + r; return a >= 100 && a <= 999 ? {a, b} : null; },
+  view: (p, k) => grid(divRows(p.a, p.b, k).rows),
+  parts: ({a, b}) => { const q = Math.floor(a / b), r = a % b, L = divRows(a, b).last;
+    const D = String(a).split('').map(Number); let cur = 0, i = 0; while(cur < b){ cur = cur * 10 + D[i++]; } const m1 = Math.floor(cur / b) * b;
+    return [{k: 0, v: q, w: [q + 1, q - 1, q + 10, q * 10], ask: '몫은?'},
+            {k: 1, v: m1, w: [m1 + b, m1 - b, cur, m1 + 1]},
+            {k: L, v: r, w: [r + b, Math.abs(b - r), r + 1, r === 1 ? 2 : r - 1], ask: '나머지는?'}]; },
+  tip: () => '나머지는 언제나 나누는 수보다 작아야 해요. 크면 몫을 1 크게 해 봐요.'
+};
+
+// 소수의 곱셈: 자연수처럼 곱하고 → 소수점 옮기기
+T.decmul = {
+  make: () => { const t = ri(1, 3); let a, p1, b, p2;
+    if(t === 1){ a = ri(12, 99); p1 = ri(1, 2); b = ri(2, 9); p2 = 0; }
+    else if(t === 2){ a = ri(2, 39); p1 = 1; b = ri(2, 9); p2 = 1; }
+    else { a = ri(11, 99); p1 = pk([1, 2]); b = ri(11, 49); p2 = 1; }
+    return a % 10 && b % 10 ? {a, p1, b, p2} : null; },
+  view: ({a, p1, b, p2}, k) => {
+    // k: 숫자면 왼쪽 자연수 곱셈의 줄, 'pl' 자리 수, 'dec' 소수 곱, null 모두 보기
+    const P = a * b, pl = p1 + p2, nat = typeof k === 'number';
+    const left = grid(mulRows(a, b, nat ? k : null));
+    const plH = k === 'pl' ? BQ : nat ? BE : `<b>${pl}</b>`;
+    const decT = k === 'dec' ? '?' : (nat || k === 'pl') ? '_' : fade0(fx(P, pl)); // 소수점 위치가 드러나지 않게 한 칸으로
+    const right = grid([{t: fx(a, p1)}, {t: fx(b, p2), op: '×', line: true}, {t: decT}]);
+    return `<div class="wk-row">${left}<div class="wk-arr">→<small>소수점<br>찍기</small></div>${right}</div>` +
+      `<div class="wk-cap">소수점 아래 자리 수: ${p1}자리 + ${p2}자리 = ${plH}자리</div>`;
+  },
+  parts: ({a, p1, b, p2}) => { const P = a * b, pl = p1 + p2, d = n => decStr(F(P, 10 ** n));
+    const ps = [{k: 'pl', v: pl, w: [pl + 1, Math.max(p1, p2), pl - 1 || 3, p1 * p2 || 4], ask: '소수점 아래 자리 수의 합 ?는?'},
+                {k: 'dec', v: d(pl), w: [d(pl - 1), d(pl + 1), d(Math.max(0, pl - 2)), d(pl + 2)], ask: '자연수의 곱을 보고 소수점을 찍어요. ?에 알맞은 수는?'}];
+    if(b >= 10) ps.push({k: 2, v: P, w: [a * (b % 10) + a * Math.floor(b / 10), P + 100, P - 10, P + 10], ask: '먼저 소수점이 없다고 생각하고 곱해요. ?에 알맞은 수는?'});
+    else ps.push({k: 0, v: P, w: [P + 10, P - 10, P + a, P - a], ask: '먼저 소수점이 없다고 생각하고 곱해요. ?에 알맞은 수는?'});
+    return ps; },
+  tip: () => '소수점이 없다고 생각하고 곱한 뒤, 두 수의 소수점 아래 자리 수를 더한 만큼 소수점을 왼쪽으로 옮겨요.'
+};
+
+// 소수의 덧셈·뺄셈: 소수점끼리 맞추기
+T.decadd = {
+  make: () => { const A = ri(11, 99), B = ri(101, 999); if(A % 10 === 0 || B % 10 === 0) return null;
+    const pa = 1, pb = 2, x = A * 10, y = B, add = Math.random() < .5;
+    if(!add && x === y) return null; return {A, pa, B, pb, add}; },
+  view: ({A, pa, B, pb, add}, k) => {
+    const m = Math.max(pa, pb), x = A * 10 ** (m - pa), y = B * 10 ** (m - pb);
+    let top = {I: x, s: fx(A, pa) + 'o'.repeat(m - pa)}, bot = {I: y, s: fx(B, pb) + 'o'.repeat(m - pb)};
+    if(!add && x < y) [top, bot] = [bot, top];
+    const R = add ? x + y : top.I - bot.I, rs = fx(R, m);
+    return grid([{t: top.s}, {t: bot.s, op: add ? '+' : '−', line: true}, {t: k === 'r' ? Q(rs) : fade0(rs)}]) +
+      `<div class="wk-cap">소수점끼리 세로로 맞춰요. 빈자리(흐린 0)는 0이 있다고 생각해요.</div>`;
+  },
+  parts: ({A, pa, B, pb, add}) => { const x = A * 10, y = B, R = add ? x + y : Math.abs(x - y), d = n => decStr(F(n, 100));
+    return [{k: 'r', v: d(R), w: [add ? d(A + B) : d(Math.abs(A - B)), d(R + 10), d(Math.abs(R - 10)), d(R + 100)]}]; },
+  tip: () => '소수점끼리 맞춰 쓰고 같은 자리끼리 계산해요.'
+};
+
+// 최대공약수·최소공배수: 공약수로 나누기(사다리)
+const PR = [2, 3, 5, 7];
+function ladder(a, b){ const st = []; let x = a, y = b;
+  for(;;){ const p = PR.find(p => x % p === 0 && y % p === 0); if(!p) break; st.push([p, x, y]); x /= p; y /= p; }
+  return {st, x, y}; }
+T.gcdlcm = {
+  make: () => { const g = pk([4, 6, 8, 9, 10, 12, 14, 15, 18]), x = ri(2, 7), y = ri(2, 7); return x !== y && gcd(x, y) === 1 ? {a: g * x, b: g * y} : null; },
+  view: ({a, b}, k) => {
+    const {st, x, y} = ladder(a, b), g = gcd(a, b), L = lcm(a, b), ps = st.map(s => s[0]);
+    // 순서: 0 첫 몫(둘째 줄 왼쪽 수), 1 최대공약수, 2 최소공배수. 0을 물으면 그 뒤 칸은 빈 네모
+    const rows = st.map(s => [s[0], s[1], s[2]]).concat([[null, x, y]]);
+    let h = '<table class="vl"><tbody>';
+    rows.forEach((r, i) => { const last = r[0] === null;
+      const cell = (v, j) => k === 0 && i >= 1 ? (i === 1 && j === 0 ? BQ : BE) : v;
+      h += `<tr><td class="vl-g">${last ? '' : r[0]}</td><td class="${last ? 'vl-q' : 'vl-n vl-b'}">${cell(r[1], 0)}</td><td class="${last ? 'vl-q' : 'vl-n'}">${cell(r[2], 1)}</td></tr>`; });
+    h += '</tbody></table>';
+    return `<div class="wk-row">${h}</div>` + steps([`최대공약수: ${ps.join(' × ')} = ${slot(1, k, g)}`, `최소공배수: ${[...ps, x, y].join(' × ')} = ${slot(2, k, L)}`]);
+  },
+  parts: ({a, b}) => { const {st, x} = ladder(a, b), g = gcd(a, b), L = lcm(a, b), first = st.length > 1 ? st[1][1] : x;
+    return [{k: 0, v: first, w: [first * st[0][0], a - st[0][0], first + 1, first * 2]},
+            {k: 1, v: g, w: [L, st[0][0], g * 2, a * b]},
+            {k: 2, v: L, w: [a * b, g, L * 2, L + g]}]; },
+  tip: () => '두 수를 공약수로 더 나눌 수 없을 때까지 나눠요. 왼쪽 수를 모두 곱하면 최대공약수, 왼쪽 수와 맨 아래 수를 모두 곱하면 최소공배수예요.'
+};
+
+// 자연수의 혼합 계산: 순서대로 한 단계씩
+T.mixed = {
+  make: () => { const f = ri(1, 4), a = ri(10, 40), b = ri(2, 9), c = ri(2, 9), d = ri(2, 9);
+    if(f === 3){ const bb = b * c; return a > bb / c + d ? {f, a, b: bb, c, d} : null; }
+    if(f === 1 && a + b * c - d < 0) return null; return {f, a, b, c, d}; },
+  vals: ({f, a, b, c, d}) => f === 1 ? [b * c, a + b * c, a + b * c - d] : f === 2 ? [a + b, (a + b) * c, (a + b) * c - d] : f === 3 ? [b / c, a - b / c, a - b / c + d] : [b + c, a * (b + c), a * (b + c) - d],
+  view: (p, k) => { const {f, a, b, c, d} = p, V = T.mixed.vals(p), s = i => slot(i, k, V[i]), u = x => `<u>${x}</u>`;
+    const L = f === 1 ? [`${a} + ${u(`${b} × ${c}`)} − ${d}`, `= ${u(`${a} + ${s(0)}`)} − ${d}`, `= ${s(1)} − ${d}`, `= ${s(2)}`]
+      : f === 2 ? [`${u(`(${a} + ${b})`)} × ${c} − ${d}`, `= ${u(`${s(0)} × ${c}`)} − ${d}`, `= ${s(1)} − ${d}`, `= ${s(2)}`]
+      : f === 3 ? [`${a} − ${u(`${b} ÷ ${c}`)} + ${d}`, `= ${u(`${a} − ${s(0)}`)} + ${d}`, `= ${s(1)} + ${d}`, `= ${s(2)}`]
+      : [`${a} × ${u(`(${b} + ${c})`)} − ${d}`, `= ${u(`${a} × ${s(0)}`)} − ${d}`, `= ${s(1)} − ${d}`, `= ${s(2)}`];
+    return steps(L) + `<div class="wk-cap">밑줄 친 부분부터 계산해요.</div>`; },
+  parts: p => { const V = T.mixed.vals(p), {f, a, b, c, d} = p;
+    const w0 = f === 1 ? [a + b, b + c, b * c + 1] : f === 2 ? [b * c, a * b, a + b + 1] : f === 3 ? [a - b, b - c, b / c + 1] : [a * b, b * c, b + c + 1];
+    return [{k: 0, v: V[0], w: w0}, {k: 1, v: V[1], w: [V[1] + 1, V[1] - 1, V[1] + 10]}, {k: 2, v: V[2], w: [V[2] + 1, V[2] - 1, V[2] + d + d]}]; },
+  tip: () => '( ) 안 → 곱셈·나눗셈 → 덧셈·뺄셈 순서로, 같은 단계끼리는 앞에서부터 계산해요.'
+};
+
+// 분모가 다른 분수의 덧셈·뺄셈: 통분 → 분자끼리
+function fAS(add){ const vals = ({a, b, c, d, add}) => { const L = lcm(b, d), A = a * L / b, C = c * L / d; return [L, A, C, add ? A + C : A - C]; };
+ return {
+  make: () => { const ds = [2, 3, 4, 5, 6, 8, 9, 10, 12], b = pk(ds), d = pk(ds); if(b === d || lcm(b, d) > 36) return null;
+    const a = ri(1, b - 1), c = ri(1, d - 1); if(gcd(a, b) > 1 || gcd(c, d) > 1) return null;
+    const L = lcm(b, d), A = a * L / b, C = c * L / d; if(!add && A === C) return null;
+    return A >= C || add ? {a, b, c, d, add} : {a: c, b: d, c: a, d: b, add}; },
+  vals,
+  view: (p, k) => { const [L, A, C, S] = vals(p), op = p.add ? '+' : '−', s = i => slot(i, k, [L, A, C, S][i]);
+    const res = F(S, L), fin = (res.d !== L || S > L) && !(k !== null && k !== undefined) ? ` = ${H(res)}` : '';
+    return steps([`${fr(p.a, p.b)} ${op} ${fr(p.c, p.d)}`, `= ${fr(s(1), s(0))} ${op} ${fr(s(2), s(0))}`, `= ${fr(s(3), s(0))}${fin}`]) +
+      `<div class="wk-cap">두 분모 ${p.b}, ${p.d}의 공통분모로 통분하고 분자끼리 ${p.add ? '더해요' : '빼요'}.</div>`; },
+  parts: p => { const [L, A, C, S] = vals(p);
+    return [{k: 0, v: L, w: [p.b * p.d === L ? L * 2 : p.b * p.d, p.b + p.d, Math.max(p.b, p.d)], ask: '공통분모 ?는?'},
+            {k: 1, v: A, w: [p.a, A + 1, L - A || A + 2, p.a * p.d === A ? A * 2 : p.a * p.d]},
+            {k: 2, v: C, w: [p.c, C + 1, L - C || C + 2, p.c * p.b === C ? C * 2 : p.c * p.b]},
+            {k: 3, v: S, w: [p.add ? p.a + p.c : Math.abs(p.a - p.c), S + 1, Math.abs(S - 1) || S + 2, L]}]; },
+  tip: () => '분모가 다르면 먼저 통분해요. 분모끼리 더하거나 빼면 안 돼요.'
+}; }
+T.fadd = fAS(true); T.fsub = fAS(false);
+
+// 분수의 곱셈
+T.fmul = {
+  make: () => { const f = ri(1, 3), b = ri(3, 9), a = ri(1, b - 1); if(gcd(a, b) > 1) return null;
+    if(f === 1) return {f, n: ri(2, 9), a, b};
+    const d = ri(2, 9), c = ri(1, d - 1); if(gcd(c, d) > 1) return null;
+    return f === 2 ? {f, a, b, c, d} : {f, w: ri(1, 3), a, b, c, d}; },
+  vals: p => p.f === 1 ? [p.n * p.a] : p.f === 2 ? [p.a * p.c, p.b * p.d] : [p.w * p.b + p.a, (p.w * p.b + p.a) * p.c, p.b * p.d],
+  view: (p, k) => { const V = T.fmul.vals(p), s = i => slot(i, k, V[i]), done = k === null || k === undefined;
+    if(p.f === 1){ const r = F(V[0], p.b); return steps([`${p.n} × ${fr(p.a, p.b)}`, `= ${fr(`${p.n} × ${p.a}`, p.b)}`, `= ${fr(s(0), p.b)}${done && (r.d !== p.b || V[0] > p.b) ? ` = ${H(r)}` : ''}`]) + `<div class="wk-cap">자연수는 분자에만 곱해요.</div>`; }
+    if(p.f === 2){ const r = F(V[0], V[1]); return steps([`${fr(p.a, p.b)} × ${fr(p.c, p.d)}`, `= ${fr(`${p.a} × ${p.c}`, `${p.b} × ${p.d}`)}`, `= ${fr(s(0), s(1))}${done && r.d !== V[1] ? ` = ${H(r)}` : ''}`]) + `<div class="wk-cap">분자는 분자끼리, 분모는 분모끼리 곱해요.</div>`; }
+    const r = F(V[1], V[2]);
+    return steps([`<span class="mx">${p.w}${fr(p.a, p.b)}</span> × ${fr(p.c, p.d)}`, `= ${fr(s(0), p.b)} × ${fr(p.c, p.d)}`, `= ${fr(s(1), s(2))}${done ? ` = ${H(r)}` : ''}`]) +
+      `<div class="wk-cap">대분수는 먼저 가분수로 바꿔요: ${p.w} × ${p.b} + ${p.a} = ${slot(0, k, V[0])}</div>`; },
+  parts: p => { const V = T.fmul.vals(p);
+    if(p.f === 1) return [{k: 0, v: V[0], w: [p.n + p.a, p.n * p.b, V[0] + 1, p.a]}];
+    if(p.f === 2) return [{k: 0, v: V[0], w: [p.a + p.c, p.a * p.d, V[0] + 1]}, {k: 1, v: V[1], w: [p.b + p.d, p.b * p.c, V[1] + 1]}];
+    return [{k: 0, v: V[0], w: [p.w * p.a, p.w + p.a, p.w * p.b, V[0] + 1]}, {k: 1, v: V[1], w: [V[0] + p.c, V[1] + p.c, (p.w * p.b + p.a) * p.d]}, {k: 2, v: V[2], w: [p.b + p.d, p.b * p.c, V[2] + p.b]}]; },
+  tip: () => '대분수는 가분수로 바꾼 뒤, 분자는 분자끼리 분모는 분모끼리 곱해요. 약분할 수 있으면 해요.'
+};
+
+// 평균: 모두 더하고 → 개수로 나누기
+T.avg = {
+  make: () => { const n = ri(4, 5), m = ri(15, 45), v = []; let s = 0;
+    for(let i = 0; i < n - 1; i++){ const x = m + ri(-9, 9); v.push(x); s += x; } const last = m * n - s; if(last < 5 || last > 90) return null; v.push(last); return {v, m}; },
+  view: ({v, m}, k) => { const S = v.reduce((a, b) => a + b, 0);
+    return steps([`(모두 더한 수) = ${v.join(' + ')} = ${slot(0, k, S)}`, `(평균) = ${k === 0 ? BE : slot(0, k, S)} ÷ ${v.length} = ${slot(1, k, m)}`]); },
+  parts: ({v, m}) => { const S = v.reduce((a, b) => a + b, 0);
+    return [{k: 0, v: S, w: [S + 10, S - 10, S + 1, S - 1]}, {k: 1, v: m, w: [m + 1, m - 1, Math.round(S / (v.length + 1)), S]}]; },
+  tip: () => '평균 = (자료 값을 모두 더한 수) ÷ (자료의 수)'
+};
+
+// 올림·버림·반올림: 어느 자리를 보는지
+T.round = {
+  make: () => { const p = pk([10, 100, 1000]), n = ri(p * 3 + 1, Math.min(99999, p * 100)); if(n % p === 0) return null;
+    return {n, p, kind: pk(['올림', '버림', '반올림'])}; },
+  vals: ({n, p, kind}) => { const up = Math.ceil(n / p) * p, dn = Math.floor(n / p) * p, low = Math.floor((n % p) / (p / 10));
+    return [low, kind === '올림' ? up : kind === '버림' ? dn : (low >= 5 ? up : dn)]; },
+  view: (p, k) => { const [low, res] = T.round.vals(p), s = String(p.n), L = s.length, PN = ['일', '십', '백', '천', '만'];
+    const e = Math.round(Math.log10(p.p)), tpos = L - 1 - e; // 목표 자리 칸
+    const pn = PN[e];
+    let h = '<table class="vc vr"><tbody><tr>';
+    s.split('').forEach((d, i) => { h += `<td class="${i === tpos ? 'vc-hl' : i === tpos + 1 ? 'vc-hl2' : i > tpos + 1 ? 'vc-f2' : ''}">${i === tpos + 1 && k === 0 ? '?' : d}</td>`; });
+    h += '</tr><tr>' + s.split('').map((_, i) => `<td class="vc-lab">${PN[L - 1 - i]}</td>`).join('') + '</tr></tbody></table>';
+    const how = p.kind === '올림' ? `${pn}의 자리 아래가 0이 아니면 ${pn}의 자리를 1 크게, 아래는 모두 0` : p.kind === '버림' ? `${pn}의 자리 아래를 모두 0으로` : `바로 아래 자리 숫자가 0~4면 버리고, 5~9면 올려요`;
+    return `<div class="wk-row">${h}</div>` + steps([`${p.kind}하여 <b>${pn}의 자리</b>까지: ${how}`, ...(p.kind === '반올림' ? [`바로 아래 자리 숫자: ${slot(0, k, low)}`] : []), `→ ${slot(1, k, N(res))}`]); },
+  parts: p => { const [low, res] = T.round.vals(p), up = Math.ceil(p.n / p.p) * p.p, dn = Math.floor(p.n / p.p) * p.p;
+    const ps = [{k: 1, v: N(res), w: [N(up === res ? dn : up), N(res + p.p), N(Math.max(0, res - p.p)), N(Math.round(p.n / (p.p * 10)) * p.p * 10)]}];
+    if(p.kind === '반올림') ps.push({k: 0, v: low, w: [(low + 1) % 10, (low + 9) % 10, Number(String(p.n)[0])], ask: '반올림할 때 보는 숫자 ?는?'});
+    return ps; },
+  tip: () => '어느 자리까지 나타내는지 먼저 찾고, 그 바로 아래 자리부터 봐요.'
+};
+
+// ---------- 밖에서 쓰는 함수 ----------
+const has = id => !!T[id];
+// 풀이 보기: wk = [유형, 숫자들]
+function show(wk){ if(!wk || !T[wk[0]]) return ''; const t = T[wk[0]];
+  try { return `<div class="wk"><div class="wk-h">📝 이렇게 풀어요</div>${t.view(wk[1], null)}<div class="wk-tip">💡 ${t.tip(wk[1])}</div></div>`; } catch(e){ console.warn(e); return ''; } }
+// 단계 문제: 같은 유형, 새 숫자, 한 칸을 ?로
+function scaffold(id){
+  const t = T[id]; if(!t) return null;
+  for(let n = 0; n < 30; n++){
+    const p = t.make(); if(!p) continue;
+    const part = pk(t.parts(p)), right = String(part.v), o = [right], seen = new Set(o);
+    for(const w of shuffle(part.w.map(String))){ if(o.length >= 4) break; if(!w || w === 'NaN' || w.startsWith('-') || seen.has(w)) continue; seen.add(w); o.push(w); }
+    if(o.length < 4) continue;
+    return {q: `<div class="wk-ask">${part.ask || '?에 알맞은 수는?'}</div><div class="wk wk-q">${t.view(p, part.k)}</div>`, o, a: 0,
+      exp: `<div class="wk">${t.view(p, null)}<div class="wk-tip">💡 ${t.tip(p)}</div></div>`, wk: null, scaf: true};
+  }
+  return null;
+}
+return {has, show, scaffold, T, grid};
+})();

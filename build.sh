@@ -14,6 +14,7 @@ cat src/body.html
 echo '<script>'
 cat src/data.js
 cat src/math.js
+cat src/work.js
 cat src/art.js
 cat src/bgm.js
 cat src/game.js
