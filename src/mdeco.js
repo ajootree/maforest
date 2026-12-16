@@ -233,5 +233,38 @@ D.lux_mgolden = (g, b, c) => {
   if(night()) sv('polyline', {points: ptsS(path), fill: 'none', stroke: '#fde68a', 'stroke-width': 9, opacity: .25}, g);
 };
 
+// 분수(噴水) 분수: 물 대신 분수가 솟아나는 분수대 ㅋㅋ
+D.lux_mfountain = (g, b, c) => {
+  plinth(g, c.x, c.y, c.w, c.d, 6);
+  const u = c.x + c.w/2, v = c.y + c.d/2, R = Math.min(c.w, c.d) * .38;
+  const ring = (r, z) => { const a = []; for(let k = 0; k < 40; k++){ const t = k/40*Math.PI*2; a.push(Q3(u + Math.cos(t)*r, v + Math.sin(t)*r, z)); } return a; };
+  // 둥근 물받이: 바깥 벽 → 물 → 안쪽 테두리
+  sv('polygon', {points: ptsS([...ring(R, 6), ...ring(R, 20).reverse()]), fill: '#cbd5e1', stroke: '#94a3b8', 'stroke-width': 1}, g);
+  sv('polygon', {points: ptsS(ring(R, 20)), fill: '#e2e8f0', stroke: '#94a3b8', 'stroke-width': 1.2}, g);
+  sv('polygon', {points: ptsS(ring(R * .88, 18)), fill: night() ? '#3b82f6' : '#7dd3fc', opacity: .9}, g);
+  // 가운데 기둥과 작은 그릇
+  box(g, u - .07, v - .07, u + .07, v + .07, 18, 44, '#e2e8f0');
+  sv('polygon', {points: ptsS(ring(R * .32, 46)), fill: '#f1f5f9', stroke: '#94a3b8', 'stroke-width': 1}, g);
+  const top = Q3(u, v, 50);
+  // 솟아오르는 물줄기 + 날아가는 분수
+  const FR = [['1','2'],['3','4'],['2','3'],['1','4'],['5','6'],['1','3']], cols = ['#ef4444','#f59e0b','#22c55e','#3b82f6','#a855f7','#ec4899'];
+  FR.map(([n, d], k) => [n, d, k, k/FR.length*Math.PI*2 + .3]).sort((p, q) => Math.sin(p[3]) + Math.cos(p[3]) - Math.sin(q[3]) - Math.cos(q[3])).forEach(([n, d, k, t]) => {
+    const land = Q3(u + Math.cos(t)*R*.95, v + Math.sin(t)*R*.95, 20);
+    const cx = top[0] + (land[0] - top[0])*.55, cy = top[1] - 62;
+    sv('path', {d: `M${top[0]} ${top[1]} Q${cx} ${cy} ${land[0]} ${land[1]}`, fill: 'none', stroke: night() ? '#93c5fd' : '#bae6fd', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: .85}, g);
+    const sP = .72, px = (1-sP)*(1-sP)*top[0] + 2*(1-sP)*sP*cx + sP*sP*land[0], py = (1-sP)*(1-sP)*top[1] + 2*(1-sP)*sP*cy + sP*sP*land[1];  // 떨어지는 쪽
+    const f = sv('g', {transform: `translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${(Math.cos(t)*14).toFixed(0)})`}, g);
+    sv('rect', {x: -7, y: -13, width: 14, height: 26, rx: 5, fill: '#fff', opacity: .95, stroke: cols[k], 'stroke-width': 1.5}, f);
+    const tn = sv('text', {x: 0, y: -3, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 900, fill: cols[k]}, f); tn.textContent = n;
+    sv('line', {x1: -4.5, y1: 0, x2: 4.5, y2: 0, stroke: cols[k], 'stroke-width': 1.5}, f);
+    const td = sv('text', {x: 0, y: 10, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 900, fill: cols[k]}, f); td.textContent = d; });
+  // 꼭대기에서 막 솟는 1/2
+  const f0 = sv('g', {transform: `translate(${top[0]} ${top[1] - 44})`}, g);
+  sv('circle', {r: 13, fill: '#fde68a', opacity: night() ? .5 : .3}, f0);
+  const a = sv('text', {x: 0, y: -2, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900, fill: '#b45309'}, f0); a.textContent = '1';
+  sv('line', {x1: -6, y1: 1, x2: 6, y2: 1, stroke: '#b45309', 'stroke-width': 2}, f0);
+  const bb = sv('text', {x: 0, y: 13, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900, fill: '#b45309'}, f0); bb.textContent = '2';
+};
+
 return D;
 })();

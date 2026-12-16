@@ -24,7 +24,7 @@ function defState(){
     night:true,
     stats:{sells:0, crafts:{bead:0,potion:0,block:0,cloth:0}, gen:{lantern:0,windmill:0}, harvest:0, bulk:0, fert:0,
       stars:0, starStreak:0, starBest:0, nightQuiz:0, balloons:0, cones:0, chal:0, chalBest:0, chalFirstFail:0, wordOK:0,
-      arcade:0, arcBest:0, painted:0, correct:0, zoneBest:0, cropKinds:{}, topic:{}, scaf:0, guide:0, guidePerfect:0, comeback:0, fracBox:0},
+      arcade:0, arcBest:0, painted:0, correct:0, zoneBest:0, cropKinds:{}, topic:{}, scaf:0, guide:0, guidePerfect:0, comeback:0, fracBox:0, down:0, zStreak:{}, guideKinds:{}, arcTop:{}},
     treeLit:false, ending:0, treeDeco:{orn:[], lights:null}, achs:{}, achSeen:{},
     introSeen:false, pad:{}, uid:1, zoom:1, panX:0, panY:0
   };
@@ -215,7 +215,8 @@ function stageChanged(){
 // ---------- 업적 ----------
 // 주제별로 맞힌 수 (구역 퀴즈의 본 문제만, 단계 문제·같이 풀기는 따로 세요)
 const tc = id => (S.stats.topic || {})[id] || 0;
-const G5_TOPICS = () => Object.values(TOPICS).flat().filter(t => [].concat(LEVEL.now).includes(t.s)).map(t => t.id);
+const ALL_TIDS = () => Object.values(TOPICS).flat().filter(t => t.w > 0).map(t => t.id);
+const CUR_TOPICS = () => Object.values(TOPICS).flat().filter(t => t.w > 0 && [].concat(LEVEL.now).includes(t.s)).map(t => t.id); // 이번 학년(본 문항) 주제
 const ACHS = [
  {id:'owl',e:'🦉',title:'올빼미족',desc:'밤에 구역 문제 100개 맞히기',trophy:'부엉이',gold:300,v:()=>S.stats.nightQuiz,max:100},
  {id:'n_num',e:'🔢',title:'셈의 달인',desc:'셈 언덕에서 문제 150개 맞히기',trophy:'황금 주판',gold:300,v:()=>S.quiz[1],max:150},
@@ -231,24 +232,17 @@ const ACHS = [
  {id:'spring',e:'🌸',title:'봄 마중',desc:'세계수 꽃봉오리 엔딩 보기',trophy:'꽃봉오리 세계수',gold:0,v:()=>S.ending>=3?1:0,max:1},
  {id:'wordking',e:'📜',title:'문장제 해결왕',desc:'문장제를 모두 30개 맞히기',trophy:'황금 두루마리',gold:400,v:()=>S.stats.wordOK,max:30},
 
- // ---- 수학의숲 업적: 주제별 ----
- {id:'m_times',e:'✖️',title:'곱셈 척척',desc:'곱셈 문제 50개 맞히기',trophy:'구구단 두루마리',gold:200,v:()=>tc('mul'),max:50},
- {id:'m_divide',e:'➗',title:'나머지 사냥꾼',desc:'나눗셈 문제 50개 맞히기',trophy:'황금 나눗셈 기호',gold:200,v:()=>tc('div'),max:50},
- {id:'m_order',e:'🧷',title:'순서 지킴이',desc:'자연수의 혼합 계산 50개 맞히기',trophy:'괄호 배지',gold:250,v:()=>tc('mixed'),max:50},
- {id:'m_factor',e:'🔍',title:'약수 탐정',desc:'약수와 배수 50개 맞히기',trophy:'돋보기 배지',gold:250,v:()=>tc('factor'),max:50},
- {id:'m_gcd',e:'🪜',title:'공약수 사다리꾼',desc:'최대공약수·최소공배수 50개 맞히기',trophy:'사다리 트로피',gold:250,v:()=>tc('gcdlcm'),max:50},
- {id:'m_round',e:'⚖️',title:'어림의 달인',desc:'수의 범위와 올림·버림·반올림 40개 맞히기',trophy:'반올림 저울',gold:200,v:()=>tc('round')+tc('range'),max:40},
- {id:'m_reduce',e:'🔪',title:'약분·통분 장인',desc:'약분과 통분 50개 맞히기',trophy:'분수 칼',gold:250,v:()=>tc('reduce')+tc('common'),max:50},
- {id:'m_fadd',e:'🍕',title:'분수 요리사',desc:'분수의 덧셈·뺄셈 50개 맞히기',trophy:'분수 피자',gold:250,v:()=>tc('fadd')+tc('fsub'),max:50},
- {id:'m_fmul',e:'🪄',title:'분수 곱셈 마법사',desc:'분수의 곱셈 50개 맞히기',trophy:'마법 지팡이',gold:300,v:()=>tc('fmul'),max:50},
- {id:'m_dec',e:'🎼',title:'소수점 지휘자',desc:'소수의 곱셈 50개 맞히기',trophy:'지휘봉',gold:300,v:()=>tc('decmul'),max:50},
- {id:'m_area',e:'📏',title:'넓이 측량사',desc:'다각형의 둘레와 넓이 50개 맞히기',trophy:'황금 줄자',gold:250,v:()=>tc('area')+tc('perim'),max:50},
- {id:'m_symm',e:'🦋',title:'거울 마법사',desc:'합동과 대칭 30개 맞히기',trophy:'대칭 나비',gold:200,v:()=>tc('symm'),max:30},
- {id:'m_cuboid',e:'📦',title:'상자 건축가',desc:'직육면체 30개 맞히기',trophy:'전개도 상자',gold:200,v:()=>tc('cuboid'),max:30},
- {id:'m_corr',e:'🔗',title:'규칙 번역가',desc:'규칙과 대응 30개 맞히기',trophy:'대응표 액자',gold:200,v:()=>tc('corr'),max:30},
- {id:'m_avg',e:'📊',title:'평균 내기 선수',desc:'평균 30개 맞히기',trophy:'평균 저울',gold:200,v:()=>tc('avg'),max:30},
- {id:'m_chance',e:'🎲',title:'가능성 점쟁이',desc:'일이 일어날 가능성 30개 맞히기',trophy:'황금 주사위',gold:200,v:()=>tc('chance'),max:30},
- {id:'m_grade5',e:'🎓',title:'5학년 정복',desc:'5학년 주제마다 10문제 이상 맞히기',trophy:'5학년 졸업장',gold:800,v:()=>G5_TOPICS().filter(id=>tc(id)>=10).length,max:G5_TOPICS().length},
+ // ---- 수학의숲 업적: 어느 학년에나 그대로 (특정 주제 이름 없이, 이번 학년·이전 학년·모든 주제로 세요) ----
+ {id:'m_grade',e:'🎓',title:'이번 학년 정복',desc:'이번 학년 주제마다 10문제 이상 맞히기',trophy:'졸업장',gold:800,v:()=>CUR_TOPICS().filter(id=>tc(id)>=10).length,max:CUR_TOPICS().length},
+ {id:'m_explore',e:'🎒',title:'주제 탐험가',desc:'서로 다른 주제 15가지에서 문제 맞히기',trophy:'탐험 배낭',gold:200,v:()=>ALL_TIDS().filter(id=>tc(id)>0).length,max:15},
+ {id:'m_allt',e:'🗂️',title:'모든 주제 섭렵',desc:'모든 주제에서 5문제 이상 맞히기',trophy:'주제 상자',gold:600,v:()=>ALL_TIDS().filter(id=>tc(id)>=5).length,max:ALL_TIDS().length},
+ {id:'m_deep',e:'⛏️',title:'한 우물 파기',desc:'한 주제에서 100문제 맞히기',trophy:'황금 삽',gold:300,v:()=>Math.max(0,...ALL_TIDS().map(tc)),max:100},
+ {id:'m_review',e:'⏪',title:'복습 대장',desc:'이전 학년 주제 문제 50개 맞히기',trophy:'되감기 시계',gold:300,v:()=>ALL_TIDS().filter(id=>!CUR_TOPICS().includes(id)).reduce((a,id)=>a+tc(id),0),max:50},
+ {id:'m_base',e:'🧱',title:'기초 튼튼',desc:'🌱 기초 다지기 문제 20개 맞히기',trophy:'튼튼 벽돌',gold:250,v:()=>S.stats.down,max:20},
+ {id:'m_zones',e:'🍀',title:'네 구역 연속왕',desc:'네 구역에서 각각 10문제 연속 맞히기',trophy:'네잎클로버',gold:400,v:()=>[1,2,3,4].filter(z=>(S.stats.zStreak||{})[z]>=10).length,max:4},
+ {id:'m_zone100',e:'🗺️',title:'네 구역 백 문제',desc:'네 구역에서 각각 100문제 맞히기',trophy:'사계절 지도',gold:600,v:()=>Math.min(...[1,2,3,4].map(z=>S.quiz[z])),max:100},
+ {id:'m_arcade',e:'👑',title:'수학 게임 왕',desc:'게임장 수학 게임 3가지에서 모두 최고 상금 받기',trophy:'게임 왕관',gold:300,v:()=>Object.keys(S.stats.arcTop||{}).length,max:3},
+ {id:'m_guidek',e:'🧑‍🏫',title:'무엇이든 같이',desc:'같이 풀어요를 서로 다른 5가지 유형에서 끝내기',trophy:'선생님 안경',gold:300,v:()=>Object.keys(S.stats.guideKinds||{}).length,max:5},
  // ---- 수학의숲 업적: 배우는 힘 ----
  {id:'m_scaf',e:'🪜',title:'한 걸음씩',desc:'🪜 한 단계씩 문제 20개 맞히기',trophy:'나무 사다리',gold:200,v:()=>S.stats.scaf,max:20},
  {id:'m_guide',e:'🧑‍🏫',title:'끝까지 채우기',desc:'🧑‍🏫 같이 풀어요를 10번 끝내기',trophy:'선생님 분필',gold:200,v:()=>S.stats.guide,max:10},
@@ -1088,6 +1082,7 @@ function ladderRight(){
 }
 function askZone(){
   if(session.drill && session.drill.startsWith('G:')) return askGuide();
+  const modeNow = session.mode;
   const z = ZONES[session.zone], q = nextQ(session.zone, session.drill);
   const lad = (session.drill && session.drill.startsWith('S:')) ? '<i class="q-lad down">🪜 한 단계씩</i>' : {scaf:'<i class="q-lad down">🪜 한 단계씩</i>', down:'<i class="q-lad down">🌱 기초 다지기</i>', up:'<i class="q-lad up">🔁 다시 도전</i>', again:'<i class="q-lad up">🔁 한 번 더</i>'}[session.mode] || '';
   const m = modal(`<div class="q-meta" style="--zbg:${z.bg}"><span>${z.e} ${z.name}<i class="q-tag">${q.tag||z.unit}</i>${lad}</span><span>🔥 연속 ${session.streak} · 이번에 ${RES[z.res].e}${session.got} 🪙${session.gold}</span></div>
@@ -1099,8 +1094,10 @@ function askZone(){
   const judge = ok => {
     if(ok){
       sndOK(); const zone = session.zone; ladderRight();
-      { const id = q.tid || ''; S.stats.topic = S.stats.topic || {}; if(id.startsWith('S:')) S.stats.scaf++; else if(id) S.stats.topic[id] = (S.stats.topic[id] || 0) + 1; }
+      { const id = q.tid || ''; S.stats.topic = S.stats.topic || {}; if(id.startsWith('S:')) S.stats.scaf++; else if(id) S.stats.topic[id] = (S.stats.topic[id] || 0) + 1;
+        if(modeNow === 'down') S.stats.down++; }
       S.quiz[zone]++; session.streak++; session.solved++; S.stats.correct++; S.stats.zoneBest = Math.max(S.stats.zoneBest, session.streak);
+      S.stats.zStreak = S.stats.zStreak || {}; S.stats.zStreak[zone] = Math.max(S.stats.zStreak[zone] || 0, session.streak);
       let amt = Math.random() < .8 ? 1 : 2;
       if(S.night) S.stats.nightQuiz++;
       let gold = 0;
@@ -1166,7 +1163,7 @@ function askGuide(){
     document.removeEventListener('keydown', onKey); m.remove();
     // 보상: 스스로 채운 칸 수만큼 그 구역 자원 (적어도 1개), 하나도 안 틀리면 골드도
     const amt = Math.max(1, n - miss), gold = miss ? 0 : 20;
-    S.res[z.res] += amt; S.gold += gold; S.stats.guide++; if(!miss) S.stats.guidePerfect++;
+    S.res[z.res] += amt; S.gold += gold; S.stats.guide++; if(!miss) S.stats.guidePerfect++; (S.stats.guideKinds = S.stats.guideKinds || {})[base] = 1;
     if(session){ session.got += amt; session.gold += gold; } sndFan(); afterChange(false);
     const mm = modal(`<h2>👏 끝까지 다 채웠어요!</h2><p style="margin-bottom:6px">${miss ? `${n}칸 중 ${n - miss}칸을 스스로 채웠어요.` : `${n}칸을 모두 스스로 채웠어요!`} <b>${RES[z.res].e} +${amt}${gold ? ` 🪙+${gold}` : ''}</b></p>${gd.done}
       <p style="margin:6px 0 12px">이제 새 숫자로 한 칸 문제를 풀어 볼까요?</p><button class="mbtn" id="nx">계속하기 ▶</button>`, '', () => { if(!mm._n){ session = null; render(); } });
@@ -1829,7 +1826,7 @@ function openBag(){
 }
 // 시즌1과 같은 업적 화면: 정사각형 칸 격자 → 누르면 상세
 // 20% 미만 ❓ / 20% 이상 이름 공개(흐린 아이콘 + 작은 !) / 50% 이상 조건·진행도 공개(빛나는 금색 !) / 달성 🎁 / 받음 ✅ + 반짝임
-const ACH_COMMENT = {owl:'밤에도 쉬지 않는 수학 탐험가!',n_num:'계산이라면 자신 있어요.',n_frac:'분모가 달라도 문제없어요.',n_shape:'도형 속 비밀을 모두 찾아냈어요.',n_rule:'규칙만 찾으면 다음이 보여요.',n_all:'네 구역을 모두 누빈 진짜 탐험가!',potions:'1/3 + 1/3 + 1/3 = 1병!',balloon:'둥실둥실~ 하늘 산책.',stars:'소원을 몇 개나 빌었나요?',wish:'열 번 연속이면 소원도 열 개!',snowmen:'숲이 눈사람 마을이 되었어요.',spring:'꽃봉오리가 피면 봄이 와요.',donate:'과학의숲의 그 친구가 돌아왔다...!',wordking:'긴 문제도 차근차근 풀면 돼요.',m_order:'괄호 → 곱셈·나눗셈 → 덧셈·뺄셈!',m_gcd:'나눌 수 없을 때까지 사다리를 내려가요.',m_fadd:'분모가 다르면 먼저 통분!',m_dec:'소수점은 자리 수만큼 옮겨요.',m_grade5:'5학년 수학, 이제 다 내 거예요!',m_guide:'모를 땐 같이 풀면 돼요.',m_comeback:'넘어져도 다시 일어나는 게 진짜 실력!',m_fifty:'50연속이라니, 불꽃이 꺼지지 않아요!',m_treenum:'세계수가 수학 나무가 되었어요.',m_lux:'우리 숲에 수학 미술관이 생겼어요.'};
+const ACH_COMMENT = {owl:'밤에도 쉬지 않는 수학 탐험가!',n_num:'계산이라면 자신 있어요.',n_frac:'분모가 달라도 문제없어요.',n_shape:'도형 속 비밀을 모두 찾아냈어요.',n_rule:'규칙만 찾으면 다음이 보여요.',n_all:'네 구역을 모두 누빈 진짜 탐험가!',potions:'1/3 + 1/3 + 1/3 = 1병!',balloon:'둥실둥실~ 하늘 산책.',stars:'소원을 몇 개나 빌었나요?',wish:'열 번 연속이면 소원도 열 개!',snowmen:'숲이 눈사람 마을이 되었어요.',spring:'꽃봉오리가 피면 봄이 와요.',donate:'과학의숲의 그 친구가 돌아왔다...!',wordking:'긴 문제도 차근차근 풀면 돼요.',m_grade:'이번 학년 수학, 이제 다 내 거예요!',m_deep:'한 주제를 끝까지 파고들었어요.',m_review:'예전에 배운 것도 다시 보면 새로워요.',m_base:'기초가 튼튼해야 높이 쌓을 수 있어요.',m_guide:'모를 땐 같이 풀면 돼요.',m_comeback:'넘어져도 다시 일어나는 게 진짜 실력!',m_fifty:'50연속이라니, 불꽃이 꺼지지 않아요!',m_treenum:'세계수가 수학 나무가 되었어요.',m_lux:'우리 숲에 수학 미술관이 생겼어요.'};
 function achIcon(a, cls=''){ const art = ART['t_'+a.id]; return art ? `<img src="${art}" class="${cls}" alt="">` : `<span class="${cls}">${a.e}</span>`; }
 function openAch(){
   const m = modal(`<h2 style="text-align:center">🏆 달성 현황</h2><p class="ach-sub">업적을 누르면 자세한 내용이 나타나요.</p><div class="ach-grid"></div>`, 'achm');
@@ -2042,6 +2039,7 @@ function arcBestText(id){ const v = (S.stats.arcBests||{})[id]; if(id === 'memo'
 function arcPay(){ if(S.gold < ARC_FEE){ toast(`골드가 부족해요 (${ARC_FEE}G)`, 'warn'); return false; } S.gold -= ARC_FEE; S.stats.arcade++; afterChange(); return true; }
 // 기록 저장 + 상금. lowBetter: 시간처럼 작을수록 좋은 기록
 function arcEnd(id, score, prize, label, lowBetter, res){
+  if(prize >= 400) (S.stats.arcTop = S.stats.arcTop || {})[id] = 1; // 수학 게임 최고 상금
   if(res) Object.entries(res).forEach(([k, n]) => { if(n > 0) S.res[k] = (S.res[k] || 0) + n; });
   const resTxt = res ? Object.entries(res).filter(([k, n]) => n > 0).map(([k, n]) => ` ${RES[k].e}+${n}`).join('') : '';
   S.stats.arcBests = S.stats.arcBests || {}; const old = S.stats.arcBests[id];
@@ -2340,7 +2338,7 @@ function applyDemo(){
   S.buildings.filter(b => b.id==='calc')[0].done = 3;
   // 업적: 대부분 받음, 몇 개는 받기 대기
   ACHS.forEach((a,k) => { S.achs[a.id] = k < 13 ? 'done' : 'ready'; S.achSeen[a.id] = 2; });
-  ['stars','spring','snowmen','wish','balloon','m_grade5'].forEach((id,k) => add('t_'+id, 15+2*(k%2), 18+2*Math.floor(k/2)));
+  ['stars','spring','snowmen','wish','balloon','m_grade'].forEach((id,k) => add('t_'+id, 15+2*(k%2), 18+2*Math.floor(k/2)));
   ACHS.slice(0,13).forEach(a => { if(!S.buildings.some(b => b.id === 't_'+a.id)) S.stored['t_'+a.id] = 1; });
   // 크기 확인용: 아직 안 놓인 건물·장식을 빈자리에 하나씩 (트로피 제외)
   // 둘레에 한 칸씩 띄워서(그림끼리 겹쳐 보이지 않게), 큰 것부터

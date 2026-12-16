@@ -193,6 +193,7 @@ const ITEMS = [
   {id:'lux_mmobius',cat:'lux',name:'뫼비우스 띠',e:'♾️',w:3,d:3,h:0,cost:{gold:20000},env:300,desc:'면이 하나뿐인 신기한 띠. 개미가 따라 걸으면 안쪽과 바깥쪽을 모두 지나요.'},
   {id:'lux_mfibo',cat:'lux',name:'피보나치 해바라기',e:'🌻',w:2,d:2,h:0,cost:{gold:15000},env:220,desc:'씨앗이 황금각(약 137.5°)씩 돌며 박혀 있어요. 나선 개수를 세면 피보나치 수가 나와요.'},
   {id:'lux_mgolden',cat:'lux',name:'황금 나선 광장',e:'🐚',w:3,d:3,h:0,cost:{gold:25000},env:350,desc:'1, 1, 2, 3, 5, 8 크기 정사각형을 이어 붙이고 그린 황금 나선. 밤에는 나선이 빛나요.'},
+  {id:'lux_mfountain',cat:'lux',name:'분수 분수',e:'⛲',w:2,d:2,h:0,cost:{gold:18000},env:260,desc:'물 대신 분수가 솟아나는 분수(噴水)! 1/2, 3/4, 2/3가 퐁퐁 튀어 올라요.'},
 ];
 const PATHS = [
   {id:'p_snow',name:'눈길',col:['#a7b2d3','#9aa6c9']},
