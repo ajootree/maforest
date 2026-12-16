@@ -1368,12 +1368,12 @@ function applyDaylight(){
   const tint = $('#nighttint'); if(tint) tint.style.opacity = ((1 - dl) * .55).toFixed(3);
 }
 // ---------- 배경음악 ----------
-// 숲 밤/숲 낮/탐험·퀴즈/이야기 4곡. 화면에 맞춰 천천히 바꿔 틀고, 퀴즈 중엔 소리를 줄여요.
-const BGM = {on: true, started: false, el: {}, cur: null, vol: .32};
+// 숲 밤/숲 낮/탐험·퀴즈/이야기 4곡 + 과학의숲 노래(낮마다 숲 낮 노래와 번갈아). 화면에 맞춰 천천히 바꿔 틀고, 퀴즈 중엔 소리를 줄여요.
+const BGM = {on: true, started: false, el: {}, cur: null, vol: .32, alt: false};
 try{ BGM.on = localStorage.getItem('maforest_bgm') !== 'off'; }catch(e){}
 function bgmWant(){
   if(document.querySelector('#nm, #s1y') || document.getElementById('story') || document.getElementById('ending')) return 'story';
-  if(screen === 'forest') return S.night ? 'night' : 'day';
+  if(screen === 'forest') return S.night ? 'night' : (BGM.alt && BGM_DATA.sci ? 'sci' : 'day');
   return 'explore';
 }
 function bgmTick(){
@@ -1408,6 +1408,7 @@ function cycleTick(){
   const night = daylight() < .5;
   if(night !== S.night){
     S.night = night; hideShoot();
+    if(!night) BGM.alt = !BGM.alt; // 낮이 올 때마다 숲 낮 노래 ↔ 과학의숲 노래
     if(screen === 'forest') toast(night ? '🌙 밤이 되었어요. 별똥별 OX 퀴즈가 떨어져요' : '☀️ 해가 떴어요. 온실 채소가 2배 빨리 자라요');
     afterChange(false);
   }
