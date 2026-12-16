@@ -680,6 +680,18 @@ img.emo{height:1.25em;width:auto;vertical-align:-.28em;display:inline-block;filt
 .wnote{margin:6px 0 10px;padding:8px 12px;border-radius:10px;background:#eef8f0;color:#256b45;font-weight:700;font-size:14px}
 .modal:has(.npad) #cs{display:none}
 .wexp{line-height:1.7;margin:4px 0 14px;word-break:keep-all;font-size:15px}
+/* 게임장: 연산 미니게임 */
+.am-goal{text-align:center;font-size:18px;font-weight:800;color:#1e2b4d;margin:2px 0 8px}
+.am-goal b{display:inline-block;min-width:40px;padding:2px 10px;margin-right:2px;border-radius:10px;background:#1e1b4b;color:#fde68a;font-size:24px}
+.am-goal small{display:block;font-size:13px;color:#55678f;margin-top:4px}
+.mf-it,.th-frost .modal .mf-it{position:absolute;top:-60px;width:60px!important;height:60px!important;min-width:0!important;margin-left:-30px;padding:0!important;border-radius:50%!important;border:2px solid rgba(255,255,255,.75)!important;background:radial-gradient(circle at 35% 30%,#ffffff,#d6ebff 55%,#9cc8f2)!important;box-shadow:0 0 12px rgba(191,227,255,.8)!important;color:#1e3a6e!important;font-size:22px!important;font-weight:900;animation:mffall linear forwards;cursor:pointer}
+.mf-it.pop{transform:scale(1.5)!important;opacity:0;transition:.2s}
+.mf-it.bad,.th-frost .modal .mf-it.bad{background:#fecaca!important;border-color:#ef4444!important;opacity:0;transition:.22s}
+.ap-c .fc{display:none;font-size:26px;font-weight:900;color:#1e2b4d}
+.ap-c.on .fc{display:flex;align-items:center;justify-content:center;height:100%}
+.ap-c .bk{font-size:34px}
+.ap-c .fc .fr{display:inline-flex!important;font-size:1em}
+@keyframes mffall{to{top:360px}}
 </style></head><body class="th-frost">
 <div id="narrow">🌲 모여봐요 수학의숲은<br>태블릿 가로 화면이나 컴퓨터에서 플레이해 주세요.</div>
 
@@ -3206,7 +3218,7 @@ function startChallenge(){
     const q = MATH.word();
     const m = modal(`<div class="q-meta" style="--zbg:linear-gradient(120deg,#0f1b3d,#1e3a6e 60%,#3b82c4)"><span>❄️ 혹한 챌린지<i class="q-tag">${q.tag}</i></span><span>${'❤️'.repeat(lives)}${'🤍'.repeat(3-lives)} · 맞힌 문제 ${score}</span></div>
       <div class="q-text">${q.q}</div>
-      <div class="ans-row"><input class="q-input" id="ci" placeholder="답을 써 보세요" autocomplete="off">${q.unit ? `<span class="unit">${q.unit}</span>` : ''}</div>
+      <div class="ans-row"><input class="q-input" id="ci" placeholder="${TEST_EASY ? '🧪 테스트 모드: 1을 쓰면 정답' : '답을 써 보세요'}" autocomplete="off">${q.unit ? `<span class="unit">${q.unit}</span>` : ''}</div>
       <div class="ans-prev" id="cp"></div>
       <div class="row"><button class="mbtn" id="cs">확인</button><span class="spacer"></span><button class="mbtn sub" id="cq">그만하기</button></div>`, 'quiz', () => finish());
     const inp = m.querySelector('#ci'), prev = m.querySelector('#cp');
@@ -3266,10 +3278,10 @@ function testTools(){
 const ARC_FEE = 150; // 게임장은 골드 버는 곳이 아니라 쉬어 가는 곳: 입장 150G, 가장 잘해도 상금 200G
 const ARCADE = [
   {id:'memo',  e:'✨', n:'별빛 순서 기억',  d:'반짝이는 순서를 기억해요', run:() => startArcade()},
-  {id:'snow',  e:'❄️', n:'눈송이 잡기',     d:'20초 동안 떨어지는 눈송이 톡톡!', run:() => arcSnow()},
+  {id:'mult',  e:'❄️', n:'배수 눈송이',     d:'정해진 수의 배수만 톡톡!', run:() => arcMult()},
   {id:'squir', e:'🐿️', n:'다람쥐 잡기',     d:'구멍에서 나온 다람쥐를 잡아요', run:() => arcSquirrel()},
-  {id:'pair',  e:'🃏', n:'짝 맞추기',       d:'같은 그림 카드 6쌍 찾기', run:() => arcPair()},
-  {id:'num',   e:'🔢', n:'1부터 16까지',    d:'숫자를 순서대로 빨리 누르기', run:() => arcNum()},
+  {id:'fpair', e:'🍰', n:'같은 크기 분수 짝', d:'크기가 같은 분수·소수 6쌍 찾기', run:() => arcFracPair()},
+  {id:'div',   e:'🎯', n:'약수 사냥',       d:'약수를 모두 빨리 찾기', run:() => arcDiv()},
   {id:'flash', e:'⚡', n:'번개 반응',       d:'불이 켜지는 순간 누르기 5번', run:() => arcFlash()}
 ];
 function renderArcadeList(){
@@ -3277,7 +3289,7 @@ function renderArcadeList(){
   box.innerHTML = ARCADE.map(g => `<button class="arc-card" data-g="${g.id}"><span class="ae">${g.e}</span><b>${g.n}</b><small>${g.d}</small><em>${arcBestText(g.id)}</em></button>`).join('');
   box.querySelectorAll('.arc-card').forEach(b => b.onclick = () => ARCADE.find(g => g.id === b.dataset.g).run());
 }
-function arcBestText(id){ const v = (S.stats.arcBests||{})[id]; if(id === 'memo') return S.stats.arcBest ? `최고 ${S.stats.arcBest}라운드` : '첫 도전!'; if(v == null) return '첫 도전!'; return id === 'flash' ? `최고 평균 ${v}ms` : id === 'num' || id === 'pair' ? `최고 ${(v/1000).toFixed(1)}초` : id === 'squir' ? `최고 ${v}마리` : `최고 ${v}점`; }
+function arcBestText(id){ const v = (S.stats.arcBests||{})[id]; if(id === 'memo') return S.stats.arcBest ? `최고 ${S.stats.arcBest}라운드` : '첫 도전!'; if(v == null) return '첫 도전!'; return id === 'flash' ? `최고 평균 ${v}ms` : id === 'div' || id === 'fpair' ? `최고 ${(v/1000).toFixed(1)}초` : id === 'squir' ? `최고 ${v}마리` : `최고 ${v}점`; }
 function arcPay(){ if(S.gold < ARC_FEE){ toast(`골드가 부족해요 (${ARC_FEE}G)`, 'warn'); return false; } S.gold -= ARC_FEE; S.stats.arcade++; afterChange(); return true; }
 // 기록 저장 + 상금. lowBetter: 시간처럼 작을수록 좋은 기록
 function arcEnd(id, score, prize, label, lowBetter){
@@ -3286,19 +3298,6 @@ function arcEnd(id, score, prize, label, lowBetter){
   S.gold += prize; afterChange(); if(screen === 'arcade') renderArcadeList();
   if(prize) sndFan(); else sndNo();
   modal(`<div class="nq"><h2>${label}</h2>${best ? '<div class="nq-tag">🏅 새 최고 기록!</div>' : ''}<p style="margin-top:6px">${prize ? `상금 <b>🪙${prize}</b>` : '아쉽게 상금은 없어요. 다시 도전!'}</p></div>`);
-}
-function arcSnow(){
-  if(!arcPay()) return;
-  const m = modal(`<h2>❄️ 눈송이 잡기 <span class="arc-hud" id="as-hud">20초 · 0점</span></h2><div class="arc-field" id="as-f"></div><p class="arc-tip">눈송이 +1 · 반짝 눈송이 +3 · 🔥 불씨는 −2</p>`, 'wide', () => end(true));
-  const f = m.querySelector('#as-f'); let score = 0, left = 20, over = false;
-  const hud = () => m.querySelector('#as-hud').textContent = `${left}초 · ${score}점`;
-  const spawn = () => { if(over) return; const r = Math.random(), k = r < .12 ? 'gold' : r < .24 ? 'fire' : 'n';
-    const el = document.createElement('button'); el.className = 'as-it ' + k; el.textContent = k === 'fire' ? '🔥' : '❅'; const dur = 2400 + Math.random()*1600;
-    el.style.cssText = `left:${5 + Math.random()*88}%;animation-duration:${dur}ms`; f.appendChild(el); setTimeout(() => el.remove(), dur);
-    el.onpointerdown = e => { e.preventDefault(); if(over) return; score += k === 'gold' ? 3 : k === 'fire' ? -2 : 1; score = Math.max(0, score); beep(k === 'fire' ? 200 : 900 + Math.random()*300, .06); el.classList.add('pop'); el.onpointerdown = null; setTimeout(() => el.remove(), 200); hud(); };
-    setTimeout(spawn, 260 + Math.random()*320); };
-  const iv = setInterval(() => { left--; hud(); if(left <= 0) end(false); }, 1000); spawn();
-  function end(closed){ if(over) return; over = true; clearInterval(iv); if(!closed) m.remove(); const prize = score >= 15 ? Math.min(200, (score - 10)*8) : 0; arcEnd('snow', score, prize, `❄️ ${score}점!`); }
 }
 function arcSquirrel(){
   if(!arcPay()) return;
@@ -3313,29 +3312,56 @@ function arcSquirrel(){
   const iv = setInterval(() => { left--; hud(); if(left <= 0) end(false); }, 1000); pop();
   function end(closed){ if(over) return; over = true; clearInterval(iv); if(!closed) m.remove(); const prize = score >= 12 ? Math.min(200, (score - 8)*12) : 0; arcEnd('squir', score, prize, `🐿️ ${score}마리!`); }
 }
-function arcPair(){
+// ❄️ 배수 눈송이: 정해진 수의 배수만 톡! (곱셈구구 → 배수)
+function arcMult(){
   if(!arcPay()) return;
-  const em = ['🌲','⛄','🦊','🦉','🎁','🔔'], deck = [...em, ...em].sort(() => Math.random()-.5);
-  const m = modal(`<h2>🃏 짝 맞추기 <span class="arc-hud" id="ap-hud">0.0초</span></h2><div class="ap-grid">${deck.map((e,i) => `<button class="ap-c" data-i="${i}"><span class="bk">❅</span><span class="fr">${e}</span></button>`).join('')}</div>`, '', () => end(true));
-  iconize && iconize(m);
+  const m = modal(`<h2>❄️ 배수 눈송이 <span class="arc-hud" id="am-hud">20초 · 0점</span></h2><div class="am-goal" id="am-goal"></div><div class="arc-field" id="am-f"></div><p class="arc-tip">배수 눈송이 +1 · 배수가 아닌 눈송이 −1 · 10초 뒤에 수가 바뀌어요</p>`, 'wide', () => end(true));
+  const f = m.querySelector('#am-f'); let score = 0, left = 20, over = false, k = 0;
+  const pickK = () => { let n; do { n = 3 + Math.floor(Math.random()*7); } while(n === k); k = n; m.querySelector('#am-goal').innerHTML = `<b>${k}</b>의 배수만 잡아요!`; };
+  const hud = () => m.querySelector('#am-hud').textContent = `${left}초 · ${score}점`;
+  const spawn = () => { if(over) return;
+    const good = Math.random() < .45, n = good ? k * (2 + Math.floor(Math.random()*11)) : (() => { let x; do { x = 10 + Math.floor(Math.random()*90); } while(x % k === 0); return x; })();
+    const el = document.createElement('button'); el.className = 'mf-it'; el.textContent = n; el.dataset.n = n; const dur = 3000 + Math.random()*1600;
+    el.style.cssText = `left:${6 + Math.random()*86}%;animation-duration:${dur}ms`; f.appendChild(el); setTimeout(() => el.remove(), dur);
+    el.onpointerdown = e => { e.preventDefault(); if(over) return; const ok = n % k === 0; score = Math.max(0, score + (ok ? 1 : -1)); beep(ok ? 900 + Math.random()*300 : 200, ok ? .06 : .12); el.classList.add(ok ? 'pop' : 'bad'); el.onpointerdown = null; setTimeout(() => el.remove(), 220); hud(); };
+    setTimeout(spawn, 380 + Math.random()*360); };
+  pickK();
+  const iv = setInterval(() => { left--; if(left === 10){ pickK(); f.querySelectorAll('.mf-it').forEach(x => x.remove()); toast(`🔄 이번엔 ${k}의 배수!`, '', 1500); } hud(); if(left <= 0) end(false); }, 1000); spawn();
+  function end(closed){ if(over) return; over = true; clearInterval(iv); if(!closed) m.remove(); const prize = score >= 10 ? Math.min(200, (score - 6)*12) : 0; arcEnd('mult', score, prize, `❄️ ${score}점!`); }
+}
+// 🍰 같은 크기 분수 짝: 뒤집어서 크기가 같은 분수·소수 6쌍 찾기
+function arcFracPair(){
+  if(!arcPay()) return;
+  const pool = [[1,2],[1,3],[2,3],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,6],[5,6],[3,8],[5,8],[3,10],[7,10]].sort(() => Math.random()-.5).slice(0,6);
+  const card = ([n,d], mult, asDec) => asDec ? MATH.decStr(MATH.F(n, d)) : MATH.fr(n*mult, d*mult);
+  const deck = []; pool.forEach(([n,d], i) => { const m1 = Math.random() < .5 ? 1 : 2; let m2 = 2 + Math.floor(Math.random()*3); if(m2 === m1) m2++;
+    const dec = [2,4,5,8,10].includes(d) && Math.random() < .4; deck.push({p:i, h:card([n,d], m1)}, {p:i, h:card([n,d], m2, dec)}); });
+  deck.sort(() => Math.random()-.5);
+  const m = modal(`<h2>🍰 같은 크기 분수 짝 <span class="arc-hud" id="ap-hud">0.0초</span></h2><div class="ap-grid">${deck.map((c,i) => `<button class="ap-c" data-i="${i}"><span class="bk">🍰</span><span class="fc">${c.h}</span></button>`).join('')}</div><p class="arc-tip">크기가 같은 분수(또는 소수) 두 장을 찾아요. 예) 1/2 = 2/4 = 0.5</p>`, '', () => end(true));
   const cs = [...m.querySelectorAll('.ap-c')], t0 = performance.now(); let open = [], got = 0, over = false, lock = false;
   const iv = setInterval(() => m.querySelector('#ap-hud').textContent = ((performance.now() - t0)/1000).toFixed(1) + '초', 100);
   cs.forEach(c => c.onclick = () => { if(over || lock || c.classList.contains('on')) return; c.classList.add('on'); beep(700, .05); open.push(c);
     if(open.length === 2){ const [a, b] = open; open = [];
-      if(deck[+a.dataset.i] === deck[+b.dataset.i]){ got++; a.classList.add('ok'); b.classList.add('ok'); beep(1200, .1); if(got === em.length) setTimeout(() => end(false), 400); }
-      else { lock = true; setTimeout(() => { a.classList.remove('on'); b.classList.remove('on'); lock = false; }, 650); } } });
-  function end(closed){ if(over) return; over = true; clearInterval(iv); if(!closed) m.remove(); if(closed && got < em.length) return; const ms = Math.round(performance.now() - t0); const prize = ms < 15000 ? 200 : ms < 22000 ? 130 : ms < 32000 ? 70 : 0; arcEnd('pair', ms, prize, `🃏 ${(ms/1000).toFixed(1)}초!`, true); }
+      if(deck[+a.dataset.i].p === deck[+b.dataset.i].p){ got++; a.classList.add('ok'); b.classList.add('ok'); beep(1200, .1); if(got === pool.length) setTimeout(() => end(false), 400); }
+      else { lock = true; setTimeout(() => { a.classList.remove('on'); b.classList.remove('on'); lock = false; }, 900); } } });
+  function end(closed){ if(over) return; over = true; clearInterval(iv); if(!closed) m.remove(); if(closed && got < pool.length) return; const ms = Math.round(performance.now() - t0); const prize = ms < 25000 ? 200 : ms < 35000 ? 130 : ms < 50000 ? 70 : 0; arcEnd('fpair', ms, prize, `🍰 ${(ms/1000).toFixed(1)}초!`, true); }
 }
-function arcNum(){
+// 🎯 약수 사냥: 16칸 중 목표 수의 약수를 모두 빨리 누르기 (틀리면 +2초)
+function arcDiv(){
   if(!arcPay()) return;
-  const nums = Array.from({length:16}, (_,i) => i+1).sort(() => Math.random()-.5);
-  const m = modal(`<h2>🔢 1부터 16까지 <span class="arc-hud" id="an-hud">0.0초</span></h2><div class="an-grid">${nums.map(n => `<button class="an-c" data-n="${n}">${n}</button>`).join('')}</div><p class="arc-tip">다음 숫자: <b id="an-next">1</b></p>`, '', () => end(true));
-  const t0 = performance.now(); let want = 1, over = false;
-  const iv = setInterval(() => m.querySelector('#an-hud').textContent = ((performance.now() - t0)/1000).toFixed(1) + '초', 100);
-  m.querySelectorAll('.an-c').forEach(c => c.onpointerdown = e => { e.preventDefault(); if(over) return; const n = +c.dataset.n;
-    if(n === want){ c.classList.add('ok'); beep(500 + n*40, .05); want++; m.querySelector('#an-next').textContent = want; if(want > 16) end(false); }
-    else { c.classList.add('no'); beep(200, .08); setTimeout(() => c.classList.remove('no'), 250); } });
-  function end(closed){ if(over) return; over = true; clearInterval(iv); if(!closed) m.remove(); if(closed && want <= 16) return; const ms = Math.round(performance.now() - t0); const prize = ms < 12000 ? 200 : ms < 18000 ? 130 : ms < 26000 ? 70 : 0; arcEnd('num', ms, prize, `🔢 ${(ms/1000).toFixed(1)}초!`, true); }
+  const N = [24,30,36,40,42,48,54,56,60,72,84,90,96][Math.floor(Math.random()*13)];
+  const divs = []; for(let i = 1; i <= N; i++) if(N % i === 0) divs.push(i);
+  const others = []; for(let i = 2; i < N; i++) if(N % i) others.push(i);
+  others.sort(() => Math.random()-.5);
+  const tiles = [...divs, ...others.slice(0, 16 - divs.length)].sort(() => Math.random()-.5);
+  const m = modal(`<h2>🎯 약수 사냥 <span class="arc-hud" id="ad-hud">0.0초</span></h2><div class="am-goal"><b>${N}</b>의 약수를 모두 찾아요! <small id="ad-left">남은 약수 ${divs.length}개</small></div><div class="an-grid">${tiles.map(n => `<button class="an-c" data-n="${n}">${n}</button>`).join('')}</div><p class="arc-tip">약수가 아닌 수를 누르면 2초가 더해져요. 1과 ${N} 자신도 약수예요!</p>`, '', () => end(true));
+  const t0 = performance.now(); let found = 0, pen = 0, over = false;
+  const time = () => performance.now() - t0 + pen;
+  const iv = setInterval(() => m.querySelector('#ad-hud').textContent = (time()/1000).toFixed(1) + '초', 100);
+  m.querySelectorAll('.an-c').forEach(c => c.onpointerdown = e => { e.preventDefault(); if(over || c.classList.contains('ok')) return; const n = +c.dataset.n;
+    if(N % n === 0){ c.classList.add('ok'); beep(500 + found*50, .05); found++; m.querySelector('#ad-left').textContent = `남은 약수 ${divs.length - found}개`; if(found === divs.length) end(false); }
+    else { pen += 2000; c.classList.add('no'); beep(200, .1); toast(`${N} ÷ ${n}은(는) 나누어떨어지지 않아요 (+2초)`, 'warn', 1400); setTimeout(() => c.classList.remove('no'), 300); } });
+  function end(closed){ if(over) return; over = true; clearInterval(iv); if(!closed) m.remove(); if(closed && found < divs.length) return; const ms = Math.round(time()); const prize = ms < 15000 ? 200 : ms < 25000 ? 130 : ms < 40000 ? 70 : 0; arcEnd('div', ms, prize, `🎯 ${(ms/1000).toFixed(1)}초! (${N}의 약수 ${divs.length}개)`, true); }
 }
 function arcFlash(){
   if(!arcPay()) return;

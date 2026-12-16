@@ -22,3 +22,15 @@
 .wnote{margin:6px 0 10px;padding:8px 12px;border-radius:10px;background:#eef8f0;color:#256b45;font-weight:700;font-size:14px}
 .modal:has(.npad) #cs{display:none}
 .wexp{line-height:1.7;margin:4px 0 14px;word-break:keep-all;font-size:15px}
+/* 게임장: 연산 미니게임 */
+.am-goal{text-align:center;font-size:18px;font-weight:800;color:#1e2b4d;margin:2px 0 8px}
+.am-goal b{display:inline-block;min-width:40px;padding:2px 10px;margin-right:2px;border-radius:10px;background:#1e1b4b;color:#fde68a;font-size:24px}
+.am-goal small{display:block;font-size:13px;color:#55678f;margin-top:4px}
+.mf-it,.th-frost .modal .mf-it{position:absolute;top:-60px;width:60px!important;height:60px!important;min-width:0!important;margin-left:-30px;padding:0!important;border-radius:50%!important;border:2px solid rgba(255,255,255,.75)!important;background:radial-gradient(circle at 35% 30%,#ffffff,#d6ebff 55%,#9cc8f2)!important;box-shadow:0 0 12px rgba(191,227,255,.8)!important;color:#1e3a6e!important;font-size:22px!important;font-weight:900;animation:mffall linear forwards;cursor:pointer}
+.mf-it.pop{transform:scale(1.5)!important;opacity:0;transition:.2s}
+.mf-it.bad,.th-frost .modal .mf-it.bad{background:#fecaca!important;border-color:#ef4444!important;opacity:0;transition:.22s}
+.ap-c .fc{display:none;font-size:26px;font-weight:900;color:#1e2b4d}
+.ap-c.on .fc{display:flex;align-items:center;justify-content:center;height:100%}
+.ap-c .bk{font-size:34px}
+.ap-c .fc .fr{display:inline-flex!important;font-size:1em}
+@keyframes mffall{to{top:360px}}
