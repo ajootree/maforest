@@ -593,6 +593,7 @@ function drawBody(g, b, part){
   const DECO = b.id === 'worldtree' && S.ending >= 3 && S.treeDeco && ((S.treeDeco.orn||[]).some(Boolean) || S.treeDeco.lights) && typeof ART_DATA !== 'undefined' && ART_DATA.worldtree_plain;
   const art = SPLITMILL ? ART_DATA.windmill_body : DECO ? ART_DATA.worldtree_plain : FB ? ART_DATA[FB] : (it.img || ART[b.id]);
   if(it.bed && !FB){ drawBed(g, b, w, d, part); }
+  else if(typeof MDRAW !== 'undefined' && MDRAW[b.id]){ MDRAW[b.id](g, b, {x, y, w, d, base, rot: !!b.rot}); } // 수학 장식·조형물 (src/mdeco.js)
   else if(art){
     const W0 = (w+d)*TW/2, bottomV = P(x+w, y+d)[1];
     const dim = (typeof ART_DIM !== 'undefined' && ART_DIM[SPLITMILL ? 'windmill_body' : (FB || b.id)]) || [1,1]; // 그림마다 실제 크기로 (다르면 그림이 떠 보여요)

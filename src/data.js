@@ -169,6 +169,14 @@ const ITEMS = [
   {id:'reindeer',cat:'deco',name:'루돌프 사슴',e:'🦌',w:1,d:1,h:0,cost:{gold:350},unlockQ:'q_green',env:30,desc:'빨간 코가 반짝이는 사슴.'},
   {id:'giftpile',cat:'deco',name:'선물 산더미',e:'🎁',w:2,d:2,h:0,cost:{gold:1000},unlockQ:'q_green',env:50,desc:'리본 달린 선물 상자 산더미. 하루(밤낮 한 바퀴)에 한 번 눌러서 선물을 열어요!'},
   {id:'xtreebig',cat:'deco',name:'광장 대형 트리',e:'🎄',w:2,d:2,h:0,cost:{gold:900},unlockQ:'q_green',env:90,desc:'별과 전구가 가득한 커다란 크리스마스트리.'},
+  // ---------- 수학의숲만의 수학 장식 (그림 파일 없이 src/mdeco.js가 코드로 그려요) ----------
+  {id:'m_cubes',cat:'deco',name:'쌓기나무 탑',e:'🧊',w:1,d:1,h:0,cost:{gold:250},unlockQ:'q_green',env:25,desc:'쌓기나무 7개로 쌓은 탑. 위, 앞, 옆에서 보면 모양이 달라요.'},
+  {id:'m_numblock',cat:'deco',name:'숫자 블록',e:'🔢',w:1,d:1,h:0,cost:{gold:150},unlockQ:'q_green',env:15,desc:'1, 2, 3이 쓰인 커다란 블록.'},
+  {id:'m_polylamp',cat:'deco',name:'정다면체 등불',e:'💡',w:1,d:1,h:0,cost:{gold:300},unlockQ:'q_green',env:30,desc:'정이십면체 등불. 면 20개가 모두 똑같은 정삼각형이에요. 밤에 빛나요.'},
+  {id:'m_pie',cat:'deco',name:'분수 파이 가판대',e:'🥧',w:1,d:1,h:0,cost:{gold:220},unlockQ:'q_green',env:20,desc:'6조각 중 1조각을 먹었어요. 남은 파이는 5/6!'},
+  {id:'m_sundial',cat:'deco',name:'각도기 해시계',e:'📐',w:1,d:1,h:0,cost:{gold:280},unlockQ:'q_green',env:25,desc:'각도기 눈금이 새겨진 해시계. 10°마다 눈금, 30°마다 굵은 눈금이 있어요.'},
+  {id:'m_abacus',cat:'deco',name:'주판 벤치',e:'🧮',w:2,d:1,h:0,cost:{gold:350},unlockQ:'q_green',env:30,desc:'등받이가 주판인 긴 의자. 회전할 수 있어요.'},
+  {id:'m_tangram',cat:'deco',name:'칠교 정원',e:'🧩',w:2,d:2,h:0,cost:{gold:400},unlockQ:'q_green',env:45,desc:'정사각형 하나를 7조각으로 나눈 칠교판을 깔아 만든 정원.'},
   // 사치품 (별 점등 후)
   {id:'lux_aurora',cat:'lux',name:'오로라 분수',e:'⛲',w:2,d:3,h:16,c:['#7dd3fc','#38bdf8','#0ea5e9'],cost:{gold:12000},env:180,desc:'오로라 빛 물줄기가 솟는 분수.'},
   {id:'lux_moai',cat:'lux',name:'눈 모아이',e:'🗿',w:2,d:2,h:0,cost:{gold:10000},env:150,desc:'눈으로 만든 모아이. 그냥 있어 보이려고 놓는 거예요.'},
@@ -179,6 +187,12 @@ const ITEMS = [
   {id:'lux_doc',cat:'lux',name:'털모자 황금 박사 동상',e:'🏆',w:2,d:2,h:0,cost:{gold:10000},env:150,desc:'위대한 박사님을 기리는 동상.'},
   {id:'lux_carousel',cat:'lux',name:'겨울 회전목마',e:'🎠',w:3,d:3,h:0,cost:{gold:25000},env:350,desc:'전구가 반짝이는 눈꽃 회전목마.'},
   {id:'lux_cake',cat:'lux',name:'초대형 통나무 케이크',e:'🎂',w:2,d:2,h:0,cost:{gold:15000},env:200,desc:'부쉬 드 노엘! 통나무 모양 초코 케이크.'},
+  // ---------- 수학 조형물 사치품 (코드로 그려요) ----------
+  {id:'lux_mplatonic',cat:'lux',name:'정다면체 5형제',e:'💎',w:3,d:3,h:0,cost:{gold:25000},env:350,desc:'정다면체는 딱 5가지뿐! 정사면체, 정육면체, 정팔면체, 정십이면체, 정이십면체.'},
+  {id:'lux_msierp',cat:'lux',name:'시에르핀스키 피라미드',e:'🔺',w:3,d:3,h:0,cost:{gold:20000},env:300,desc:'정사면체를 4개로 나누기를 3번 되풀이한 프랙털 피라미드. 작은 정사면체가 64개!'},
+  {id:'lux_mmobius',cat:'lux',name:'뫼비우스 띠',e:'♾️',w:3,d:3,h:0,cost:{gold:20000},env:300,desc:'면이 하나뿐인 신기한 띠. 개미가 따라 걸으면 안쪽과 바깥쪽을 모두 지나요.'},
+  {id:'lux_mfibo',cat:'lux',name:'피보나치 해바라기',e:'🌻',w:2,d:2,h:0,cost:{gold:15000},env:220,desc:'씨앗이 황금각(약 137.5°)씩 돌며 박혀 있어요. 나선 개수를 세면 피보나치 수가 나와요.'},
+  {id:'lux_mgolden',cat:'lux',name:'황금 나선 광장',e:'🐚',w:3,d:3,h:0,cost:{gold:25000},env:350,desc:'1, 1, 2, 3, 5, 8 크기 정사각형을 이어 붙이고 그린 황금 나선. 밤에는 나선이 빛나요.'},
 ];
 const PATHS = [
   {id:'p_snow',name:'눈길',col:['#a7b2d3','#9aa6c9']},

@@ -15,6 +15,7 @@ echo '<script>'
 cat src/data.js
 cat src/math.js
 cat src/work.js
+cat src/mdeco.js
 cat src/art.js
 cat src/bgm.js
 cat src/forest-account.js
