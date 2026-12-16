@@ -514,7 +514,7 @@ T.time = {
     return steps([`${p.h}시간 ${p.m}분`, `= ${p.h} × 60분 + ${p.m}분`, `= ${s(0)}분 + ${p.m}분`, `= ${s(1)}분`]) + '<div class="wk-cap">1시간 = 60분이에요.</div>'; },
   parts: p => { const V = T.time.vals(p);
     if(p.t === 'add') return [{k: 0, v: V[0], w: nz([V[0] + 1, V[0] - 10, p.m1 + p.m2 + 60])}, {k: 1, v: V[1], w: nz([V[0], V[0] - 100, V[0] - 50, V[1] + 1])}, {k: 2, v: V[2], w: nz([p.h1 + p.h2, V[2] + 1, p.h1 * p.h2])}];
-    if(p.t === 'sub') return [{k: 0, v: V[0], w: nz([p.m1 + 100, p.m1 + 10, p.m1, V[0] + 1])}, {k: 1, v: V[1], w: nz([p.m1 + 100 - p.m2, p.m2 - p.m1, V[1] + 1, V[1] - 1])}, {k: 2, v: V[2], w: nz([p.h1 - p.h2, V[2] - 1, V[2] + 1])}];
+    if(p.t === 'sub') return [{k: 0, v: V[0], w: nz([p.m1 + 100, p.m1 + 10, p.m1, V[0] + 1])}, {k: 1, v: V[1], w: nz([p.m1 + 100 - p.m2, p.m2 - p.m1, V[1] + 1, V[1] - 1])}, {k: 2, v: V[2], w: nz([p.h1 - p.h2, p.h1 - 1, V[2] - 1, V[2] + 1])}];
     return [{k: 0, v: V[0], w: nz([p.h * 100, p.h * 10, V[0] + 60])}, {k: 1, v: V[1], w: nz([p.h * 100 + p.m, p.h * 10 + p.m, V[1] + 1, p.h + p.m])}]; },
   tip: () => '시간은 60분마다 1시간이에요. 받아올림·받아내림할 때 100이 아니라 60을 써요!'
 };
@@ -547,7 +547,7 @@ function scaffold(id){
     const ps = t.parts(p), fresh = ps.filter(x => JSON.stringify(x.k) !== lastK[id]);
     const part = pk(fresh.length ? fresh : ps), right = String(part.v), o = [right], seen = new Set(o);
     for(const w of shuffle(part.w.map(String))){ if(o.length >= 4) break; if(!w || w === 'NaN' || w.startsWith('-') || seen.has(w)) continue; seen.add(w); o.push(w); }
-    if(o.length < 4) continue;
+    if(o.length < 4 && !/^[\d,.]+$/.test(right)) continue; // 직접 써넣는 문제는 보기가 모자라도 괜찮아요
     lastK[id] = JSON.stringify(part.k);
     return {q: `<div class="wk-ask">${part.ask || '?에 알맞은 수는?'}</div><div class="wk wk-q">${t.view(p, part.k)}</div>`, o, a: 0,
       exp: `<div class="wk">${t.view(p, null)}<div class="wk-tip">💡 ${t.tip(p)}</div></div>`, wk: null, scaf: true,
@@ -556,5 +556,5 @@ function scaffold(id){
   }
   return null;
 }
-return {has, show, scaffold, guide, T, grid};
+return {has, show, scaffold, guide, T, G, grid};
 })();

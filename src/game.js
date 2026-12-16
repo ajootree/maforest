@@ -1717,6 +1717,7 @@ function openSettings(){
     <div class="set-row"><label>🎵 배경음악</label><button class="mbtn ${BGM.on ? '' : 'sub'}" id="set-bgm">${BGM.on ? '켜짐' : '꺼짐'}</button>
       <label style="margin-left:14px">🔊 효과음</label><button class="mbtn ${S.sfxOff ? 'sub' : ''}" id="set-sfx">${S.sfxOff ? '꺼짐' : '켜짐'}</button></div>
     <div class="set-row"><button class="mbtn" id="set-cap" style="flex:1">📸 캡처 모드</button><button class="mbtn sub" id="set-story" style="flex:1">📖 시작 이야기 다시 보기</button><button class="mbtn sub" id="set-ql" style="flex:1">📜 퀘스트 목록</button></div>
+    <div class="set-row"><button class="mbtn sub" id="set-steps" style="flex:1">🧪 단계별 학습 미리보기 (선생님용)</button></div>
     <details class="set-del"><summary>🗑️ 데이터 삭제</summary>
       <p>이 기기에 저장된 숲이 모두 지워지고 처음부터 시작해요. 되돌릴 수 없어요.<br>확인을 위해 숲 이름 <b>${nm}</b>을(를) 똑같이 써 주세요.</p>
       <div class="set-row"><input id="set-del-nm" placeholder="${nm}"><button class="mbtn warn" id="set-del-ok">모두 지우기</button></div></details>`);
@@ -1731,6 +1732,7 @@ function openSettings(){
   m.querySelector('#set-cap').onclick = () => { m.close(); captureMode(); };
   m.querySelector('#set-story').onclick = () => { m.close(); playStory(); };
   m.querySelector('#set-ql').onclick = () => { m.close(); questList(); };
+  m.querySelector('#set-steps').onclick = () => { m.close(); stepView(); };
   if(ForestAccount.active){ const d = m.querySelector('.set-del'); d.innerHTML = '<summary>🗑️ 데이터 삭제</summary><p>계정으로 이어하는 중이에요. 숲 이름을 눌러 계정 메뉴에서 관리해 주세요.</p>'; }
   else m.querySelector('#set-del-ok').onclick = () => {
     if(m.querySelector('#set-del-nm').value.trim() !== (S.name || '').trim()) return toast('숲 이름이 달라요. 똑같이 써 주세요', 'warn');
@@ -2571,6 +2573,7 @@ function init(){
   else if(!S.introSeen) intro(); else { if(!Object.keys(S.qbase).length) startQuest(); banner(['❄️ 한파에 숫자들이 얼어붙은 겨울 숲이에요.','✨ 숲의 숫자들이 깨어났어요.','🌤️ 숲에 조금씩 포근한 기운이 돌아요.','🌸 봄이 오려나 봐요. 꽃봉오리 맺힌 숲이에요.'][skyStage()]); }
   if(!S.cycT0) setPhase(S.night !== false);
   setInterval(tick, 1000); setInterval(cycleTick, 1000); setupBgm();
+  if(location.hash === '#steps') stepView();
   requestAnimationFrame(animShoot);
 }
 init();

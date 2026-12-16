@@ -17,6 +17,7 @@ cat src/math.js
 cat src/work.js
 cat src/mdeco.js
 cat src/dash.js
+cat src/stepview.js
 cat src/art.js
 cat src/bgm.js
 cat src/forest-account.js
