@@ -597,6 +597,14 @@ function mirrorAttr(x){ return `translate(${x},0) scale(-1,1) translate(${-x},0)
 // 그림 크기 미세 조정 (칸은 그대로, 그림만): 1보다 크면 크게
 // 기초 건물(2×2)은 그림 속 실제 덩치(불투명한 부분 넓이)가 비슷하도록 맞춘 값
 const ART_FIT = {collector:[0.961,0.5,-0.001],ecolodge:[0.708,0.5,-0.001],lamp:[0.9,0.5,-0.001],wreath:[0.917,0.5,-0.0021],candle:[0.932,0.5,-0.0021],ornament:[0.874,0.5,-0.0021],giftpile:[0.79,0.5,-0.001],lux_aurora:[0.985,0.65,-0.0381],lux_moai:[0.858,0.5,-0.0127],lux_palace:[1.0,0.55,-0.0166],lux_sled:[0.758,0.5,-0.0869],lux_dtree:[1.0,0.6,-0.0361],lux_dragon:[0.91,0.5,-0.0068],lux_doc:[1.0,0.55,-0.0049],lux_carousel:[0.787,0.5,-0.0049],lux_cake:[1.0,0.65,-0.0049]};
+// 수학 교구와 조형물의 받침을 각 칸의 앞 모서리에 맞춰요.
+Object.assign(ART_FIT, {
+  calc:[1,.86,0], brewery:[1,.86,0], icebox:[1,.86,0], loom:[1,.86,0],
+  m_cubes:[.9,.88,0], m_numblock:[.88,.69,0], m_sundial:[.91,.5,0], m_abacus:[.87,.83,0],
+  m_polylamp:[.81,.31,0], m_pie:[.76,.46,0], m_tangram:[1,.9,0],
+  lux_mplatonic:[.77,.94,-.022], lux_msierp:[.77,.94,-.026], lux_mmobius:[.77,.94,0],
+  lux_mfibo:[.77,.94,0], lux_mgolden:[.71,.76,-.042], lux_mfountain:[.77,.94,-.018]
+});
 const ART_FLIP = {}; // 그림 방향이 칸 방향과 반대인 것은 처음부터 뒤집어 그려요
 const ART_SCALE = {lux_cake:.8, lamp:1.2, telescope:.9, compost:1.05, collector:.95, cloudlab:1.05, windmill:1.25, musicbox:.92, lantern:.85, ecolodge:1.1, cabin:.95, lux_palace:.95, lux_carousel:.95};
 function drawBody(g, b, part){
@@ -609,12 +617,14 @@ function drawBody(g, b, part){
   const SPLITMILL = b.id === 'windmill' && typeof ART_DATA !== 'undefined' && ART_DATA.windmill_body && ART_DATA.windmill_blades;
   const FB = fbImg(b);
   const DECO = b.id === 'worldtree' && S.ending >= 3 && S.treeDeco && ((S.treeDeco.orn||[]).some(Boolean) || S.treeDeco.lights) && typeof ART_DATA !== 'undefined' && ART_DATA.worldtree_plain;
-  const art = SPLITMILL ? ART_DATA.windmill_body : DECO ? ART_DATA.worldtree_plain : FB ? ART_DATA[FB] : (it.img || ART[b.id]);
+  // 숫자가 거울 글씨로 보이지 않도록, 회전용 그림이 있으면 좌우 반전 대신 사용해요.
+  const rotated = b.rot && typeof ART_DATA !== 'undefined' && ART_DATA[b.id + '_rot'];
+  const art = rotated || (SPLITMILL ? ART_DATA.windmill_body : DECO ? ART_DATA.worldtree_plain : FB ? ART_DATA[FB] : (it.img || ART[b.id]));
   if(it.bed && !FB){ drawBed(g, b, w, d, part); }
   else if(!art && typeof MDRAW !== 'undefined' && MDRAW[b.id]){ MDRAW[b.id](g, b, {x, y, w, d, base, rot: !!b.rot}); } // 그림 파일이 오기 전까지 임시로 코드 그림 (src/mdeco.js)
   else if(art){
     const W0 = (w+d)*TW/2, bottomV = P(x+w, y+d)[1];
-    const dim = (typeof ART_DIM !== 'undefined' && ART_DIM[SPLITMILL ? 'windmill_body' : (FB || b.id)]) || [1,1]; // 그림마다 실제 크기로 (다르면 그림이 떠 보여요)
+    const dim = (typeof ART_DIM !== 'undefined' && ART_DIM[rotated ? b.id + '_rot' : SPLITMILL ? 'windmill_body' : (FB || b.id)]) || [1,1]; // 그림마다 실제 크기로 (다르면 그림이 떠 보여요)
     const boxed = b.id.startsWith('lux_');   // 사치품은 받침 있는 정사각형 그림
     let W, H, bottom;
     if(boxed){ W = W0*1.25*(ART_SCALE[b.id]||1); H = W; bottom = bottomV + W0*.06; }
@@ -638,7 +648,7 @@ function drawBody(g, b, part){
     const holder = working ? sv('g', {class:'wk', style:`animation-delay:-${now() % 1400}ms`}, g) : floaty ? sv('g', {class:'bob', style:`animation-delay:-${(now() + b.uid*700) % 3600}ms`}, g) : g;
     const im = sv('image', {href:art, x:bx, y:bottom - H, width:W, height:H}, holder);
     if(tree && !litNow) im.setAttribute('style', `filter:brightness(${.7 + .3*Math.min(1, S.light/1000)}) saturate(.75)`);
-    if((!!b.rot !== !!ART_FLIP[b.id]) && !FB) im.setAttribute('transform', mirrorAttr(base[0])); // 화단 상자는 방향별 그림이 따로라 뒤집지 않아요
+    if((!!b.rot !== !!ART_FLIP[b.id]) && !FB && !rotated) im.setAttribute('transform', mirrorAttr(base[0])); // 화단 상자는 방향별 그림이 따로라 뒤집지 않아요
     if(working) workFx(g, b.id, base[0], bottom, W, H);
     if(SPLITMILL){ // 날개 그림이 따로 있으면 진짜로 돌려요 (가이드 2-K: 날개 중심 = 몸통 캔버스의 (50%, 36%))
       let hx = bx + W*.5; if(b.rot) hx = 2*base[0] - hx; const hy = bottom - H + H*.36, s = W*.95, dur = 3600;
