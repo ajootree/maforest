@@ -310,19 +310,6 @@ body:has(.modal-bg) #toasts{bottom:12px}
 .th-wood .mbtn.gold{background:linear-gradient(180deg,#fcd34d,#e5a91c);color:#3a2310;border-color:#a16207;box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 3px 0 #a16207}
 .th-wood .mbtn:disabled{filter:grayscale(.6);opacity:.5;box-shadow:none}
 
-/* ===== 날씨 오르골 ===== */
-.orgel{padding:16px;border-radius:18px;margin-bottom:12px;background:linear-gradient(180deg,#5b3a6b,#3b2550);box-shadow:inset 0 2px 0 rgba(255,255,255,.2),inset 0 -4px 0 rgba(0,0,0,.25),0 4px 0 #2a1838;border:3px solid #2a1838}
-.reels{display:flex;gap:10px;justify-content:center;margin-bottom:12px}
-.reel{width:118px;height:118px;border-radius:16px;background:linear-gradient(180deg,#fffdf6,#f3e2bd);border:3px solid #c9a96f;box-shadow:inset 0 6px 10px rgba(0,0,0,.12),0 3px 0 #a98b55;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.reel .rs{font-size:46px;line-height:1.1}
-.reel .rn{font-size:13px;font-weight:900;color:#5a4330;margin-top:4px}
-.reel.spin .rs{filter:blur(1.5px);transform:translateY(-3px)}
-.reel.hit{animation:pop .35s ease-out}
-@keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
-.orgel .why{text-align:center;color:#fdf2ff;font-size:13.5px;line-height:1.6;min-height:44px;word-break:keep-all}
-.orgel .why b{color:#fde68a}
-.orgel .jack{margin-top:8px;padding:8px;border-radius:12px;background:linear-gradient(90deg,#fde68a,#f9a8d4,#a5b4fc);color:#3b2550;font-weight:900}
-
 /* ===== 업적 (시즌1 구성) ===== */
 .modal.achm{width:min(560px,92vw)}
 .ach-sub{text-align:center;font-size:13px;color:#8b7355;margin:-4px 0 14px}
@@ -972,18 +959,23 @@ const WORD_TOPICS = [
   {id:'w_unit',   n:'들이와 무게',      g:'3학년',   w:.8, s:'3-2'}
 ];
 
+// ---------- 영역별 자원 비중 ----------
+// 엔딩까지 필요한 1차 자원(퀘스트·건물·발전 시설·납품을 모두 더한 대략값)
+//   🔢 수 조각(셈 언덕) 약 180 · 🍰 분수 조각(분수 숲) 약 190 · 🔷 도형 조각(도형 호수) 약 100 · 🃏 규칙 카드(규칙 봉우리) 약 60
+//   → 셈 언덕 34%, 분수 숲 37%, 도형 호수 19%, 규칙 봉우리 11%. 건물 cost, 발전 시설 gen.inp, game.js의 QUESTS 납품량으로 조절해요.
+
 // ---------- 건물·장식 ----------
 // w,d: 차지하는 칸(가로·세로), h: 상자 높이, c:[윗면,왼쪽면,오른쪽면] 색
 // assets/items/<id>.png 그림을 넣으면 상자·이모지 대신 그림이 나와요
 const ITEMS = [
   // 가공소 (설치비에 다른 구역 자원이 들어가서 네 구역을 고루 탐험하게 돼요)
-  {id:'calc',cat:'craft',name:'계산 공방',e:'🧮',w:2,d:2,h:40,c:['#8b7bd0','#5d4f9c','#4a3f80'],cost:{gold:100,shape:30},unlockQ:'q_calc',env:20,desc:'수 조각 3개를 꿰어 🧮셈 구슬 1개를 만들어요.',recipe:{inp:{num:3},out:'bead',n:1,time:15}},
+  {id:'calc',cat:'craft',name:'계산 공방',e:'🧮',w:2,d:2,h:40,c:['#8b7bd0','#5d4f9c','#4a3f80'],cost:{gold:100,shape:20},unlockQ:'q_calc',env:20,desc:'수 조각 3개를 꿰어 🧮셈 구슬 1개를 만들어요.',recipe:{inp:{num:3},out:'bead',n:1,time:15}},
   {id:'brewery',cat:'craft',name:'분수 물약 공방',e:'⚗️',w:2,d:2,h:30,c:['#8a6a45','#6e5236','#5a4229'],cost:{gold:200,num:30},unlockQ:'q_brew',env:20,desc:'1/3병씩 담긴 분수 조각 3개를 섞으면 3/3, 🧪성장 물약 1병이 돼요.',recipe:{inp:{frac:3},out:'potion',n:1,time:12}},
-  {id:'icebox',cat:'craft',name:'블록 얼음틀',e:'🧊',w:2,d:2,h:34,c:['#5fb3b3','#3f8a8a','#2f7070'],cost:{gold:300,frac:30},unlockQ:'q_icebox',env:20,desc:'도형 조각 3개를 전개도처럼 접어 얼리면 🧊직육면체 블록 1개!',recipe:{inp:{shape:3},out:'block',n:1,time:15}},
-  {id:'loom',cat:'craft',name:'무늬 베틀',e:'🧶',w:2,d:2,h:32,c:['#c9d4ee','#9aa8cc','#8090b8'],cost:{gold:400,card:20,bead:3,potion:3,block:3},unlockQ:'q_loom',env:20,desc:'규칙 카드 3장의 규칙대로 짜면 🧶무늬 천 1장이 나와요.',recipe:{inp:{card:3},out:'cloth',n:1,time:18}},
+  {id:'icebox',cat:'craft',name:'블록 얼음틀',e:'🧊',w:2,d:2,h:34,c:['#5fb3b3','#3f8a8a','#2f7070'],cost:{gold:300,frac:40},unlockQ:'q_icebox',env:20,desc:'도형 조각 3개를 전개도처럼 접어 얼리면 🧊직육면체 블록 1개!',recipe:{inp:{shape:3},out:'block',n:1,time:15}},
+  {id:'loom',cat:'craft',name:'무늬 베틀',e:'🧶',w:2,d:2,h:32,c:['#c9d4ee','#9aa8cc','#8090b8'],cost:{gold:400,card:10,bead:3,potion:3,block:3},unlockQ:'q_loom',env:20,desc:'규칙 카드 3장의 규칙대로 짜면 🧶무늬 천 1장이 나와요.',recipe:{inp:{card:3},out:'cloth',n:1,time:18}},
   // 발전 시설
-  {id:'lantern',cat:'power',name:'별빛 등불',e:'🏮',w:2,d:2,h:22,c:['#7a5c3e','#5e4630','#4b3826'],cost:{gold:600},unlockQ:'q_power',env:20,desc:'수 조각 10 + 직육면체 블록 5를 넣으면 💡빛 80.',gen:{inp:{num:10,block:5},light:80}},
-  {id:'windmill',cat:'power',name:'봄바람 풍차',e:'🌬️',w:2,d:2,h:40,c:['#b98d5e','#8f6a44','#775634'],cost:{gold:700},unlockQ:'q_power',env:20,desc:'수 조각 10 + 무늬 천 5를 넣으면 💡빛 80. 무늬 천이 날개가 돼요!',gen:{inp:{num:10,cloth:5},light:80}},
+  {id:'lantern',cat:'power',name:'별빛 등불',e:'🏮',w:2,d:2,h:22,c:['#7a5c3e','#5e4630','#4b3826'],cost:{gold:600},unlockQ:'q_power',env:20,desc:'수 조각 10 + 직육면체 블록 3을 넣으면 💡빛 80.',gen:{inp:{num:10,block:3},light:80}},
+  {id:'windmill',cat:'power',name:'봄바람 풍차',e:'🌬️',w:2,d:2,h:40,c:['#b98d5e','#8f6a44','#775634'],cost:{gold:700},unlockQ:'q_power',env:20,desc:'수 조각 5 + 분수 조각 5 + 무늬 천 1을 넣으면 💡빛 80. 무늬 천이 날개가 돼요!',gen:{inp:{num:5,frac:5,cloth:1},light:80}},
   {id:'worldtree',cat:'power',name:'잠든 세계수',e:'🌲',w:3,d:3,h:10,c:['#7a5c3e','#5e4630','#4b3826'],cost:{gold:1000},unlockQ:'q_tree',env:200,desc:'빛 1000을 모으면 꼭대기 별이 켜져요. 그다음 식량과 성장 물약으로 따스한 기운을 불어넣어요.'},
   // 농사·채집
   {id:'greenhouse',cat:'farm',name:'온실 타일',e:'🏡',bed:true,w:2,d:2,h:0,tile:true,c:['#5b8f86','#4a7a72','#3f6a63'],cost:{gold:150},unlockQ:'q_green',env:5,desc:'씨앗을 심으면 🥬겨울 채소가 자라요. 낮에는 2배 빨리!'},
@@ -2220,9 +2212,9 @@ function qd(key){ // 퀘스트 시작 후 늘어난 값
 // ---------- 퀘스트 ----------
 const st = (cur, max) => [Math.min(cur, max), max];
 const QUESTS = [null,
- {id:'q_z1', t:'셈 언덕 탐사', d:'🗺️ 탐험 → 🔢 셈 언덕에서 자연수 문제를 5개 맞혀 수 조각을 모아요.', p:()=>st(S.quiz[1],5), rw:{num:5,gold:30}},
- {id:'q_z23', t:'분수 숲·도형 호수 탐사', d:'🍰 분수 숲과 🔷 도형 호수에서 문제를 각각 8개씩 맞혀요.', p:()=>st(Math.min(S.quiz[2],8)+Math.min(S.quiz[3],8),16), rw:{frac:3,shape:3}},
- {id:'q_z4', t:'규칙 봉우리 탐사', d:'🃏 규칙 봉우리에서 규칙·자료 문제를 8개 맞혀요.', p:()=>st(S.quiz[4],8), rw:{card:3,gold:50}},
+ {id:'q_z1', t:'셈 언덕 탐사', d:'🗺️ 탐험 → 🔢 셈 언덕에서 자연수 문제를 8개 맞혀 수 조각을 모아요.', p:()=>st(S.quiz[1],8), rw:{num:5,gold:30}},
+ {id:'q_z23', t:'분수 숲·도형 호수 탐사', d:'🍰 분수 숲에서 10개, 🔷 도형 호수에서 6개 문제를 맞혀요.', p:()=>st(Math.min(S.quiz[2],10)+Math.min(S.quiz[3],6),16), rw:{frac:3,shape:3}},
+ {id:'q_z4', t:'규칙 봉우리 탐사', d:'🃏 규칙 봉우리에서 규칙·자료 문제를 4개 맞혀요.', p:()=>st(S.quiz[4],4), rw:{card:3,gold:50}},
  {id:'q_raw', t:'부지런한 채집가', d:'🔢🍰🔷🃏 1차 자원을 합쳐 100개 모아요.', p:()=>st(rawTotal(),100), rw:{gold:100}},
  {id:'q_sell', t:'남는 자원 팔아 보기', d:'🪙 상점에서 자원을 5번 팔아 골드를 벌어요.', p:()=>st(qd('sells'),5), base:['sells'], rw:{gold:50}},
  {id:'q_calc', t:'제작소 첫걸음', d:'🛠️ 제작소에서 🧮 계산 공방을 사서 숲에 놓아요.', p:()=>st(count('calc'),1), need:()=>[['shape',30],['gold',100]], rw:{gold:50}},
@@ -2246,16 +2238,16 @@ const QUESTS = [null,
  {id:'q_bulk', t:'한 번에 수확', d:'🛖 오두막을 눌러 한 번에 수확하기를 3번 해요.', p:()=>st(qd('bulk'),3), base:['bulk'], rw:{gold:80}},
  {id:'q_cone', t:'솔방울 줍기', d:'🌲 상록수에 열린 🌰 솔방울을 5개 주워요.', p:()=>st(qd('cones'),5), base:['cones'], rw:{gold:80}},
  {id:'q_fert', t:'물약의 힘', d:'자라는 채소를 누르고 🧪 성장 물약을 주어 바로 키우기를 5번 해요.', p:()=>st(qd('fert'),5), base:['fert'], rw:{gold:100}},
- {id:'q_tour', t:'골고루 탐험', d:'🗺️ 네 구역에서 문제를 각각 20개 이상 맞혀요. (지금까지 맞힌 것도 세어요)', p:()=>st([1,2,3,4].reduce((a,z)=>a+Math.min(S.quiz[z],20),0),80), rw:{gold:150}},
+ {id:'q_tour', t:'두루두루 탐험', d:'🗺️ 셈 언덕·분수 숲 25개씩, 도형 호수 15개, 규칙 봉우리 8개 이상 맞혀요. (지금까지 맞힌 것도 세어요)', p:()=>st([[1,25],[2,25],[3,15],[4,8]].reduce((a,[z,n])=>a+Math.min(S.quiz[z],n),0),73), rw:{gold:150}},
  {id:'q_word', t:'문장제 해결사', d:'❄️ 혹한 챌린지에서 문장제를 모두 5개 맞혀요. 여러 번 도전해서 모아도 돼요.', p:()=>st(S.stats.wordOK,5), rw:{gold:150}},
  {id:'q_env', t:'아름다운 숲', d:'꽃, 나무, 장식으로 환경 점수 800을 달성해요.', p:()=>st(envScore(),800), rw:{gold:150}},
- {id:'q_deliver1', t:'대량 납품 계약', d:'🧮 셈 구슬 10개와 🧪 성장 물약 10병을 납품해요.', p:()=>st(Math.min(S.res.bead,10)+Math.min(S.res.potion,10),20), deliver:{bead:10,potion:10}, rw:{gold:300}},
- {id:'q_deliver2', t:'고급 납품 계약', d:'🧊 직육면체 블록 10개와 🧶 무늬 천 10장을 납품해요.', p:()=>st(Math.min(S.res.block,10)+Math.min(S.res.cloth,10),20), deliver:{block:10,cloth:10}, rw:{gold:400}},
+ {id:'q_deliver1', t:'대량 납품 계약', d:'🧮 셈 구슬 15개와 🧪 성장 물약 15병을 납품해요.', p:()=>st(Math.min(S.res.bead,15)+Math.min(S.res.potion,15),30), deliver:{bead:15,potion:15}, rw:{gold:300}},
+ {id:'q_deliver2', t:'고급 납품 계약', d:'🧊 직육면체 블록 8개와 🧶 무늬 천 4장을 납품해요.', p:()=>st(Math.min(S.res.block,8)+Math.min(S.res.cloth,4),12), deliver:{block:8,cloth:4}, rw:{gold:400}},
  {id:'q_land2', t:'더 넓은 섬', d:'세계수와 발전 시설이 들어설 자리를 마련해요. 🛠️ 제작소 [🏝️ 땅] 탭에서 섬을 한 번 더 넓혀요.', p:()=>st(S.land,2), need:()=>[['gold',LAND_COST[2]]], rw:{gold:150}},
  {id:'q_tree', t:'잠든 세계수', d:'🛠️ 제작소 [발전] 탭에서 🌲 잠든 세계수를 숲에 놓아요.', p:()=>st(count('worldtree'),1), need:()=>[['gold',1000]], rw:{gold:100}},
  {id:'q_power', t:'빛을 만드는 시설', d:'🏮 별빛 등불과 🌬️ 봄바람 풍차를 하나씩 놓아요.', p:()=>st(Math.min(count('lantern'),1)+Math.min(count('windmill'),1),2), rw:{gold:100}},
- {id:'q_lantern', t:'별빛 등불 켜기', d:'🏮 등불을 눌러 빛을 300 만들어요. (수 조각 10 + 직육면체 블록 5)', p:()=>st(S.stats.gen.lantern,300), need:()=>[['num',10],['block',5]], rw:{gold:150}},
- {id:'q_wind', t:'봄바람 불어오기', d:'🌬️ 풍차를 돌려 빛을 700 만들어요. (수 조각 10 + 무늬 천 5)', p:()=>st(S.stats.gen.windmill,700), need:()=>[['num',10],['cloth',5]], rw:{gold:150}},
+ {id:'q_lantern', t:'별빛 등불 켜기', d:'🏮 등불을 눌러 빛을 300 만들어요. (수 조각 10 + 직육면체 블록 3)', p:()=>st(S.stats.gen.lantern,300), need:()=>[['num',10],['block',3]], rw:{gold:150}},
+ {id:'q_wind', t:'봄바람 불어오기', d:'🌬️ 풍차를 돌려 빛을 700 만들어요. (수 조각 5 + 분수 조각 5 + 무늬 천 1)', p:()=>st(S.stats.gen.windmill,700), need:()=>[['num',5],['frac',5],['cloth',1]], rw:{gold:150}},
  {id:'q_lit', t:'꼭대기 별 점등', d:'빛 1000을 모아 🌲 세계수를 누르고 꼭대기 별을 켜요!', p:()=>st(S.treeLit?1:0,1), rw:{gold:500}},
  {id:'q_food', t:'마지막 준비', d:'식량(🥬채소+🌰솔방울) 50개와 🧪 성장 물약 10병을 모아요.', p:()=>st(Math.min(food(),50)+Math.min(S.res.potion,10),60), rw:{}},
  {id:'q_sun', t:'봄을 기다리며', d:'🌲 세계수를 눌러 식량과 성장 물약을 바치고, 따스한 기운을 불어넣어요.', p:()=>st(S.ending>=3?1:0,1), rw:{gold:1000}},
@@ -2309,8 +2301,8 @@ const ACHS = [
  {id:'n_num',e:'🔢',title:'셈의 달인',desc:'셈 언덕에서 문제 150개 맞히기',trophy:'황금 주판',gold:300,v:()=>S.quiz[1],max:150},
  {id:'n_frac',e:'🍰',title:'분수 마법사',desc:'분수 숲에서 문제 150개 맞히기',trophy:'분수 케이크',gold:300,v:()=>S.quiz[2],max:150},
  {id:'n_shape',e:'🔷',title:'도형 탐정',desc:'도형 호수에서 문제 100개 맞히기',trophy:'수정 다면체',gold:300,v:()=>S.quiz[3],max:100},
- {id:'n_rule',e:'🃏',title:'규칙 발견가',desc:'규칙 봉우리에서 문제 100개 맞히기',trophy:'무지개 그래프',gold:300,v:()=>S.quiz[4],max:100},
- {id:'n_all',e:'🧭',title:'수학 숲 탐험가',desc:'네 구역에서 각각 50문제 맞히기',trophy:'황금 나침반',gold:400,v:()=>Math.min(...[1,2,3,4].map(z=>S.quiz[z])),max:50},
+ {id:'n_rule',e:'🃏',title:'규칙 발견가',desc:'규칙 봉우리에서 문제 50개 맞히기',trophy:'무지개 그래프',gold:300,v:()=>S.quiz[4],max:50},
+ {id:'n_all',e:'🧭',title:'수학 숲 탐험가',desc:'네 구역에서 각각 30문제 맞히기',trophy:'황금 나침반',gold:400,v:()=>Math.min(...[1,2,3,4].map(z=>S.quiz[z])),max:30},
  {id:'potions',e:'🧪',title:'물약 장인',desc:'성장 물약 100병 만들기',trophy:'무지개 물약병',gold:400,v:()=>S.stats.crafts.potion,max:100},
  {id:'balloon',e:'🎈',title:'열기구 조종사',desc:'열기구를 50번 띄우기',trophy:'미니 열기구',gold:150,v:()=>S.stats.balloons,max:50},
  {id:'stars',e:'☄️',title:'별똥별 사냥꾼',desc:'별똥별 OX 퀴즈 100번 맞히기',trophy:'황금 잠자리채',gold:500,v:()=>S.stats.stars,max:100},
@@ -2328,7 +2320,7 @@ const ACHS = [
  {id:'merchant',e:'🏪',title:'숲속 상인',desc:'상점에서 200번 팔기',trophy:'황금 저울',gold:200,v:()=>S.stats.sells,max:200},
  {id:'beads',e:'🧮',title:'구슬 꿰기 명인',desc:'셈 구슬 100개 만들기',trophy:'구슬 목걸이',gold:300,v:()=>S.stats.crafts.bead,max:100},
  {id:'blocks',e:'🧊',title:'블록 건축가',desc:'직육면체 블록 100개 만들기',trophy:'얼음 큐브 탑',gold:300,v:()=>S.stats.crafts.block,max:100},
- {id:'cloth',e:'🧶',title:'베틀 장인',desc:'무늬 천 100장 짜기',trophy:'무늬 융단',gold:300,v:()=>S.stats.crafts.cloth,max:100},
+ {id:'cloth',e:'🧶',title:'베틀 장인',desc:'무늬 천 30장 짜기',trophy:'무늬 융단',gold:300,v:()=>S.stats.crafts.cloth,max:30},
  {id:'lampman',e:'🏮',title:'등불지기',desc:'별빛 등불로 빛 3000 만들기',trophy:'황금 등불',gold:300,v:()=>S.stats.gen.lantern,max:3000},
  {id:'windy',e:'🌬️',title:'바람의 주인',desc:'풍차로 빛 3000 만들기',trophy:'무지개 바람개비',gold:300,v:()=>S.stats.gen.windmill,max:3000},
  {id:'chalfan',e:'🥶',title:'추위쯤이야',desc:'혹한 챌린지 10번 도전',trophy:'얼음 메달',gold:200,v:()=>S.stats.chal,max:10},
