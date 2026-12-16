@@ -693,7 +693,7 @@ W.w_unit = () => {
 function pickW(list){ const tot = list.reduce((a, x) => a + (x.w || 0), 0); let r = Math.random() * tot; for(const x of list){ r -= (x.w || 0); if(r < 0) return x; } return list[0]; }
 // 잘 풀고 있을 때: 본 문항(LEVEL.now 학기)이 기본, 복습 문항은 LEVEL.review 비율로만 섞여요.
 function pickLevel(list){
-  const now = list.filter(t => t.s === LEVEL.now), rev = list.filter(t => t.s !== LEVEL.now);
+  const core = [].concat(LEVEL.now), now = list.filter(t => core.includes(t.s)), rev = list.filter(t => !core.includes(t.s));
   if(!now.length) return pickW(list);
   if(!rev.length || Math.random() >= (LEVEL.review || 0)) return pickW(now);
   return pickW(rev);
@@ -704,9 +704,11 @@ function topic(id){ return ALL_TOPICS().find(t => t.id === id); }
 function quiz(zone, id){
   const list = (TOPICS[zone] || []).filter(t => t.w > 0 && G[t.id]);
   const fixed = id && G[id] ? topic(id) : null;
-  for(let k = 0; k < 40; k++){
-    const t = fixed || pickLevel(list); let q = null; try { q = G[t.id](); } catch(e){ console.warn(t.id, e); }
-    if(q){ q.tag = `${t.g} · ${t.n}`; q.tid = t.id; return q; }
+  // 주제를 먼저 정하고, 그 주제에서 숫자가 맞을 때까지 다시 만들어요(자주 실패하는 주제가 덜 나오지 않게)
+  for(let j = 0; j < 4; j++){
+    const t = fixed || pickLevel(list);
+    for(let k = 0; k < 40; k++){ let q = null; try { q = G[t.id](); } catch(e){ console.warn(t.id, e); break; }
+      if(q){ q.tag = `${t.g} · ${t.n}`; q.tid = t.id; return q; } }
   }
   return {q: '1 + 1 = ?', o: ['2', '3', '1', '11'], a: 0, exp: '1 + 1 = 2', tag: ''};
 }
@@ -718,9 +720,10 @@ function ox(zone){
 }
 function word(){
   const list = WORD_TOPICS.filter(t => t.w > 0 && W[t.id]);
-  for(let k = 0; k < 40; k++){
-    const t = pickLevel(list); let q = null; try { q = W[t.id](); } catch(e){ console.warn(t.id, e); }
-    if(q){ q.tag = `${t.g} · ${t.n}`; q.kind = q.kind || (q.ans.d === 1 ? 'int' : 'frac'); return q; }
+  for(let j = 0; j < 4; j++){
+    const t = pickLevel(list);
+    for(let k = 0; k < 40; k++){ let q = null; try { q = W[t.id](); } catch(e){ console.warn(t.id, e); break; }
+      if(q){ q.tag = `${t.g} · ${t.n}`; q.kind = q.kind || (q.ans.d === 1 ? 'int' : 'frac'); return q; } }
   }
   return {q: '사과 3개와 배 4개는 모두 몇 개일까요?', ans: F(7), unit: '개', kind: 'int', exp: '3 + 4 = 7', tag: ''};
 }

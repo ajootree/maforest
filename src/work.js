@@ -157,22 +157,30 @@ function ladder(a, b){ const st = []; let x = a, y = b;
   for(;;){ const p = PR.find(p => x % p === 0 && y % p === 0); if(!p) break; st.push([p, x, y]); x /= p; y /= p; }
   return {st, x, y}; }
 T.gcdlcm = {
-  make: () => { const g = pk([4, 6, 8, 9, 10, 12, 14, 15, 18]), x = ri(2, 7), y = ri(2, 7); return x !== y && gcd(x, y) === 1 ? {a: g * x, b: g * y} : null; },
+  make: () => { const g = pk([4, 6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 21, 24, 30]), x = ri(2, 9), y = ri(2, 9);
+    if(x === y || gcd(x, y) !== 1 || g * x * y > 600) return null; return {a: g * x, b: g * y}; },
+  // k: {r, c} 사다리의 칸(c 0=나눈 수, 1·2=두 수), 'g' 최대공약수, 'l' 최소공배수
   view: ({a, b}, k) => {
     const {st, x, y} = ladder(a, b), g = gcd(a, b), L = lcm(a, b), ps = st.map(s => s[0]);
-    // 순서: 0 첫 몫(둘째 줄 왼쪽 수), 1 최대공약수, 2 최소공배수. 0을 물으면 그 뒤 칸은 빈 네모
-    const rows = st.map(s => [s[0], s[1], s[2]]).concat([[null, x, y]]);
+    const rows = st.map(s => [s[0], s[1], s[2]]).concat([[null, x, y]]), cellK = k && typeof k === 'object';
     let h = '<table class="vl"><tbody>';
     rows.forEach((r, i) => { const last = r[0] === null;
-      const cell = (v, j) => k === 0 && i >= 1 ? (i === 1 && j === 0 ? BQ : BE) : v;
-      h += `<tr><td class="vl-g">${last ? '' : r[0]}</td><td class="${last ? 'vl-q' : 'vl-n vl-b'}">${cell(r[1], 0)}</td><td class="${last ? 'vl-q' : 'vl-n'}">${cell(r[2], 1)}</td></tr>`; });
+      // 물어보는 칸은 ?, 그보다 아래 줄은 빈 네모(거꾸로 맞히지 않게)
+      const cell = (v, j) => !cellK ? v : (i === k.r && j === k.c) ? BQ : i > (k.c === 0 ? k.r + 1 : k.r) ? BE : v; // 나눈 수를 물을 땐 바로 아래 몫 줄까지 보여 줘요
+      h += `<tr><td class="vl-g">${last ? '' : cell(r[0], 0)}</td><td class="${last ? 'vl-q' : 'vl-n vl-b'}">${cell(r[1], 1)}</td><td class="${last ? 'vl-q' : 'vl-n'}">${cell(r[2], 2)}</td></tr>`; });
     h += '</tbody></table>';
-    return `<div class="wk-row">${h}</div>` + steps([`최대공약수: ${ps.join(' × ')} = ${slot(1, k, g)}`, `최소공배수: ${[...ps, x, y].join(' × ')} = ${slot(2, k, L)}`]);
+    const lines = cellK ? [`최대공약수: ${BE}`, `최소공배수: ${BE}`]
+      : [`최대공약수: ${ps.join(' × ')} = ${k === 'g' ? BQ : g}`, `최소공배수: ${[...ps, x, y].join(' × ')} = ${k === 'l' ? BQ : k === 'g' ? BE : L}`];
+    return `<div class="wk-row">${h}</div>` + steps(lines);
   },
-  parts: ({a, b}) => { const {st, x} = ladder(a, b), g = gcd(a, b), L = lcm(a, b), first = st.length > 1 ? st[1][1] : x;
-    return [{k: 0, v: first, w: [first * st[0][0], a - st[0][0], first + 1, first * 2]},
-            {k: 1, v: g, w: [L, st[0][0], g * 2, a * b]},
-            {k: 2, v: L, w: [a * b, g, L * 2, L + g]}]; },
+  parts: ({a, b}) => { const {st, x, y} = ladder(a, b), g = gcd(a, b), L = lcm(a, b), rows = st.map(s => [s[0], s[1], s[2]]).concat([[null, x, y]]), out = [];
+    rows.forEach((r, i) => {
+      if(r[0] !== null) out.push({k: {r: i, c: 0}, v: r[0], w: PR.filter(p => p !== r[0]).concat([r[0] * 2]), ask: '두 수를 어떤 수로 나누었을까요?'});
+      if(i > 0) [1, 2].forEach(j => { const up = rows[i - 1][j], v = r[j]; out.push({k: {r: i, c: j}, v, w: [up - rows[i - 1][0], v + 1, v * 2, up, v + 2, v > 1 ? v - 1 : v + 3], ask: `${up} ÷ ${rows[i - 1][0]}의 몫 ?는?`}); });
+    });
+    out.push({k: 'g', v: g, w: [L, st[0][0], g * 2, g + 1], ask: '최대공약수 ?는?'});
+    out.push({k: 'l', v: L, w: [a * b, g, L * 2, L + g], ask: '최소공배수 ?는?'});
+    return out; },
   tip: () => '두 수를 공약수로 더 나눌 수 없을 때까지 나눠요. 왼쪽 수를 모두 곱하면 최대공약수, 왼쪽 수와 맨 아래 수를 모두 곱하면 최소공배수예요.'
 };
 
@@ -272,14 +280,17 @@ const has = id => !!T[id];
 // 풀이 보기: wk = [유형, 숫자들]
 function show(wk){ if(!wk || !T[wk[0]]) return ''; const t = T[wk[0]];
   try { return `<div class="wk"><div class="wk-h">📝 이렇게 풀어요</div>${t.view(wk[1], null)}<div class="wk-tip">💡 ${t.tip(wk[1])}</div></div>`; } catch(e){ console.warn(e); return ''; } }
-// 단계 문제: 같은 유형, 새 숫자, 한 칸을 ?로
+// 단계 문제: 같은 유형, 새 숫자, 한 칸을 ?로 (바로 앞과 같은 칸은 피해요)
+const lastK = {};
 function scaffold(id){
   const t = T[id]; if(!t) return null;
   for(let n = 0; n < 30; n++){
     const p = t.make(); if(!p) continue;
-    const part = pk(t.parts(p)), right = String(part.v), o = [right], seen = new Set(o);
+    const ps = t.parts(p), fresh = ps.filter(x => JSON.stringify(x.k) !== lastK[id]);
+    const part = pk(fresh.length ? fresh : ps), right = String(part.v), o = [right], seen = new Set(o);
     for(const w of shuffle(part.w.map(String))){ if(o.length >= 4) break; if(!w || w === 'NaN' || w.startsWith('-') || seen.has(w)) continue; seen.add(w); o.push(w); }
     if(o.length < 4) continue;
+    lastK[id] = JSON.stringify(part.k);
     return {q: `<div class="wk-ask">${part.ask || '?에 알맞은 수는?'}</div><div class="wk wk-q">${t.view(p, part.k)}</div>`, o, a: 0,
       exp: `<div class="wk">${t.view(p, null)}<div class="wk-tip">💡 ${t.tip(p)}</div></div>`, wk: null, scaf: true};
   }
