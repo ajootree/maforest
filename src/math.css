@@ -117,3 +117,9 @@ table.vl td.vl-q{color:#1e2b4d}
 .apad button[data-k="⏎"]{grid-column:span 3}
 .modal:has(.apad) #cs{display:none}
 .ab-eq{font-size:26px;font-weight:900;color:#b45309}
+/* 🧑‍🏫 같이 풀기 */
+.q-lad.guide{background:#bfdbfe;color:#1e3a8a}
+.g-intro{font-size:14px;font-weight:700;color:#35507a;margin-bottom:4px}
+.g-hint{margin:8px 0 2px;padding:9px 12px;border-radius:10px;background:#fff8e1;color:#6b4e00;font-size:15px;font-weight:700;line-height:1.55;word-break:keep-all}
+.g-hint.ok{background:#e6f8ef;color:#1f7a4c}
+.g-hint.no{background:#fff0f0;color:#b42318}

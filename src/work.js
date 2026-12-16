@@ -29,7 +29,11 @@ const E = s => String(s).replace(/\d/g, '_');   // 아직 안 채운 칸
 const BQ = '<span class="bxq">?</span>', BE = '<span class="bxe"></span>';
 // 계산 과정의 값: 순서상 물어보는 값은 ?, 그 뒤 값은 빈 네모, 앞 값은 그대로
 const slot = (i, k, v) => k === null || k === undefined || i < k ? v : i === k ? BQ : BE;
-const rowv = (i, k, s) => k === null || k === undefined || i < k ? String(s) : i === k ? Q(s) : E(s);
+const rowv = (i, k, s) => { s = String(s);
+  if(k && typeof k === 'object' && 'row' in k){ if(i < k.row) return s; if(i > k.row) return E(s); return s.slice(0, k.d) + '?' + s.slice(k.d + 1); } // 숫자 한 칸만
+  return k === null || k === undefined || i < k ? s : i === k ? Q(s) : E(s); };
+const isNum = k => typeof k === 'number' || (k && typeof k === 'object' && 'row' in k);
+
 
 // rows: {t, end(오른쪽 끝 칸, 기본 맨 끝), op(왼쪽 기호), left(나누는 수), line(true: 아래 줄 전체, 'own': 쓴 칸만), br(나눗셈 기호), note}
 function grid(rows, cols){
@@ -93,7 +97,7 @@ function divRows(a, b, k){
   rem.ord = idx++;
   // 몫(0번) 먼저, 그다음 과정 순서대로
   const rows = [{t: rowv(0, k, q), end: n}, {t: a, left: b, br: true}];
-  body.forEach(r => rows.push(Object.assign({}, r, {t: rowv(r.ord, k, r.t), note: k !== undefined && k !== null && r.ord >= k ? '' : r.note})));
+  body.forEach(r => rows.push(Object.assign({}, r, {t: rowv(r.ord, k, r.t), note: typeof k === 'number' && r.ord >= k ? '' : r.note})));
   return {rows, last: rem.ord, m1: 1};
 }
 T.div = {
@@ -116,7 +120,7 @@ T.decmul = {
     return a % 10 && b % 10 ? {a, p1, b, p2} : null; },
   view: ({a, p1, b, p2}, k) => {
     // k: 숫자면 왼쪽 자연수 곱셈의 줄, 'pl' 자리 수, 'dec' 소수 곱, null 모두 보기
-    const P = a * b, pl = p1 + p2, nat = typeof k === 'number';
+    const P = a * b, pl = p1 + p2, nat = isNum(k);
     const left = grid(mulRows(a, b, nat ? k : null));
     const plH = k === 'pl' ? BQ : nat ? BE : `<b>${pl}</b>`;
     const decT = k === 'dec' ? '?' : (nat || k === 'pl') ? '_' : fade0(fx(P, pl)); // 소수점 위치가 드러나지 않게 한 칸으로
@@ -127,7 +131,9 @@ T.decmul = {
   parts: ({a, p1, b, p2}) => { const P = a * b, pl = p1 + p2, d = n => decStr(F(P, 10 ** n));
     const ps = [{k: 'pl', v: pl, w: [pl + 1, Math.max(p1, p2), pl - 1 || 3, p1 * p2 || 4], ask: '소수점 아래 자리 수의 합 ?는?'},
                 {k: 'dec', v: d(pl), w: [d(pl - 1), d(pl + 1), d(Math.max(0, pl - 2)), d(pl + 2)], ask: '자연수의 곱을 보고 소수점을 찍어요. ?에 알맞은 수는?'}];
-    if(b >= 10) ps.push({k: 2, v: P, w: [a * (b % 10) + a * Math.floor(b / 10), P + 100, P - 10, P + 10], ask: '먼저 소수점이 없다고 생각하고 곱해요. ?에 알맞은 수는?'});
+    if(b >= 10){ const o = b % 10, t = Math.floor(b / 10);
+      ps.push({k: 2, v: P, w: [a * o + a * t, P + 100, P - 10, P + 10], ask: '먼저 소수점이 없다고 생각하고 곱해요. ?에 알맞은 수는?'},
+        {k: 0, v: a * o, w: [a * o + a, a * t, a * o + 10, Math.abs(a * o - a)]}, {k: 1, v: a * t, w: [a * t * 10, a * o, a * t + a, a * t + 1], ask: '회색 0은 한 칸 옮겨 쓴 자리를 나타내요. ?에 들어갈 수는?'}); }
     else ps.push({k: 0, v: P, w: [P + 10, P - 10, P + a, P - a], ask: '먼저 소수점이 없다고 생각하고 곱해요. ?에 알맞은 수는?'});
     return ps; },
   tip: () => '소수점이 없다고 생각하고 곱한 뒤, 두 수의 소수점 아래 자리 수를 더한 만큼 소수점을 왼쪽으로 옮겨요.'
@@ -166,11 +172,12 @@ T.gcdlcm = {
     let h = '<table class="vl"><tbody>';
     rows.forEach((r, i) => { const last = r[0] === null;
       // 물어보는 칸은 ?, 그보다 아래 줄은 빈 네모(거꾸로 맞히지 않게)
-      const cell = (v, j) => !cellK ? v : (i === k.r && j === k.c) ? BQ : i > (k.c === 0 ? k.r + 1 : k.r) ? BE : v; // 나눈 수를 물을 땐 바로 아래 몫 줄까지 보여 줘요
+      const cell = (v, j) => !cellK ? v : (i === k.r && j === k.c) ? BQ
+        : (k.strict ? (i > k.r || (i === k.r && j > k.c)) : i > (k.c === 0 ? k.r + 1 : k.r)) ? BE : v; // 나눈 수를 물을 땐 바로 아래 몫 줄까지 보여 줘요(같이 풀기에선 안 보여요)
       h += `<tr><td class="vl-g">${last ? '' : cell(r[0], 0)}</td><td class="${last ? 'vl-q' : 'vl-n vl-b'}">${cell(r[1], 1)}</td><td class="${last ? 'vl-q' : 'vl-n'}">${cell(r[2], 2)}</td></tr>`; });
     h += '</tbody></table>';
     // 식을 고르는 문제(gx·lx)면 식을 감춰요(왼쪽 수만 곱해 답이 보이지 않게)
-    const lines = cellK || k === 'gx' || k === 'lx' ? [`최대공약수: ${k === 'gx' ? BQ : BE}`, `최소공배수: ${k === 'lx' ? BQ : BE}`]
+    const lines = cellK || k === 'gx' || k === 'lx' ? [`최대공약수: ${k === 'gx' ? BQ : k === 'lx' ? g : BE}`, `최소공배수: ${k === 'lx' ? BQ : BE}`]
       : [`최대공약수: ${ps.join(' × ')} = ${k === 'g' ? BQ : g}`, `최소공배수: ${[...ps, x, y].join(' × ')} = ${k === 'l' ? BQ : k === 'g' ? BE : L}`];
     return `<div class="wk-row">${h}</div>` + steps(lines);
   },
@@ -280,6 +287,63 @@ T.round = {
   tip: () => '어느 자리까지 나타내는지 먼저 찾고, 그 바로 아래 자리부터 봐요.'
 };
 
+
+// ---------- 🧑‍🏫 같이 풀기: 빈칸을 처음부터 끝까지 순서대로, 단계마다 설명과 함께 ----------
+// 단계 문제도 틀리면(정말 모를 때) 나와요. G[id](p) = [{k, v, hint}] (k는 view에서 숨길 칸, 앞 단계는 채워진 채로 보여요)
+const G = {};
+G.mul = ({a, b}) => { const o = b % 10, t = Math.floor(b / 10);
+  if(!t) return [{k: 0, v: a * b, hint: `${a} × ${o}를 일의 자리부터 곱해요. 올림이 있으면 윗자리에 더해요.`}];
+  return [{k: 0, v: a * o, hint: `① 일의 자리 숫자 ${o}부터 곱해요: ${a} × ${o} = ?`},
+          {k: 1, v: a * t, hint: `② 십의 자리 숫자 ${t}는 사실 ${t * 10}이에요. ${a} × ${t}를 구해서 한 칸 왼쪽으로 옮겨 써요(끝의 흐린 0).`},
+          {k: 2, v: a * b, hint: `③ 두 줄을 더해요: ${a * o} + ${a * t * 10} = ?`}]; };
+G.div = ({a, b}) => { const R = divRows(a, b).rows.slice(2), q = Math.floor(a / b), st = [{k: 0, v: q, hint: `① 앞자리부터 ${b}가 몇 번 들어가는지 찾아 몫을 써요. (${b} × ${Math.floor(q / 10) || q % 10} = ${b * (Math.floor(q / 10) || q % 10)})`}];
+  R.forEach((r, i) => { const prod = r.line === 'own', last = i === R.length - 1;
+    st.push({k: r.ord, v: +r.t, hint: prod ? `몫의 숫자와 나누는 수를 곱해요: ${r.note.replace('← ', '')} = ?` : last ? '마지막으로 빼요. 이 수가 나머지예요 (나누는 수보다 작아야 해요).' : '위 두 수를 빼고, 다음 자리 숫자를 내려 써요.'}); });
+  return st; };
+G.decmul = ({a, p1, b, p2}) => { const P = a * b, pl = p1 + p2;
+  return [...G.mul({a, b}).map((x, i) => i === 0 ? Object.assign({}, x, {hint: '① 소수점이 없다고 생각하고 자연수처럼 곱해요. ' + x.hint.replace(/^①\s*/, '')}) : x),
+    {k: 'pl', v: pl, hint: `소수점 아래 자리 수를 세어 더해요: ${p1}자리 + ${p2}자리 = ?`},
+    {k: 'dec', v: decStr(F(P, 10 ** pl)), hint: `${P}에서 소수점을 오른쪽 끝부터 왼쪽으로 ${pl}칸 옮겨 찍어요. (끝자리 0은 지워요)`}]; };
+G.decadd = ({A, B, add}) => [{k: 'r', v: decStr(F(add ? A * 10 + B : Math.abs(A * 10 - B), 100)), hint: '소수점끼리 세로로 맞추고, 빈자리는 0이 있다고 생각해요. 맨 오른쪽 자리부터 같은 자리끼리 계산해요.'}];
+G.gcdlcm = ({a, b}) => { const {st, x, y} = ladder(a, b), g = gcd(a, b), L = lcm(a, b), rows = st.map(s => [s[0], s[1], s[2]]).concat([[null, x, y]]), out = [];
+  rows.forEach((r, i) => { if(r[0] === null) return;
+    out.push({k: {r: i, c: 0, strict: 1}, v: r[0], hint: `${r[1]}와 ${r[2]}를 함께 나눌 수 있는 수(공약수)를 2, 3, 5, 7 중에서 찾아요.`});
+    out.push({k: {r: i + 1, c: 1, strict: 1}, v: rows[i + 1][1], hint: `${r[1]} ÷ ${r[0]} = ?`});
+    out.push({k: {r: i + 1, c: 2, strict: 1}, v: rows[i + 1][2], hint: `${r[2]} ÷ ${r[0]} = ?  (더 나눌 수 있는 공약수가 없으면 멈춰요)`}); });
+  const ps = st.map(s => s[0]);
+  out.push({k: 'gx', v: g, hint: `최대공약수는 왼쪽에 나눈 수만 모두 곱해요: ${ps.join(' × ')} = ?`});
+  out.push({k: 'lx', v: L, hint: `최소공배수는 왼쪽 수와 맨 아래 두 수를 모두 곱해요: ${[...ps, x, y].join(' × ')} = ?`});
+  return out; };
+G.mixed = p => { const V = T.mixed.vals(p), {f, a, b, c, d} = p;
+  const h = f === 1 ? [`곱셈을 먼저: ${b} × ${c} = ?`, `이제 앞에서부터: ${a} + ${V[0]} = ?`, `${V[1]} − ${d} = ?`]
+    : f === 2 ? [`( ) 안을 먼저: ${a} + ${b} = ?`, `${V[0]} × ${c} = ?`, `${V[1]} − ${d} = ?`]
+    : f === 3 ? [`나눗셈을 먼저: ${b} ÷ ${c} = ?`, `이제 앞에서부터: ${a} − ${V[0]} = ?`, `${V[1]} + ${d} = ?`]
+    : [`( ) 안을 먼저: ${b} + ${c} = ?`, `${a} × ${V[0]} = ?`, `${V[1]} − ${d} = ?`];
+  return V.map((v, i) => ({k: i, v, hint: h[i]})); };
+const gAS = p => { const L = lcm(p.b, p.d), A = p.a * L / p.b, C = p.c * L / p.d;
+  return [{k: 0, v: L, hint: `두 분모 ${p.b}와 ${p.d}의 최소공배수를 공통분모로 해요.`},
+    {k: 1, v: A, hint: `분모 ${p.b}에 ${L / p.b}를 곱해 ${L}을 만들었으니, 분자 ${p.a}에도 ${L / p.b}를 곱해요.`},
+    {k: 2, v: C, hint: `분모 ${p.d}에 ${L / p.d}를 곱했으니, 분자 ${p.c}에도 ${L / p.d}를 곱해요.`},
+    {k: 3, v: p.add ? A + C : A - C, hint: `분모는 그대로 두고 분자끼리 ${p.add ? '더해요' : '빼요'}: ${A} ${p.add ? '+' : '−'} ${C} = ?`}]; };
+G.fadd = gAS; G.fsub = gAS;
+G.fmul = p => { const V = T.fmul.vals(p);
+  if(p.f === 1) return [{k: 0, v: V[0], hint: `자연수는 분자에만 곱해요: ${p.n} × ${p.a} = ?`}];
+  if(p.f === 2) return [{k: 0, v: V[0], hint: `분자끼리 곱해요: ${p.a} × ${p.c} = ?`}, {k: 1, v: V[1], hint: `분모끼리 곱해요: ${p.b} × ${p.d} = ?`}];
+  return [{k: 0, v: V[0], hint: `대분수를 가분수로: ${p.w} × ${p.b} + ${p.a} = ?`}, {k: 1, v: V[1], hint: `분자끼리 곱해요: ${V[0]} × ${p.c} = ?`}, {k: 2, v: V[2], hint: `분모끼리 곱해요: ${p.b} × ${p.d} = ?`}]; };
+G.avg = ({v, m}) => { const S2 = v.reduce((x, y) => x + y, 0); return [{k: 0, v: S2, hint: `자료 값을 모두 더해요: ${v.join(' + ')} = ?`}, {k: 1, v: m, hint: `모두 더한 수를 자료의 수 ${v.length}로 나눠요: ${S2} ÷ ${v.length} = ?`}]; };
+G.round = p => { const [low, res] = T.round.vals(p), PN = ['일', '십', '백', '천', '만'], e = Math.round(Math.log10(p.p)), st = [];
+  if(p.kind === '반올림') st.push({k: 0, v: low, hint: `${PN[e]}의 자리 바로 아래, ${PN[e - 1]}의 자리 숫자를 봐요.`});
+  st.push({k: 1, v: res, hint: p.kind === '올림' ? `${PN[e]}의 자리 아래에 0이 아닌 수가 있으면 ${PN[e]}의 자리를 1 크게, 아래는 모두 0으로.` : p.kind === '버림' ? `${PN[e]}의 자리 아래를 모두 0으로 바꿔요.` : `바로 아래 숫자가 ${low}이니 ${low >= 5 ? '올려요' : '버려요'}.`});
+  return st; };
+function guide(id){
+  const t = T[id]; if(!t || !G[id]) return null;
+  for(let n = 0; n < 30; n++){ const p = t.make(); if(!p) continue;
+    const st = G[id](p); if(!st || !st.length) continue;
+    return {steps: st.map(x => ({html: `<div class="wk wk-q">${t.view(p, x.k)}</div>`, v: String(x.v).replace(/,/g, ''), hint: x.hint})),
+      done: `<div class="wk">${t.view(p, null)}<div class="wk-tip">💡 ${t.tip(p)}</div></div>`}; }
+  return null;
+}
+
 // ---------- 밖에서 쓰는 함수 ----------
 const has = id => !!T[id];
 // 풀이 보기: wk = [유형, 숫자들]
@@ -303,5 +367,5 @@ function scaffold(id){
   }
   return null;
 }
-return {has, show, scaffold, T, grid};
+return {has, show, scaffold, guide, T, grid};
 })();

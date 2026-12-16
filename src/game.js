@@ -1046,9 +1046,12 @@ function startZoneQuiz(zone){ session = {zone, streak:0, solved:0, got:0, gold:0
 function ladderWrong(T){
   const s = session; s.fails[T] = (s.fails[T]||0) + 1;
   if(s.fails[T] >= 3){ s.drill = s.path.pop() || null; s.mode = s.drill ? 'up' : ''; return; } // 같은 주제를 세 번 틀리면 넘어가요
-  const base = T.replace(/^S:/, '');
+  const base = T.replace(/^[SG]:/, '');
   // 1단계: 같은 유형의 단계 문제(세로셈 한 칸 채우기)로 과정 짚기
   if(!T.startsWith('S:') && WORK.has(base) && s.path.length < 3){ if(s.path[s.path.length-1] !== T) s.path.push(T); s.drill = 'S:' + base; s.mode = 'scaf'; return; }
+  // 1.5단계: 한 칸 문제도 틀리면(정말 모를 때) 빈칸을 처음부터 끝까지 같이 채우기 (주제마다 한 번)
+  s.guided = s.guided || {};
+  if(T.startsWith('S:') && !s.guided[base] && WORK.guide(base)){ s.guided[base] = 1; s.drill = 'G:' + base; s.mode = 'guide'; return; }
   // 2단계: 먼저 알아야 할 주제로 내려가기
   const pre = ((MATH.topic(base)||{}).pre || []).filter(id => MATH.G[id]);
   if(pre.length && s.path.length < 3){ if(s.path[s.path.length-1] !== T) s.path.push(T); s.drill = pre[Math.floor(Math.random()*pre.length)]; s.mode = 'down'; }
@@ -1059,6 +1062,7 @@ function ladderRight(){
   s.drill = s.path.pop() || null; s.mode = s.drill ? 'up' : '';
 }
 function askZone(){
+  if(session.drill && session.drill.startsWith('G:')) return askGuide();
   const z = ZONES[session.zone], q = nextQ(session.zone, session.drill);
   const lad = (session.drill && session.drill.startsWith('S:')) ? '<i class="q-lad down">🪜 한 단계씩</i>' : {scaf:'<i class="q-lad down">🪜 한 단계씩</i>', down:'<i class="q-lad down">🌱 기초 다지기</i>', up:'<i class="q-lad up">🔁 다시 도전</i>', again:'<i class="q-lad up">🔁 한 번 더</i>'}[session.mode] || '';
   const m = modal(`<div class="q-meta" style="--zbg:${z.bg}"><span>${z.e} ${z.name}<i class="q-tag">${q.tag||z.unit}</i>${lad}</span><span>🔥 연속 ${session.streak} · 이번에 ${RES[z.res].e}${session.got} 🪙${session.gold}</span></div>
@@ -1099,6 +1103,49 @@ function askZone(){
     m.querySelectorAll('.q-opt').forEach((x,i) => { x.disabled = true; if(i===q.a) x.classList.add('correct'); else if(i===sel) x.classList.add('wrong'); });
     judge(sel === q.a);
   });
+}
+// ---------- 🧑‍🏫 같이 풀기 ----------
+// 세로셈·계산 과정의 빈칸을 처음부터 하나씩, 단계마다 설명을 보며 채워요. 틀리면 정답을 보여 주고 다음 칸으로.
+// 다 채우면 새 숫자로 한 칸 문제(🪜)를 다시 풀고, 맞히면 원래 문제로 돌아가요.
+function askGuide(){
+  const base = session.drill.slice(2), gd = WORK.guide(base), t = MATH.topic(base), z = ZONES[session.zone];
+  if(!gd){ session.drill = 'S:' + base; session.mode = 'scaf'; return askZone(); }
+  const n = gd.steps.length; let i = 0, miss = 0, busy = false, box = null, pad = null;
+  const m = modal(`<div class="q-meta" style="--zbg:${z.bg}"><span>${z.e} ${z.name}<i class="q-tag">${t ? `${t.g} · ${t.n}` : ''}</i><i class="q-lad guide">🧑‍🏫 같이 풀어요</i></span><span id="gstep"></span></div>
+    <div class="g-intro">빈칸을 처음부터 하나씩 같이 채워 봐요. 틀려도 괜찮아요!</div>
+    <div id="gbody"></div><div class="g-hint" id="ghint"></div>
+    <div class="ans-row ab-row"><span class="ab-eq">? =</span><span id="abx"></span></div>
+    <div class="row" style="margin-top:10px"><span class="spacer"></span><button class="mbtn sub" id="qexit">🚪 그만 풀기</button></div>`, 'quiz', () => { document.removeEventListener('keydown', onKey); session = null; render(); });
+  m.querySelector('#qexit').onclick = () => m.close();
+  scratchPad(m, 'z' + session.zone, z.pad);
+  const $m = sel => m.querySelector(sel);
+  const show = () => {
+    const st = gd.steps[i]; busy = false;
+    $m('#gstep').textContent = `단계 ${i + 1} / ${n}`;
+    $m('#gbody').innerHTML = st.html;
+    const h = $m('#ghint'); h.className = 'g-hint'; h.innerHTML = '💡 ' + st.hint;
+    const nb = ansBox({kind: st.v.includes('.') ? 'dec' : 'int', ans: {n: 1, d: 1}});
+    (box ? box.el : $m('#abx')).replaceWith(nb.el); box = nb;
+    const np = ansPad(box, submit); if(pad) pad.replaceWith(np); else $m('.ab-row').after(np); pad = np;
+  };
+  const submit = () => {
+    if(busy) return; if(box.empty()) return toast('칸을 눌러 수를 써 주세요', 'warn');
+    const st = gd.steps[i], ok = (TEST_EASY && box.testOne()) || Number(box.text()) === Number(st.v); busy = true;
+    const h = $m('#ghint');
+    if(ok){ sndOK(); h.className = 'g-hint ok'; h.innerHTML = `⭕ 맞아요! ${st.v}`; }
+    else { sndNo(); miss++; h.className = 'g-hint no'; h.innerHTML = `❌ 정답은 <b>${st.v}</b>예요. ${st.hint}`; }
+    setTimeout(() => { if(!document.body.contains(m)) return; i++; if(i < n) show(); else finish(); }, ok ? 700 : 2600);
+  };
+  const finish = () => {
+    document.removeEventListener('keydown', onKey); m.remove();
+    const mm = modal(`<h2>👏 끝까지 다 채웠어요!</h2><p style="margin-bottom:6px">${miss ? `${n}칸 중 ${n - miss}칸을 스스로 채웠어요.` : `${n}칸을 모두 스스로 채웠어요!`}</p>${gd.done}
+      <p style="margin:6px 0 12px">이제 새 숫자로 한 칸 문제를 풀어 볼까요?</p><button class="mbtn" id="nx">계속하기 ▶</button>`, '', () => { if(!mm._n){ session = null; render(); } });
+    mm.querySelector('#nx').onclick = () => { mm._n = true; mm.remove(); if(!session) return; session.drill = 'S:' + base; session.mode = 'scaf'; askZone(); };
+  };
+  const onKey = e => { if(!document.body.contains(m)) return document.removeEventListener('keydown', onKey);
+    if(/^\d$/.test(e.key) || e.key === '.') box.key(e.key); else if(e.key === 'Backspace') box.key('⌫'); else if(e.key === 'Enter') submit(); else return; e.preventDefault(); };
+  document.addEventListener('keydown', onKey);
+  show();
 }
 function explain(q, next){
   const wk = q.scaf ? '' : WORK.show(q.wk);
