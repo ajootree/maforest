@@ -65,6 +65,13 @@ const ZONES = {
 // 연습장: ZONES의 pad:1이면 그 구역 퀴즈에서 ✏️ 연습장이 펼쳐진 채로 시작해요(학생이 바꾸면 그대로 기억).
 const LEVEL = {now:['5-1','5-2'], review:0.05, chalPad:1};
 
+// ---------- 분수에 쓰는 분모 ----------
+// 7, 11, 13 같은 큰 소수(素數)는 빼고 교과서에 자주 나오는 수만 써요. 통분 문제는 아래 짝 중에서 돌아가며 나와요.
+const DENS = [2, 3, 4, 5, 6, 8, 10, 12, 15, 16];
+const DEN_PAIRS = [[2, 3], [2, 5], [3, 4], [4, 5], [4, 6], [5, 6], [6, 8], [4, 10], [6, 10], [8, 12], [10, 15], [12, 16]];
+const cop = d => { const c = []; for(let i = 1; i < d; i++){ let x = i, y = d; while(y){ [x, y] = [y, x % y]; } if(x === 1) c.push(i); } return c[Math.floor(Math.random() * c.length)]; }; // 분모와 서로소인 분자
+const denPick = () => { const pr = DEN_PAIRS[Math.floor(Math.random() * DEN_PAIRS.length)]; return Math.random() < .5 ? pr.slice() : [pr[1], pr[0]]; };
+
 const TOPICS = {
  1:[
   {id:'place',   n:'큰 수',              g:'4학년',   w:1.5, s:'4-1'},

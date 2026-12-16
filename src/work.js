@@ -217,14 +217,14 @@ T.mixed = {
 // 분모가 다른 분수의 덧셈·뺄셈: 통분 → 분자끼리
 function fAS(add){ const vals = ({a, b, c, d, add}) => { const L = lcm(b, d), A = a * L / b, C = c * L / d; return [L, A, C, add ? A + C : A - C]; };
  return {
-  make: () => { const ds = [2, 3, 4, 5, 6, 8, 9, 10, 12], b = pk(ds), d = pk(ds); if(b === d || lcm(b, d) > 36) return null;
-    const a = ri(1, b - 1), c = ri(1, d - 1); if(gcd(a, b) > 1 || gcd(c, d) > 1) return null;
+  make: () => { const [b, d] = denPick();
+    const a = cop(b), c = cop(d); if(gcd(a, b) > 1 || gcd(c, d) > 1) return null;
     const L = lcm(b, d), A = a * L / b, C = c * L / d; if(!add && A === C) return null;
     return A >= C || add ? {a, b, c, d, add} : {a: c, b: d, c: a, d: b, add}; },
   vals,
-  view: (p, k) => { const [L, A, C, S] = vals(p), op = p.add ? '+' : '−', s = i => slot(i, k, [L, A, C, S][i]);
+  view: (p, k) => { const [L, A, C, S] = vals(p), op = p.add ? '+' : '−', s = i => slot(i, k, [L, A, C, S][i]), s0 = k === 0 ? BE : s(0);
     const res = F(S, L), fin = (res.d !== L || S > L) && !(k !== null && k !== undefined) ? ` = ${H(res)}` : '';
-    return steps([`${fr(p.a, p.b)} ${op} ${fr(p.c, p.d)}`, `= ${fr(s(1), s(0))} ${op} ${fr(s(2), s(0))}`, `= ${fr(s(3), s(0))}${fin}`]) +
+    return steps([`${fr(p.a, p.b)} ${op} ${fr(p.c, p.d)}`, `= ${fr(s(1), s(0))} ${op} ${fr(s(2), s0)}`, `= ${fr(s(3), s0)}${fin}`]) +
       `<div class="wk-cap">두 분모 ${p.b}, ${p.d}의 공통분모로 통분하고 분자끼리 ${p.add ? '더해요' : '빼요'}.</div>`; },
   parts: p => { const [L, A, C, S] = vals(p);
     return [{k: 0, v: L, w: [p.b * p.d === L ? L * 2 : p.b * p.d, p.b + p.d, Math.max(p.b, p.d)], ask: '공통분모 ?는?'},
@@ -237,9 +237,9 @@ T.fadd = fAS(true); T.fsub = fAS(false);
 
 // 분수의 곱셈
 T.fmul = {
-  make: () => { const f = ri(1, 3), b = ri(3, 9), a = ri(1, b - 1); if(gcd(a, b) > 1) return null;
+  make: () => { const f = ri(1, 3), b = pk([3, 4, 5, 6, 8, 10]), a = ri(1, b - 1); if(gcd(a, b) > 1) return null;
     if(f === 1) return {f, n: ri(2, 9), a, b};
-    const d = ri(2, 9), c = ri(1, d - 1); if(gcd(c, d) > 1) return null;
+    const d = pk([2, 3, 4, 5, 6, 8]), c = ri(1, d - 1); if(gcd(c, d) > 1) return null;
     return f === 2 ? {f, a, b, c, d} : {f, w: ri(1, 3), a, b, c, d}; },
   vals: p => p.f === 1 ? [p.n * p.a] : p.f === 2 ? [p.a * p.c, p.b * p.d] : [p.w * p.b + p.a, (p.w * p.b + p.a) * p.c, p.b * p.d],
   view: (p, k) => { const V = T.fmul.vals(p), s = i => slot(i, k, V[i]), done = k === null || k === undefined;
@@ -354,21 +354,22 @@ function mixAS(add, same){
     else V.push(p.w1 - p.w2, A - C);
     return V; };
   return {
-    make: () => { const ds = [2, 3, 4, 5, 6, 8, 9, 10, 12]; let b = pk(ds), d = same ? b : pk(ds);
-      if(same){ b = d = ri(4, 12); } else if(b === d || lcm(b, d) > 30) return null;
-      const a = ri(1, b - 1), c = ri(1, d - 1); if(!same && (gcd(a, b) > 1 || gcd(c, d) > 1)) return null;
+    make: () => { let [b, d] = denPick();
+      if(same) b = d = pk([4, 5, 6, 8, 10, 12]);
+      const a = cop(b), c = cop(d); if(!same && (gcd(a, b) > 1 || gcd(c, d) > 1)) return null;
       const w1 = add ? ri(1, 5) : ri(3, 7), w2 = add ? ri(1, 4) : ri(1, w1 - 2), L = lcm(b, d), A = a * L / b, C = c * L / d;
       if(A + C === L && add) return null; if(!add && A === C) return null;
       return {mx: 1, w1, a, b, w2, c, d, add}; },
     vals,
-    view: (p, k) => { const V = vals(p), s = i => slot(i, k, V[i]), op = add ? '+' : '−', L = V[0], done = k === null || k === undefined;
+    view: (p, k) => { const V = vals(p), s = i => slot(i, k, V[i]), s0 = k === 0 ? BE : s(0), op = add ? '+' : '−', L = V[0], done = k === null || k === undefined;
       const lines = [`${mxs(p.w1, p.a, p.b)} ${op} ${mxs(p.w2, p.c, p.d)}`];
-      if(p.b !== p.d) lines.push(`= ${mxs(p.w1, s(1), s(0))} ${op} ${mxs(p.w2, s(2), s(0))}`);
+      if(p.b !== p.d) lines.push(`= ${mxs(p.w1, s(1), s(0))} ${op} ${mxs(p.w2, s(2), s0)}`);
       let cap = p.b !== p.d ? `분모 ${p.b}, ${p.d}를 통분한 뒤 ` : '';
-      if(add){ lines.push(`= ${mxs(s(3), s(4), L)}`); cap += '자연수끼리, 분수끼리 더해요.';
-        if(V.length > 5){ lines.push(`= ${mxs(s(5), s(6), L)}`); cap += ` 분수 부분이 ${fr(L, L)} = 1을 넘으면 자연수로 1 받아올려요.`; } }
-      else if(V.length > 5){ lines.push(`= ${mxs(s(3), s(4), L)} − ${mxs(p.w2, V[2], L)}`, `= ${mxs(s(5), s(6), L)}`); cap += `분수끼리 뺄 수 없으면 자연수 1을 ${fr(L, L)}로 바꿔 받아내려요.`; }
-      else { lines.push(`= ${mxs(s(3), s(4), L)}`); cap += '자연수끼리, 분수끼리 빼요.'; }
+      const Ld = k === 0 ? BE : L, Lf = k === 0 ? fr(BE, BE) : fr(L, L);
+      if(add){ lines.push(`= ${mxs(s(3), s(4), Ld)}`); cap += '자연수끼리, 분수끼리 더해요.';
+        if(V.length > 5){ lines.push(`= ${mxs(s(5), s(6), Ld)}`); cap += ` 분수 부분이 ${Lf} = 1을 넘으면 자연수로 1 받아올려요.`; } }
+      else if(V.length > 5){ lines.push(`= ${mxs(s(3), s(4), Ld)} − ${mxs(p.w2, V[2], Ld)}`, `= ${mxs(s(5), s(6), Ld)}`); cap += `분수끼리 뺄 수 없으면 자연수 1을 ${Lf}로 바꿔 받아내려요.`; }
+      else { lines.push(`= ${mxs(s(3), s(4), Ld)}`); cap += '자연수끼리, 분수끼리 빼요.'; }
       const n = V[V.length - 1], r = F(n, L); if(done && r.d !== L) lines.push(`= ${mxs(V[V.length - 2], r.n, r.d)}`);
       return steps(lines) + `<div class="wk-cap">${cap}</div>`; },
     parts: p => { const V = vals(p), [L, A, C] = V, ps = [];
@@ -401,7 +402,7 @@ const gMix = p => { const M = p.b === p.d ? MX[p.add ? 'fsameA' : 'fsameS'] : MX
 
 // ---- 약분: 최대공약수로 분자·분모를 나눠요 ----
 T.reduce = {
-  make: () => { const q = ri(3, 12), p = ri(1, q - 1); if(gcd(p, q) > 1) return null; const g = pk([4, 6, 8, 9, 10, 12]); return {n: p * g, d: q * g, g, p, q}; },
+  make: () => { const q = pk([3, 4, 5, 6, 8, 10, 12]), p = ri(1, q - 1); if(gcd(p, q) > 1) return null; const g = pk([4, 6, 8, 9, 10, 12]); return {n: p * g, d: q * g, g, p, q}; },
   vals: x => [x.g, x.p, x.q],
   view: (x, k) => { const s = i => slot(i, k, [x.g, x.p, x.q][i]);
     return steps([`${fr(x.n, x.d)} = ${fr(`${x.n} ÷ ${s(0)}`, `${x.d} ÷ ${s(0)}`)} = ${fr(s(1), s(2))}`]) +
@@ -416,12 +417,12 @@ G.reduce = x => [{k: 0, v: x.g, hint: `${x.n}와 ${x.d}를 함께 나눌 수 있
 
 // ---- 통분: 최소공배수를 공통분모로, 분모에 곱한 수를 분자에도 ----
 T.common = {
-  make: () => { const [b, d] = pk([[4, 6], [6, 8], [6, 9], [8, 12], [4, 10], [6, 10], [9, 12], [10, 15], [12, 18], [8, 10], [3, 4], [2, 5], [3, 5], [4, 5]]), [B, D] = Math.random() < .5 ? [b, d] : [d, b];
-    const a = ri(1, B - 1), c = ri(1, D - 1); if(gcd(a, B) > 1 || gcd(c, D) > 1) return null; return {a, b: B, c, d: D}; },
+  make: () => { const [B, D] = denPick();
+    const a = cop(B), c = cop(D); if(gcd(a, B) > 1 || gcd(c, D) > 1) return null; return {a, b: B, c, d: D}; },
   vals: p => { const L = lcm(p.b, p.d); return [L, L / p.b, p.a * L / p.b, L / p.d, p.c * L / p.d]; },
-  view: (p, k) => { const V = T.common.vals(p), s = i => slot(i, k, V[i]);
-    return steps([`(${fr(p.a, p.b)}, ${fr(p.c, p.d)})`, `= (${fr(`${p.a} × ${s(1)}`, `${p.b} × ${s(1)}`)}, ${fr(`${p.c} × ${s(3)}`, `${p.d} × ${s(3)}`)})`, `= (${fr(s(2), s(0))}, ${fr(s(4), s(0))})`]) +
-      `<div class="wk-cap">공통분모는 ${p.b}와 ${p.d}의 최소공배수 ${slot(0, k, V[0])}. 분모에 곱한 수를 분자에도 똑같이 곱해요.</div>`; },
+  view: (p, k) => { const V = T.common.vals(p), s = i => slot(i, k, V[i]), s0 = k === 0 ? BE : s(0);
+    return steps([`(${fr(p.a, p.b)}, ${fr(p.c, p.d)})`, `= (${fr(`${p.a} × ${s(1)}`, `${p.b} × ${s(1)}`)}, ${fr(`${p.c} × ${s(3)}`, `${p.d} × ${s(3)}`)})`, `= (${fr(s(2), s(0))}, ${fr(s(4), s0)})`]) +
+      `<div class="wk-cap">공통분모는 ${p.b}와 ${p.d}의 최소공배수예요. 분모에 곱한 수를 분자에도 똑같이 곱해요.</div>`; },
   parts: p => { const [L, m1, A, m2, C] = T.common.vals(p);
     return [{k: 0, v: L, w: nz([p.b * p.d === L ? L * 2 : p.b * p.d, p.b + p.d, Math.max(p.b, p.d)]), ask: '가장 작은 공통분모 ?는?'},
       {k: 1, v: m1, w: nz([L - p.b, m1 + 1, p.d])}, {k: 2, v: A, w: nz([p.a, p.a + L - p.b, A + 1])},
