@@ -881,6 +881,8 @@ table.vl td.vl-q{color:#1e2b4d}
 .db-tab tr.cur td{background:#f8fbff;font-weight:700}
 .db-btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 .db-note{font-size:12.5px;color:#55678f;margin-top:8px}
+table.vc td.vl-tc{width:auto;min-width:2.6em;padding:0 .45em;text-align:center}
+table.vl-t s{color:#e0563b;font-size:.7em;margin-right:2px}
 </style></head><body class="th-frost">
 <div id="narrow">🌲 모여봐요 수학의숲은<br>태블릿 가로 화면이나 컴퓨터에서 플레이해 주세요.</div>
 
@@ -1337,7 +1339,7 @@ G.place = () => {
 G.mul = () => {
   const a = ri(112, 899), b = ri(12, 89); if(b % 10 === 0) return null;
   const c = a * b, t = Math.floor(b / 10), o = b % 10;
-  return wkx(mcN(`${a} × ${b} = ?`, c, [a * o + a * t, ...shuffle([c + 100, c - 100, a * (b + 1), c + 1000])],
+  return wkx(mcN(`${a} × ${b} = ?`, c, [a * o + a * t, a * o + a * t * 100, a * t * 10, ...shuffle([c + 100, c - 100, c + 1000])],
     `${a} × ${o} = ${N(a * o)}, ${a} × ${t * 10} = ${N(a * t * 10)}. 두 수를 더하면 ${N(c)}! ${t * 10}${J(t * 10, '을', '를').slice(String(t * 10).length)} 곱할 때는 자리를 한 칸 옮겨 써요.`), 'mul', {a, b});
 };
 G.div = () => {
@@ -1425,30 +1427,35 @@ G.mixconv = () => {
 };
 G.fsame = () => {
   const d = ri(5, 12), a = ri(1, d - 1), b = ri(1, d - 1), mixed = Math.random() < .5, w1 = mixed ? ri(1, 5) : 0, w2 = mixed ? ri(1, 3) : 0;
-  const x = F(w1 * d + a, d), y = F(w2 * d + b, d);
+  const x = F(w1 * d + a, d), y = F(w2 * d + b, d), L = (u, v) => mixed ? mixH(u, v, d) : fr(v, d), wk = add => ({mx: 1, w1, a, b: d, w2, c: b, d, add});
   if(Math.random() < .5){ const s = fadd(x, y);
-    return mcF(`${mixed ? mixH(w1, a, d) : fr(a, d)} + ${mixed ? mixH(w2, b, d) : fr(b, d)} = ?`, s, [F((w1 + w2) * 2 * d + a + b, 2 * d), fadd(s, F(1, d)), a + b >= d ? fsub(s, F(1)) : fadd(s, F(1)), fsub(s, F(1, d))],
-      `분모가 같으면 분모는 그대로, 분자끼리 더해요.${mixed ? ` 자연수끼리 ${w1} + ${w2}, 분수끼리 ${a} + ${b}.` : ''} ${a + b >= d ? `분자가 분모보다 크면 자연수로 받아올림해요.` : ''} → ${H(s)}`); }
+    // 자주 하는 실수: 분모끼리도 더하기, 받아올림 잊기, 자연수끼리 곱하기
+    const r = mcF(`${L(w1, a)} + ${L(w2, b)} = ?`, s, [fadd(F(w1 + w2), F(a + b, 2 * d)), a + b > d ? fsub(s, F(1)) : null, mixed ? fadd(F(w1 * w2), F(a + b, d)) : null, fadd(s, F(1, d)), a + b >= d ? null : fadd(s, F(1))],
+      `분모가 같으면 분모는 그대로, 분자끼리 더해요.${mixed ? ` 자연수끼리 ${w1} + ${w2}, 분수끼리 ${a} + ${b}.` : ''} ${a + b >= d ? `분자가 분모보다 크면 자연수로 받아올림해요.` : ''} → ${H(s)}<br>분모끼리 더하면 안 돼요!`);
+    return mixed && a + b !== d ? wkx(r, 'fsame', wk(true)) : r; }
   if(feq(x, y) || x.n * y.d < y.n * x.d) return null;
-  const s = fsub(x, y);
-  return mcF(`${mixed ? mixH(w1, a, d) : fr(a, d)} − ${mixed ? mixH(w2, b, d) : fr(b, d)} = ?`, s, [mixed && a < b ? fadd(F(w1 - w2), F(b - a, d)) : F(Math.abs(a - b) || 1, 2 * d), fadd(s, F(1, d)), fadd(s, F(1)), s.n > s.d ? fsub(s, F(1, d)) : null],
-    `분모가 같으면 분자끼리 빼요.${mixed && a < b ? ` ${fr(a, d)}에서 ${fr(b, d)}를 뺄 수 없으니 자연수 1을 ${fr(d, d)}로 바꿔 받아내림해요.` : ''} → ${H(s)}`);
+  const s = fsub(x, y), borrow = mixed && a < b;
+  // 자주 하는 실수: 큰 분자에서 작은 분자 거꾸로 빼기, 1을 10으로 받아내리기, 받아내림 뒤 자연수 안 줄이기
+  const r = mcF(`${L(w1, a)} − ${L(w2, b)} = ?`, s, [borrow ? fadd(F(w1 - w2), F(b - a, d)) : F(Math.abs(a - b) || 1, 2 * d), borrow && a + 10 - b > 0 ? fadd(F(w1 - 1 - w2), F(a + 10 - b, d)) : null, borrow ? fadd(s, F(1)) : null, fadd(s, F(1, d)), s.n > s.d ? fsub(s, F(1, d)) : fadd(s, F(2, d))],
+    `분모가 같으면 분자끼리 빼요.${borrow ? ` ${fr(a, d)}에서 ${fr(b, d)}를 뺄 수 없으니 자연수 1을 ${fr(d, d)}로 바꿔 받아내림해요(10이 아니에요!).` : ''} → ${H(s)}`);
+  return mixed && a !== b && (borrow ? w1 - 1 - w2 >= 1 : w1 - w2 >= 1) ? wkx(r, 'fsame', wk(false)) : r;
 };
 G.reduce = () => {
   const q0 = ri(3, 12), p0 = ri(1, q0 - 1); if(gcd(p0, q0) !== 1) return null;
   const m = pk([4, 6, 8, 9, 10, 12]), n = p0 * m, d = q0 * m;
   const parts = shuffle(divisors(m).filter(x => x > 1 && x < m)).map(f => fr(n / f, d / f));
-  return mc(`${fr(n, d)}${['을', '를'][batchim(n) ? 0 : 1]} 기약분수로 나타내면?`, fr(p0, q0), [parts[0], ...shuffle([fr(q0, p0), fr(p0 + 1, q0), fr(p0, q0 + 1)])],
-    `분자와 분모를 최대공약수 ${JR(m)} 나누면 ${fr(p0, q0)}. ${parts[0] ? `${parts[0]}처럼 아직 더 약분할 수 있으면 기약분수가 아니에요.` : ''}`);
+  // 자주 하는 실수: 덜 약분하기, 분자·분모에서 같은 수 빼기, 분자만 나누기
+  return wkx(mc(`${fr(n, d)}${['을', '를'][batchim(n) ? 0 : 1]} 기약분수로 나타내면?`, fr(p0, q0), [parts[0], n > m ? fr(n - m, d - m) : null, fr(p0, d), parts[1], fr(p0 + 1, q0)],
+    `분자와 분모를 최대공약수 ${JR(m)} 나누면 ${fr(p0, q0)}. ${parts[0] ? `${parts[0]}처럼 아직 더 약분할 수 있으면 기약분수가 아니에요.` : ''} 분자와 분모에서 같은 수를 빼면 크기가 달라져요.`), 'reduce', {n, d, g: m, p: p0, q: q0});
 };
 G.common = () => {
   if(Math.random() < .5){
     const [b, d] = shuffle([[4, 6], [6, 8], [6, 9], [8, 12], [4, 10], [6, 10], [9, 12], [10, 15], [12, 18], [8, 10]].find((_, i, arr) => i === ri(0, arr.length - 1)) || [4, 6]);
     const a = ri(1, b - 1), c = ri(1, d - 1); if(gcd(a, b) > 1 || gcd(c, d) > 1) return null;
     const L = lcm(b, d), P = (x, y) => `(${x}, ${y})`;
-    return mc(`${fr(a, b)}${J(a, '과', '와').slice(String(a).length)} ${fr(c, d)}${['을', '를'][batchim(c) ? 0 : 1]} 가장 작은 공통분모로 통분하면?`,
-      P(fr(a * L / b, L), fr(c * L / d, L)), [P(fr(a * d, b * d), fr(c * b, b * d)), P(fr(a, L), fr(c, L)), P(fr(a * L / b, L), fr(c, L))],
-      `${J(b, '과', '와')} ${d}의 최소공배수 ${J(L, '을', '를')} 공통분모로 해요: ${fr(a, b)} = ${fr(a * L / b, L)}, ${fr(c, d)} = ${fr(c * L / d, L)}`);
+    return wkx(mc(`${fr(a, b)}${J(a, '과', '와').slice(String(a).length)} ${fr(c, d)}${['을', '를'][batchim(c) ? 0 : 1]} 가장 작은 공통분모로 통분하면?`,
+      P(fr(a * L / b, L), fr(c * L / d, L)), [b * d !== L ? P(fr(a * d, b * d), fr(c * b, b * d)) : null, P(fr(a, L), fr(c, L)), P(fr(a + L - b, L), fr(c + L - d, L)), P(fr(a * L / b, L), fr(c, L))],
+      `${J(b, '과', '와')} ${d}의 최소공배수 ${J(L, '을', '를')} 공통분모로 해요: ${fr(a, b)} = ${fr(a * L / b, L)}, ${fr(c, d)} = ${fr(c * L / d, L)}<br>분모에 곱한 수를 분자에도 곱해야 해요(더하면 안 돼요).`), 'common', {a, b, c, d});
   }
   const fs = []; let guard = 0;
   while(fs.length < 4 && guard++ < 60){ const d = pk([2, 3, 4, 6, 8, 12]), n = ri(1, d - 1); const f = F(n, d); if(f.d !== d) continue; if(!fs.some(g => feq(g, f))) fs.push(f); }
@@ -1465,7 +1472,7 @@ G.fadd = () => {
   const wrong1 = F((w1 + w2) * (b + d) + a + c, b + d), over = A + C >= L;
   const rA = mcF(`${H(x)} + ${H(y)} = ?`, s, [wrong1, over ? fsub(s, F(1)) : fadd(s, F(1)), fadd(s, F(1, L)), A + C > 1 ? fsub(s, F(1, L)) : null],
     `${mixed ? `자연수끼리 ${w1} + ${w2} = ${w1 + w2}, ` : ''}분수끼리는 ${JR(L)} 통분해서 ${fr(A, L)} + ${fr(C, L)} = ${fr(A + C, L)} → ${H(s)}<br>분모끼리 더하면 안 돼요!`);
-  return mixed ? rA : wkx(rA, 'fadd', {a, b, c, d, add: true});
+  return mixed ? (A + C === L ? rA : wkx(rA, 'fadd', {mx: 1, w1, a, b, w2, c, d, add: true})) : wkx(rA, 'fadd', {a, b, c, d, add: true});
 };
 G.fsub = () => {
   const [b, d] = denPair(), a = ri(1, b - 1), c = ri(1, d - 1); if(gcd(a, b) > 1 || gcd(c, d) > 1) return null;
@@ -1475,7 +1482,7 @@ G.fsub = () => {
   const noBorrow = fadd(F(w1 - w2), F(Math.abs(A - C), L));
   const rS = mcF(`${H(x)} − ${H(y)} = ?`, s, [mixed && borrow ? noBorrow : F(Math.abs(a - c) || 1, Math.abs(b - d) || 1), fadd(s, F(1)), fadd(s, F(1, L)), s.n * L > s.d ? fsub(s, F(1, L)) : null, mixed ? null : F(a + c, L)],
     `${JR(L)} 통분: ${H(x)} − ${H(y)} → ${mixed ? `${w1}${fr(A, L)} − ${w2}${fr(C, L)}` : `${fr(A, L)} − ${fr(C, L)}`}${borrow && mixed ? `<br>${fr(A, L)}에서 ${fr(C, L)}${['을', '를'][batchim(C) ? 0 : 1]} 뺄 수 없어서 자연수 1을 ${fr(L, L)}(으)로 바꿔 받아내림해요.` : ''}<br>답: ${H(s)}`);
-  return mixed ? rS : wkx(rS, 'fsub', {a, b, c, d, add: false});
+  return mixed ? (A === C || (borrow && w1 - 1 - w2 < 1) ? rS : wkx(rS, 'fsub', {mx: 1, w1, a, b, w2, c, d, add: false})) : wkx(rS, 'fsub', {a, b, c, d, add: false});
 };
 G.fmul = () => {
   const t = ri(1, 4), b = ri(3, 12), a = ri(1, b - 1); if(gcd(a, b) > 1) return null;
@@ -1507,9 +1514,9 @@ G.decbase = () => {
 G.decadd = () => {
   let A = ri(11, 99), B = ri(101, 999); if(A % 10 === 0 || B % 10 === 0) return null;
   if(Math.random() < .5){ const s = A * 10 + B;
-    return wkx(mcD(`${decStr(D(A, 1))} + ${decStr(D(B, 2))} = ?`, D(s, 2), [D(A + B, 2), ...shuffle([D(s + 10, 2), D(s - 10, 2), D(s + 100, 2)])], `소수점끼리 맞춰 써요: ${decStr(D(A, 1))}0 + ${decStr(D(B, 2))} = ${decStr(D(s, 2))}`), 'decadd', {A, pa: 1, B, pb: 2, add: true}); }
+    return wkx(mcD(`${decStr(D(A, 1))} + ${decStr(D(B, 2))} = ?`, D(s, 2), [D(A + B, 2), D(A + B, 1), ...shuffle([D(s + 10, 2), D(s - 10, 2), D(s + 100, 2)])], `끝자리가 아니라 소수점끼리 맞춰 써요: ${decStr(D(A, 1))}0 + ${decStr(D(B, 2))} = ${decStr(D(s, 2))}`), 'decadd', {A, pa: 1, B, pb: 2, add: true}); }
   const big = A * 10 > B ? D(A, 1) : D(B, 2), small = A * 10 > B ? D(B, 2) : D(A, 1), s = fsub(big, small);
-  return wkx(mcD(`${decStr(big)} − ${decStr(small)} = ?`, s, shuffle([fadd(s, D(1, 1)), fsub(s, D(1, 2)).n > 0 ? fsub(s, D(1, 2)) : fadd(s, D(1, 2)), fadd(s, F(1)), fmul(s, F(10))]), `소수점끼리 맞춰 쓰고 같은 자리끼리 빼요: ${decStr(big)} − ${decStr(small)} = ${decStr(s)}`), 'decadd', {A, pa: 1, B, pb: 2, add: false});
+  return wkx(mcD(`${decStr(big)} − ${decStr(small)} = ?`, s, [D(Math.abs(A - B), 2), D(Math.abs(A - B), 1), ...shuffle([fadd(s, D(1, 1)), fsub(s, D(1, 2)).n > 0 ? fsub(s, D(1, 2)) : fadd(s, D(1, 2)), fadd(s, F(1))])], `소수점끼리 맞춰 쓰고 같은 자리끼리 빼요: ${decStr(big)} − ${decStr(small)} = ${decStr(s)}`), 'decadd', {A, pa: 1, B, pb: 2, add: false});
 };
 G.decmul = () => {
   const t = ri(1, 3); let a, p1, b, p2;
@@ -1580,35 +1587,36 @@ G.polygon = () => {
   const NM = {4: '사각형', 5: '오각형', 6: '육각형', 7: '칠각형', 8: '팔각형', 9: '구각형'}, n = ri(4, 9), dg = n * (n - 3) / 2;
   if(Math.random() < .6) return mcN(`${NM[n]}의 대각선은 모두 몇 개일까요?`, dg, shuffle([n * (n - 3), n, n - 3, dg + 1, dg - 1]),
     `한 꼭짓점에서 그을 수 있는 대각선은 ${n} − 3 = ${n - 3}개. ${n}개 꼭짓점에서 그으면 같은 대각선을 두 번 세니까 ${n} × ${n - 3} ÷ 2 = ${dg}개`, '개');
-  return mc(`꼭짓점이 ${n}개인 다각형의 이름은?`, NM[n], shuffle(Object.values(NM).filter(s => s !== NM[n])), `변과 꼭짓점이 ${n}개인 다각형은 ${NM[n]}이에요.`);
+  return mc(`꼭짓점이 ${n}개인 다각형의 이름은?`, NM[n], [NM[n + 1], NM[n - 1], ...shuffle(Object.values(NM).filter(s => s !== NM[n]))], `변과 꼭짓점이 ${n}개인 다각형은 ${NM[n]}이에요.`);
 };
 G.perim = () => {
   const t = ri(1, 3), NM = {3: '정삼각형', 4: '정사각형', 5: '정오각형', 6: '정육각형', 8: '정팔각형'};
+  // 자주 하는 실수: 넓이와 혼동(가로 × 세로), 가로 + 세로만, 한 쌍만 두 배, 모든 다각형을 4로 곱하기
   if(t === 1){ const w = ri(5, 25), h = ri(3, 18); if(w === h) return null;
-    return mcN(`가로 ${w} cm, 세로 ${h} cm인 직사각형의 둘레는?`, 2 * (w + h), shuffle([w * h, w + h, 2 * w + h, 4 * w]), `(가로 + 세로) × 2 = (${w} + ${h}) × 2 = ${2 * (w + h)} (cm)`, ' cm'); }
-  if(t === 2){ const n = pk([3, 4, 5, 6, 8]), s = ri(3, 15);
-    return mcN(`한 변이 ${s} cm인 ${NM[n]}의 둘레는?`, n * s, shuffle([(n - 1) * s, n + s, 4 * s === n * s ? 5 * s : 4 * s, n * s + n]), `${NM[n]}은 ${n}개의 변의 길이가 모두 같아요. ${s} × ${n} = ${n * s} (cm)`, ' cm'); }
+    return wkx(mcN(`가로 ${w} cm, 세로 ${h} cm인 직사각형의 둘레는?`, 2 * (w + h), [w * h, w + h, 2 * w + h, w + 2 * h, 4 * w], `(가로 + 세로) × 2 = (${w} + ${h}) × 2 = ${2 * (w + h)} (cm)<br>가로 × 세로는 넓이예요!`, ' cm'), 'perim', {t: 'rect', w, h}); }
+  if(t === 2){ const n = pk([3, 5, 6, 8]), s = ri(3, 15);
+    return wkx(mcN(`한 변이 ${s} cm인 ${NM[n]}의 둘레는?`, n * s, [4 * s, (n - 1) * s, n + s, s * s, n * s + n], `${NM[n]}은 ${n}개의 변의 길이가 모두 같아요. ${s} × ${n} = ${n * s} (cm)`, ' cm'), 'perim', {t: 'reg', n, s}); }
   const n = pk([3, 4, 5, 6, 8]), s = ri(3, 15), P = n * s;
-  return mcN(`둘레가 ${P} cm인 ${NM[n]}의 한 변은?`, s, shuffle([P - n, Math.round(P / (n === 4 ? 5 : 4)), s + 1, s * 2]), `${P} ÷ ${n} = ${s} (cm)`, ' cm');
+  return mcN(`둘레가 ${P} cm인 ${NM[n]}의 한 변은?`, s, [P - n, P % 4 === 0 && n !== 4 ? P / 4 : null, P * n, s + 1, s * 2], `둘레 ÷ 변의 수 = ${P} ÷ ${n} = ${s} (cm)`, ' cm');
 };
 const TRIPLES = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17]];
 G.area = () => {
   const t = pk(['rect', 'para', 'para', 'tri', 'tri', 'rhom', 'trap', 'trap']);
   if(t === 'rect'){ const w = ri(4, 18), h = ri(3, 12); if(w === h) return null;
-    return mcN(`직사각형의 넓이는?${svgShape([[0, 0], [w, 0], [w, h], [0, h]], [[w / 2, h, `${w} cm`, null, 0, 15], [w, h / 2, `${h} cm`, null, 30, 0]])}`, w * h, shuffle([2 * (w + h), w + h, w * h / 2 | 0, w * h + w]),
-      `(가로) × (세로) = ${w} × ${h} = ${w * h} (cm²)`, ' cm²'); }
+    return wkx(mcN(`직사각형의 넓이는?${svgShape([[0, 0], [w, 0], [w, h], [0, h]], [[w / 2, h, `${w} cm`, null, 0, 15], [w, h / 2, `${h} cm`, null, 30, 0]])}`, w * h, shuffle([2 * (w + h), w + h, w * h / 2 | 0, w * h + w]),
+      `(가로) × (세로) = ${w} × ${h} = ${w * h} (cm²)`, ' cm²'), 'area', {t, w, h}); }
   if(t === 'para'){ const [o, h, s] = pk(TRIPLES), b = ri(Math.max(o + 2, 6), o + 12);
     const fig = svgShape([[o, 0], [o + b, 0], [b, h], [0, h]], [[(o + b) / 2, h, `${b} cm`, null, 0, 15], [o / 2, h / 2, `${s} cm`, null, -34, 0], [o, h / 2, `${h} cm`, '#e0563b', 28, 0]], [[[o, 0], [o, h]]]);
-    return mcN(`평행사변형의 넓이는?${fig}`, b * h, shuffle([b * s, b * h / 2 | 0, 2 * (b + s), b * h + b]), `(밑변) × (높이) = ${b} × ${h} = ${b * h} (cm²). 비스듬한 변 ${s} cm는 높이가 아니에요!`, ' cm²'); }
+    return wkx(mcN(`평행사변형의 넓이는?${fig}`, b * h, shuffle([b * s, b * h / 2 | 0, 2 * (b + s), b * h + b]), `(밑변) × (높이) = ${b} × ${h} = ${b * h} (cm²). 비스듬한 변 ${s} cm는 높이가 아니에요!`, ' cm²'), 'area', {t, b, h, s}); }
   if(t === 'tri'){ const [o, h, s] = pk(TRIPLES), b = ri(o + 2, o + 12); if((b * h) % 2) return null;
     const fig = svgShape([[o, 0], [b, h], [0, h]], [[b / 2, h, `${b} cm`, null, 0, 15], [o / 2, h / 2, `${s} cm`, null, -34, 0], [o, h / 2, `${h} cm`, '#e0563b', 28, 0]], [[[o, 0], [o, h]]]);
-    return mcN(`삼각형의 넓이는?${fig}`, b * h / 2, shuffle([b * h, b * s / 2 % 1 ? b * s : b * s / 2, b + h + s, b * h / 2 + h]), `(밑변) × (높이) ÷ 2 = ${b} × ${h} ÷ 2 = ${b * h / 2} (cm²)`, ' cm²'); }
+    return wkx(mcN(`삼각형의 넓이는?${fig}`, b * h / 2, shuffle([b * h, b * s / 2 % 1 ? b * s : b * s / 2, b + h + s, b * h / 2 + h]), `(밑변) × (높이) ÷ 2 = ${b} × ${h} ÷ 2 = ${b * h / 2} (cm²)`, ' cm²'), 'area', {t, b, h, s}); }
   if(t === 'rhom'){ const p = 2 * ri(3, 10), q = 2 * ri(2, 8); if(p === q) return null;
     const fig = svgShape([[p / 2, 0], [p, q / 2], [p / 2, q], [0, q / 2]], [[p * .78, q / 2, `${p} cm`, '#e0563b', 0, 13], [p / 2, q * .2, `${q} cm`, '#e0563b', 28, 0]], [[[0, q / 2], [p, q / 2]], [[p / 2, 0], [p / 2, q]]]);
-    return mcN(`마름모의 넓이는?${fig}`, p * q / 2, shuffle([p * q, p + q, p * q / 4 % 1 ? p * q * 2 : p * q / 4, 2 * (p + q)]), `(한 대각선) × (다른 대각선) ÷ 2 = ${p} × ${q} ÷ 2 = ${p * q / 2} (cm²)`, ' cm²'); }
+    return wkx(mcN(`마름모의 넓이는?${fig}`, p * q / 2, shuffle([p * q, p + q, p * q / 4 % 1 ? p * q * 2 : p * q / 4, 2 * (p + q)]), `(한 대각선) × (다른 대각선) ÷ 2 = ${p} × ${q} ÷ 2 = ${p * q / 2} (cm²)`, ' cm²'), 'area', {t, p, q}); }
   const a = ri(3, 10), b = a + ri(2, 8), h = ri(3, 10); if(((a + b) * h) % 2) return null;
   const off = (b - a) / 2, fig = svgShape([[off, 0], [off + a, 0], [b, h], [0, h]], [[b / 2, 0, `${a} cm`, null, 0, -14], [b / 2, h, `${b} cm`, null, 0, 15], [off + a, h / 2, `${h} cm`, '#e0563b', 28, 0]], [[[off + a, 0], [off + a, h]]]);
-  return mcN(`사다리꼴의 넓이는?${fig}`, (a + b) * h / 2, shuffle([(a + b) * h, b * h, a * b * h / 2 % 1 ? a * h : a * b * h / 2, (a + b) * h / 2 + h]), `(윗변 + 아랫변) × (높이) ÷ 2 = (${a} + ${b}) × ${h} ÷ 2 = ${(a + b) * h / 2} (cm²)`, ' cm²');
+  return wkx(mcN(`사다리꼴의 넓이는?${fig}`, (a + b) * h / 2, shuffle([(a + b) * h, b * h, a * b * h / 2 % 1 ? a * h : a * b * h / 2, (a + b) * h / 2 + h]), `(윗변 + 아랫변) × (높이) ÷ 2 = (${a} + ${b}) × ${h} ÷ 2 = ${(a + b) * h / 2} (cm²)`, ' cm²'), 'area', {t: 'trap', a, b, h});
 };
 G.areaunit = () => {
   const t = ri(1, 3), a = ri(2, 30);
@@ -1617,24 +1625,29 @@ G.areaunit = () => {
   return mcN(`${N(a * 10000)} cm²는 몇 m²일까요?`, a, shuffle([a * 10, a * 100, a * 1000]), `10000 cm² = 1 m²이니까 ${N(a * 10000)} cm² = ${a} m²`, ' m²');
 };
 G.unit = () => {
-  const t = pk([['km', 'm', 1000, '길이'], ['L', 'mL', 1000, '들이'], ['kg', 'g', 1000, '무게'], ['cm', 'mm', 10, '길이']]);
-  const [U, u, k] = t, a = ri(1, 9), b = k === 10 ? ri(1, 9) : ri(5, 950);
-  const v = a * k + b;
-  const wr = k === 10 ? [a * 100 + b, a + b, a * 10 * 10 + b * 10] : [a * 100 + b, a * 10000 + b, Number(`${a}${b}`), a * 1000 + b * 10];
-  return mcN(`${a} ${U} ${b} ${u}는 몇 ${u}일까요?`, v, wr, `1 ${U} = ${N(k)} ${u}예요. ${a} ${U} ${b} ${u} = ${N(a * k)} ${u} + ${b} ${u} = ${N(v)} ${u}`, ' ' + u);
+  const t = pk([['km', 'm', 1000, '길이'], ['L', 'mL', 1000, '들이'], ['L', 'mL', 1000, '들이'], ['kg', 'g', 1000, '무게'], ['kg', 'g', 1000, '무게'], ['cm', 'mm', 10, '길이']]);
+  const [U, u, k] = t, a = ri(1, 9), b = k === 10 ? ri(1, 9) : ri(5, 950), v = a * k + b;
+  // 자주 하는 실수: 1 L = 100 mL로 착각, 숫자를 이어 쓰기(3 L 50 mL → 350), 자리 잘못 맞추기
+  if(Math.random() < .4){
+    const wr = k === 10 ? [`${a * 10} cm ${b} mm`, `${a} cm ${b * 10} mm`, `${Math.floor(v / 100)} cm ${v % 100} mm`] : [`${Math.floor(v / 100)} ${U} ${v % 100} ${u}`, `${a * 10 + Math.floor(b / 100)} ${U} ${b % 100} ${u}`, `${a} ${U} ${b * 10} ${u}`, `${Math.floor(v / 10000)} ${U} ${v % 10000} ${u}`];
+    return wkx(mc(`${N(v)} ${u}는 몇 ${U} 몇 ${u}일까요?`, `${a} ${U} ${b} ${u}`, wr.filter(x => !x.startsWith('0 ')), `1 ${U} = ${N(k)} ${u}예요. ${N(v)} ${u} = ${N(a * k)} ${u} + ${b} ${u} = ${a} ${U} ${b} ${u}`), 'unit', {U, u, m: k, a, b, rev: true});
+  }
+  const wr = k === 10 ? [a * 100 + b, a + b, Number(`${a}${b}`) === v ? v + 10 : Number(`${a}${b}`), a * 10 + b * 10] : [a * 100 + b, Number(`${a}${b}`), a * 10000 + b, a * 1000 + b * 10, a * 10 + b];
+  return wkx(mcN(`${a} ${U} ${b} ${u}는 몇 ${u}일까요?`, v, wr, `1 ${U} = ${N(k)} ${u}예요 (${k === 1000 ? '100이 아니에요!' : '1 cm = 10 mm'}). ${a} ${U} ${b} ${u} = ${N(a * k)} ${u} + ${b} ${u} = ${N(v)} ${u}`, ' ' + u), 'unit', {U, u, m: k, a, b, rev: false});
 };
 G.time = () => {
   const t = ri(1, 3), hm = (h, m) => `${h ? `${h}시간 ` : ''}${m}분`.trim();
-  if(t === 1){ const h1 = ri(1, 4), m1 = ri(15, 55), h2 = ri(1, 3), m2 = ri(20, 55); if(m1 + m2 < 60) return null;
+  // 자주 하는 실수: 60분을 받아올리지 않기, 100으로 받아올림·받아내림, 받아내림 뒤 시간 안 줄이기, 작은 분에서 큰 분 거꾸로 빼기
+  if(t === 1){ const h1 = ri(1, 4), m1 = ri(15, 55), h2 = ri(1, 3), m2 = ri(20, 55); if(m1 + m2 <= 60) return null;
     const tot = (h1 + h2) * 60 + m1 + m2, H2 = Math.floor(tot / 60), M2 = tot % 60;
-    return mc(`${hm(h1, m1)} + ${hm(h2, m2)} = ?`, hm(H2, M2), [hm(h1 + h2, M2), hm(h1 + h2, m1 + m2), hm(H2 + 1, M2), hm(H2, M2 + 10)],
-      `분끼리 ${m1} + ${m2} = ${m1 + m2}분 = 1시간 ${M2}분. 60분은 1시간으로 받아올려요 → ${hm(H2, M2)}`); }
+    return wkx(mc(`${hm(h1, m1)} + ${hm(h2, m2)} = ?`, hm(H2, M2), [hm(h1 + h2, m1 + m2), hm(h1 + h2, M2), m1 + m2 >= 100 ? hm(H2, m1 + m2 - 100) : hm(H2, m1 + m2 - 40), hm(H2 + 1, M2)],
+      `분끼리 ${m1} + ${m2} = ${m1 + m2}분 = 1시간 ${M2}분. 60분은 1시간으로 받아올려요 → ${hm(H2, M2)}`), 'time', {t: 'add', h1, m1, h2, m2}); }
   if(t === 2){ const h1 = ri(3, 6), m1 = ri(5, 40), h2 = ri(1, h1 - 1), m2 = ri(m1 + 5, 55);
     const tot = h1 * 60 + m1 - h2 * 60 - m2, H2 = Math.floor(tot / 60), M2 = tot % 60;
-    return mc(`${hm(h1, m1)} − ${hm(h2, m2)} = ?`, hm(H2, M2), [hm(H2, M2 + 40), hm(h1 - h2, m2 - m1), hm(H2 + 1, M2), hm(H2, M2 + 10)],
-      `${m1}분에서 ${m2}분을 뺄 수 없으니 1시간을 60분으로 받아내림해요(100분이 아니에요!). ${60 + m1} − ${m2} = ${M2}분 → ${hm(H2, M2)}`); }
+    return wkx(mc(`${hm(h1, m1)} − ${hm(h2, m2)} = ?`, hm(H2, M2), [hm(H2, M2 + 40), hm(h1 - h2, m2 - m1), hm(H2 + 1, M2), hm(H2 + 1, M2 + 40)],
+      `${m1}분에서 ${m2}분을 뺄 수 없으니 1시간을 60분으로 받아내림해요(100분이 아니에요!). ${60 + m1} − ${m2} = ${M2}분 → ${hm(H2, M2)}`), 'time', {t: 'sub', h1, m1, h2, m2}); }
   const h = ri(1, 4), m = ri(5, 55), v = h * 60 + m;
-  return mcN(`${hm(h, m)}은 모두 몇 분일까요?`, v, [h * 100 + m, h * 10 + m, v + 60, v - 10], `1시간 = 60분이에요. ${h} × 60 + ${m} = ${v}분`, '분');
+  return wkx(mcN(`${hm(h, m)}은 모두 몇 분일까요?`, v, [h * 100 + m, h * 10 + m, h + m, v + 60], `1시간 = 60분이에요 (100분이 아니에요). ${h} × 60 + ${m} = ${v}분`, '분'), 'time', {t: 'min', h, m});
 };
 G.symm = () => {
   const SH = [['정삼각형', 3, false], ['정사각형', 4, true], ['직사각형', 2, true], ['마름모', 2, true], ['평행사변형', 0, true], ['정오각형', 5, false], ['정육각형', 6, true], ['이등변삼각형', 1, false]];
@@ -2270,6 +2283,195 @@ G.round = p => { const [low, res] = T.round.vals(p), PN = ['일', '십', '백', 
   if(p.kind === '반올림') st.push({k: 0, v: low, hint: `${PN[e]}의 자리 바로 아래, ${PN[e - 1]}의 자리 숫자를 봐요.`});
   st.push({k: 1, v: res, hint: p.kind === '올림' ? `${PN[e]}의 자리 아래에 0이 아닌 수가 있으면 ${PN[e]}의 자리를 1 크게, 아래는 모두 0으로.` : p.kind === '버림' ? `${PN[e]}의 자리 아래를 모두 0으로 바꿔요.` : `바로 아래 숫자가 ${low}이니 ${low >= 5 ? '올려요' : '버려요'}.`});
   return st; };
+
+// =====================================================================
+//  더 많은 주제: 대분수 덧셈·뺄셈, 약분·통분, 둘레·넓이, 들이·무게, 시간
+//  오답 보기(w)는 학생들이 자주 하는 실수에서 골라요.
+// =====================================================================
+const mxs = (w, n, d) => `<span class="mx">${w}${fr(n, d)}</span>`;
+const nz = arr => arr.filter(x => Number.isFinite(x) && x > 0);
+const sw = (P, M) => ({ // 진분수(P)와 대분수(M) 유형을 섞어 써요
+  make: () => (Math.random() < .5 ? M : P).make(),
+  view: (p, k) => (p.mx ? M : P).view(p, k), parts: p => (p.mx ? M : P).parts(p), tip: p => (p.mx ? M : P).tip(p), vals: p => (p.mx ? M : P).vals(p)});
+
+// ---- 대분수의 덧셈·뺄셈: 통분 → 자연수끼리·분수끼리 → 받아올림/받아내림 ----
+function mixAS(add, same){
+  const vals = p => { const L = lcm(p.b, p.d), A = p.a * L / p.b, C = p.c * L / p.d, V = [L, A, C];
+    if(add){ V.push(p.w1 + p.w2, A + C); if(A + C >= L) V.push(p.w1 + p.w2 + 1, A + C - L); }
+    else if(A < C) V.push(p.w1 - 1, A + L, p.w1 - 1 - p.w2, A + L - C);
+    else V.push(p.w1 - p.w2, A - C);
+    return V; };
+  return {
+    make: () => { const ds = [2, 3, 4, 5, 6, 8, 9, 10, 12]; let b = pk(ds), d = same ? b : pk(ds);
+      if(same){ b = d = ri(4, 12); } else if(b === d || lcm(b, d) > 30) return null;
+      const a = ri(1, b - 1), c = ri(1, d - 1); if(!same && (gcd(a, b) > 1 || gcd(c, d) > 1)) return null;
+      const w1 = add ? ri(1, 5) : ri(3, 7), w2 = add ? ri(1, 4) : ri(1, w1 - 2), L = lcm(b, d), A = a * L / b, C = c * L / d;
+      if(A + C === L && add) return null; if(!add && A === C) return null;
+      return {mx: 1, w1, a, b, w2, c, d, add}; },
+    vals,
+    view: (p, k) => { const V = vals(p), s = i => slot(i, k, V[i]), op = add ? '+' : '−', L = V[0], done = k === null || k === undefined;
+      const lines = [`${mxs(p.w1, p.a, p.b)} ${op} ${mxs(p.w2, p.c, p.d)}`];
+      if(p.b !== p.d) lines.push(`= ${mxs(p.w1, s(1), s(0))} ${op} ${mxs(p.w2, s(2), s(0))}`);
+      let cap = p.b !== p.d ? `분모 ${p.b}, ${p.d}를 통분한 뒤 ` : '';
+      if(add){ lines.push(`= ${mxs(s(3), s(4), L)}`); cap += '자연수끼리, 분수끼리 더해요.';
+        if(V.length > 5){ lines.push(`= ${mxs(s(5), s(6), L)}`); cap += ` 분수 부분이 ${fr(L, L)} = 1을 넘으면 자연수로 1 받아올려요.`; } }
+      else if(V.length > 5){ lines.push(`= ${mxs(s(3), s(4), L)} − ${mxs(p.w2, V[2], L)}`, `= ${mxs(s(5), s(6), L)}`); cap += `분수끼리 뺄 수 없으면 자연수 1을 ${fr(L, L)}로 바꿔 받아내려요.`; }
+      else { lines.push(`= ${mxs(s(3), s(4), L)}`); cap += '자연수끼리, 분수끼리 빼요.'; }
+      const n = V[V.length - 1], r = F(n, L); if(done && r.d !== L) lines.push(`= ${mxs(V[V.length - 2], r.n, r.d)}`);
+      return steps(lines) + `<div class="wk-cap">${cap}</div>`; },
+    parts: p => { const V = vals(p), [L, A, C] = V, ps = [];
+      if(p.b !== p.d) ps.push({k: 0, v: L, w: nz([p.b * p.d === L ? L * 2 : p.b * p.d, p.b + p.d, Math.max(p.b, p.d)]), ask: '공통분모 ?는?'},
+        {k: 1, v: A, w: nz([p.a, A + 1, p.a + L - p.b])}, {k: 2, v: C, w: nz([p.c, C + 1, p.c + L - p.d])});
+      if(add){ ps.push({k: 3, v: V[3], w: nz([p.w1 * p.w2, V[3] + 1, V[3] - 1])}, {k: 4, v: V[4], w: nz([p.a + p.c, V[4] + L, V[4] - 1, V[4] + 1])});
+        if(V.length > 5) ps.push({k: 5, v: V[5], w: nz([V[3], V[5] + 1, V[4]])}, {k: 6, v: V[6], w: nz([V[4], V[6] + 1, L - V[6], V[4] - 10])}); }
+      else if(V.length > 5) ps.push({k: 3, v: V[3], w: nz([p.w1, p.w1 - 2, p.w1 + 1])}, {k: 4, v: V[4], w: nz([A + 10, A, L, A + 1])},
+        {k: 5, v: V[5], w: nz([p.w1 - p.w2, V[5] + 1, V[5] - 1])}, {k: 6, v: V[6], w: nz([C - A, A + 10 - C, V[6] + 1, L - V[6]])});
+      else ps.push({k: 3, v: V[3], w: nz([p.w1 + p.w2, V[3] + 1, V[3] - 1])}, {k: 4, v: V[4], w: nz([A + C, Math.abs(p.a - p.c), V[4] + 1, V[4] - 1])});
+      return ps; },
+    tip: () => add ? '자연수는 자연수끼리, 분수는 분수끼리 더해요. 분수 부분이 1과 같거나 크면 자연수로 받아올려요.'
+      : '자연수끼리, 분수끼리 빼요. 분수끼리 뺄 수 없으면 자연수에서 1을 받아내려 분수로 바꿔요 (1 = 분모/분모).'
+  };
+}
+const MX = {fadd: mixAS(true), fsub: mixAS(false), fsameA: mixAS(true, true), fsameS: mixAS(false, true)};
+T.fadd = sw(T.fadd, MX.fadd); T.fsub = sw(T.fsub, MX.fsub);
+T.fsame = {make: () => (Math.random() < .5 ? MX.fsameA : MX.fsameS).make(), view: (p, k) => MX[p.add ? 'fsameA' : 'fsameS'].view(p, k),
+  parts: p => MX[p.add ? 'fsameA' : 'fsameS'].parts(p), tip: p => MX[p.add ? 'fsameA' : 'fsameS'].tip(p)};
+const gMix = p => { const M = p.b === p.d ? MX[p.add ? 'fsameA' : 'fsameS'] : MX[p.add ? 'fadd' : 'fsub'], V = M.vals(p), [L, A, C] = V, st = [];
+  if(p.b !== p.d) st.push({k: 0, v: L, hint: `두 분모 ${p.b}와 ${p.d}의 최소공배수를 공통분모로 해요.`},
+    {k: 1, v: A, hint: `분모 ${p.b}에 ${L / p.b}를 곱했으니 분자 ${p.a}에도 ${L / p.b}를 곱해요. 자연수 ${p.w1}는 그대로예요.`},
+    {k: 2, v: C, hint: `분모 ${p.d}에 ${L / p.d}를 곱했으니 분자 ${p.c}에도 ${L / p.d}를 곱해요.`});
+  if(p.add){ st.push({k: 3, v: V[3], hint: `자연수끼리 더해요: ${p.w1} + ${p.w2} = ?`}, {k: 4, v: V[4], hint: `분수끼리, 분자만 더해요: ${A} + ${C} = ?`});
+    if(V.length > 5) st.push({k: 5, v: V[5], hint: `분자 ${V[4]}가 분모 ${L}보다 크거나 같아요. ${fr(L, L)} = 1을 자연수로 받아올려요: ${V[3]} + 1 = ?`}, {k: 6, v: V[6], hint: `남은 분자: ${V[4]} − ${L} = ?`}); }
+  else if(V.length > 5) st.push({k: 3, v: V[3], hint: `분자 ${A}에서 ${C}를 뺄 수 없어요. 자연수 ${p.w1}에서 1을 빌려와요: ${p.w1} − 1 = ?`},
+    {k: 4, v: V[4], hint: `빌려온 1은 ${fr(L, L)}이에요 (10이 아니에요!). ${A} + ${L} = ?`}, {k: 5, v: V[5], hint: `자연수끼리 빼요: ${V[3]} − ${p.w2} = ?`}, {k: 6, v: V[6], hint: `분자끼리 빼요: ${V[4]} − ${C} = ?`});
+  else st.push({k: 3, v: V[3], hint: `자연수끼리 빼요: ${p.w1} − ${p.w2} = ?`}, {k: 4, v: V[4], hint: `분자끼리 빼요: ${A} − ${C} = ?`});
+  return st; };
+
+// ---- 약분: 최대공약수로 분자·분모를 나눠요 ----
+T.reduce = {
+  make: () => { const q = ri(3, 12), p = ri(1, q - 1); if(gcd(p, q) > 1) return null; const g = pk([4, 6, 8, 9, 10, 12]); return {n: p * g, d: q * g, g, p, q}; },
+  vals: x => [x.g, x.p, x.q],
+  view: (x, k) => { const s = i => slot(i, k, [x.g, x.p, x.q][i]);
+    return steps([`${fr(x.n, x.d)} = ${fr(`${x.n} ÷ ${s(0)}`, `${x.d} ÷ ${s(0)}`)} = ${fr(s(1), s(2))}`]) +
+      `<div class="wk-cap">${x.n}와 ${x.d}의 최대공약수 ${slot(0, k, x.g)}(으)로 분자와 분모를 함께 나누면 기약분수가 돼요.</div>`; },
+  parts: x => { const cd = divisors2(x.g).filter(v => v > 1 && v < x.g);
+    return [{k: 0, v: x.g, w: nz([cd[0], cd[cd.length - 1], x.d - x.n, x.g * 2]), ask: '최대공약수 ?는?'},
+      {k: 1, v: x.p, w: nz([x.n - x.g, x.p + 1, x.n / (cd[0] || 2)])}, {k: 2, v: x.q, w: nz([x.d - x.g, x.q + 1, x.d / (cd[0] || 2)])}]; },
+  tip: () => '분자와 분모를 같은 수로 나눠야 해요(빼면 안 돼요). 최대공약수로 나누면 한 번에 기약분수가 돼요.'
+};
+function divisors2(n){ const r = []; for(let i = 1; i <= n; i++) if(n % i === 0) r.push(i); return r; }
+G.reduce = x => [{k: 0, v: x.g, hint: `${x.n}와 ${x.d}를 함께 나눌 수 있는 가장 큰 수를 찾아요.`}, {k: 1, v: x.p, hint: `분자를 나눠요: ${x.n} ÷ ${x.g} = ?`}, {k: 2, v: x.q, hint: `분모도 똑같이 나눠요: ${x.d} ÷ ${x.g} = ?`}];
+
+// ---- 통분: 최소공배수를 공통분모로, 분모에 곱한 수를 분자에도 ----
+T.common = {
+  make: () => { const [b, d] = pk([[4, 6], [6, 8], [6, 9], [8, 12], [4, 10], [6, 10], [9, 12], [10, 15], [12, 18], [8, 10], [3, 4], [2, 5], [3, 5], [4, 5]]), [B, D] = Math.random() < .5 ? [b, d] : [d, b];
+    const a = ri(1, B - 1), c = ri(1, D - 1); if(gcd(a, B) > 1 || gcd(c, D) > 1) return null; return {a, b: B, c, d: D}; },
+  vals: p => { const L = lcm(p.b, p.d); return [L, L / p.b, p.a * L / p.b, L / p.d, p.c * L / p.d]; },
+  view: (p, k) => { const V = T.common.vals(p), s = i => slot(i, k, V[i]);
+    return steps([`(${fr(p.a, p.b)}, ${fr(p.c, p.d)})`, `= (${fr(`${p.a} × ${s(1)}`, `${p.b} × ${s(1)}`)}, ${fr(`${p.c} × ${s(3)}`, `${p.d} × ${s(3)}`)})`, `= (${fr(s(2), s(0))}, ${fr(s(4), s(0))})`]) +
+      `<div class="wk-cap">공통분모는 ${p.b}와 ${p.d}의 최소공배수 ${slot(0, k, V[0])}. 분모에 곱한 수를 분자에도 똑같이 곱해요.</div>`; },
+  parts: p => { const [L, m1, A, m2, C] = T.common.vals(p);
+    return [{k: 0, v: L, w: nz([p.b * p.d === L ? L * 2 : p.b * p.d, p.b + p.d, Math.max(p.b, p.d)]), ask: '가장 작은 공통분모 ?는?'},
+      {k: 1, v: m1, w: nz([L - p.b, m1 + 1, p.d])}, {k: 2, v: A, w: nz([p.a, p.a + L - p.b, A + 1])},
+      {k: 3, v: m2, w: nz([L - p.d, m2 + 1, p.b])}, {k: 4, v: C, w: nz([p.c, p.c + L - p.d, C + 1])}]; },
+  tip: () => '분모만 바꾸면 안 돼요. 분모에 곱한 수만큼 분자에도 곱해야 크기가 같아요.'
+};
+G.common = p => { const [L, m1, A, m2, C] = T.common.vals(p);
+  return [{k: 0, v: L, hint: `${p.b}와 ${p.d}의 공배수 중 가장 작은 수를 찾아요.`}, {k: 1, v: m1, hint: `${p.b} × ? = ${L}`}, {k: 2, v: A, hint: `분자에도 같은 수를 곱해요: ${p.a} × ${m1} = ?`},
+    {k: 3, v: m2, hint: `${p.d} × ? = ${L}`}, {k: 4, v: C, hint: `분자에도 같은 수를 곱해요: ${p.c} × ${m2} = ?`}]; };
+
+// ---- 둘레 ----
+const PN = {3: '정삼각형', 4: '정사각형', 5: '정오각형', 6: '정육각형', 8: '정팔각형'};
+T.perim = {
+  make: () => Math.random() < .6 ? (() => { const w = ri(5, 25), h = ri(3, 18); return w === h ? null : {t: 'rect', w, h}; })() : {t: 'reg', n: pk([3, 5, 6, 8]), s: ri(3, 15)},
+  view: (p, k) => { const s = (i, v) => slot(i, k, v);
+    if(p.t === 'rect') return steps([`(가로 + 세로) × 2`, `= (${p.w} + ${p.h}) × 2`, `= ${s(0, p.w + p.h)} × 2`, `= ${s(1, 2 * (p.w + p.h))} (cm)`]) + `<div class="wk-cap">가로 ${p.w} cm, 세로 ${p.h} cm인 직사각형: 가로와 세로가 2번씩 있어요.</div>`;
+    return steps([`(한 변) × (변의 수)`, `= ${p.s} × ${p.n}`, `= ${s(0, p.s * p.n)} (cm)`]) + `<div class="wk-cap">한 변이 ${p.s} cm인 ${PN[p.n]}: 변 ${p.n}개의 길이가 모두 같아요.</div>`; },
+  parts: p => p.t === 'rect' ? [{k: 0, v: p.w + p.h, w: nz([p.w * p.h, p.w + p.h + 1, p.w * 2])}, {k: 1, v: 2 * (p.w + p.h), w: nz([p.w * p.h, p.w + p.h, 2 * p.w + p.h, 4 * p.w])}]
+    : [{k: 0, v: p.s * p.n, w: nz([p.s * 4, p.s + p.n, p.s * (p.n - 1), p.s * p.s])}],
+  tip: p => p.t === 'rect' ? '둘레는 테두리의 길이예요. 가로 × 세로(넓이)와 헷갈리지 말아요!' : '정다각형은 모든 변의 길이가 같아요. 한 변 × 변의 수!'
+};
+G.perim = p => p.t === 'rect' ? [{k: 0, v: p.w + p.h, hint: `가로와 세로를 하나씩 더해요: ${p.w} + ${p.h} = ?`}, {k: 1, v: 2 * (p.w + p.h), hint: `가로와 세로는 2번씩 있으니 2를 곱해요: ${p.w + p.h} × 2 = ?`}]
+  : [{k: 0, v: p.s * p.n, hint: `${PN[p.n]}은 변이 ${p.n}개예요: ${p.s} × ${p.n} = ?`}];
+
+// ---- 넓이 ----
+T.area = {
+  make: () => { const t = pk(['rect', 'para', 'tri', 'tri', 'rhom', 'trap', 'trap']);
+    if(t === 'rect'){ const w = ri(4, 18), h = ri(3, 12); return w === h ? null : {t, w, h}; }
+    if(t === 'para'){ const [o, h, s] = pk(TRI3); return {t, b: ri(o + 2, o + 12), h, s}; }
+    if(t === 'tri'){ const [o, h, s] = pk(TRI3), b = ri(o + 2, o + 12); return (b * h) % 2 ? null : {t, b, h, s}; }
+    if(t === 'rhom'){ const p = 2 * ri(3, 10), q = 2 * ri(2, 8); return p === q ? null : {t, p, q}; }
+    const a = ri(3, 10), b = a + ri(2, 8), h = ri(3, 10); return ((a + b) * h) % 2 ? null : {t, a, b, h}; },
+  vals: p => p.t === 'rect' ? [p.w * p.h] : p.t === 'para' ? [p.b * p.h] : p.t === 'tri' ? [p.b * p.h, p.b * p.h / 2] : p.t === 'rhom' ? [p.p * p.q, p.p * p.q / 2] : [p.a + p.b, (p.a + p.b) * p.h, (p.a + p.b) * p.h / 2],
+  view: (p, k) => { const V = T.area.vals(p), s = i => slot(i, k, V[i]), u = ' (cm²)';
+    if(p.t === 'rect') return steps(['(가로) × (세로)', `= ${p.w} × ${p.h}`, `= ${s(0)}${u}`]) + `<div class="wk-cap">가로 ${p.w} cm, 세로 ${p.h} cm인 직사각형</div>`;
+    if(p.t === 'para') return steps(['(밑변) × (높이)', `= ${p.b} × ${p.h}`, `= ${s(0)}${u}`]) + `<div class="wk-cap">밑변 ${p.b} cm, 높이 ${p.h} cm, 비스듬한 변 ${p.s} cm인 평행사변형. 비스듬한 변은 높이가 아니에요!</div>`;
+    if(p.t === 'tri') return steps(['(밑변) × (높이) ÷ 2', `= ${p.b} × ${p.h} ÷ 2`, `= ${s(0)} ÷ 2`, `= ${s(1)}${u}`]) + `<div class="wk-cap">밑변 ${p.b} cm, 높이 ${p.h} cm, 비스듬한 변 ${p.s} cm인 삼각형. 평행사변형의 반이라서 ÷ 2!</div>`;
+    if(p.t === 'rhom') return steps(['(한 대각선) × (다른 대각선) ÷ 2', `= ${p.p} × ${p.q} ÷ 2`, `= ${s(0)} ÷ 2`, `= ${s(1)}${u}`]) + `<div class="wk-cap">두 대각선이 ${p.p} cm, ${p.q} cm인 마름모. 대각선으로 만든 직사각형의 반이에요.</div>`;
+    return steps(['(윗변 + 아랫변) × (높이) ÷ 2', `= (${p.a} + ${p.b}) × ${p.h} ÷ 2`, `= ${s(0)} × ${p.h} ÷ 2`, `= ${s(1)} ÷ 2`, `= ${s(2)}${u}`]) + `<div class="wk-cap">윗변 ${p.a} cm, 아랫변 ${p.b} cm, 높이 ${p.h} cm인 사다리꼴</div>`; },
+  parts: p => { const V = T.area.vals(p);
+    if(p.t === 'rect') return [{k: 0, v: V[0], w: nz([2 * (p.w + p.h), p.w + p.h, V[0] + p.w])}];
+    if(p.t === 'para') return [{k: 0, v: V[0], w: nz([p.b * p.s, V[0] / 2 | 0, 2 * (p.b + p.s), p.b + p.h])}];
+    if(p.t === 'tri') return [{k: 0, v: V[0], w: nz([p.b * p.s, p.b + p.h, V[0] + p.b])}, {k: 1, v: V[1], w: nz([V[0], V[0] * 2, p.b * p.s / 2 % 1 ? p.b * p.s : p.b * p.s / 2, V[1] + 1])}];
+    if(p.t === 'rhom') return [{k: 0, v: V[0], w: nz([p.p + p.q, 2 * (p.p + p.q), V[0] + 1])}, {k: 1, v: V[1], w: nz([V[0], V[0] * 2, V[0] / 4 % 1 ? V[1] + 1 : V[0] / 4])}];
+    return [{k: 0, v: V[0], w: nz([p.b - p.a, p.a * p.b, V[0] + 1])}, {k: 1, v: V[1], w: nz([V[0] + p.h, p.a + p.b * p.h, V[1] + p.h])}, {k: 2, v: V[2], w: nz([V[1], p.b * p.h, V[2] + 1, V[1] * 2])}]; },
+  tip: p => p.t === 'rect' ? '넓이는 가로 × 세로, 둘레는 (가로 + 세로) × 2. 헷갈리지 말아요!' : p.t === 'para' ? '높이는 밑변과 수직인 선분이에요. 비스듬한 변을 곱하면 안 돼요.' : '÷ 2를 잊지 말아요! 삼각형·마름모·사다리꼴은 모두 어떤 사각형의 반이에요.'
+};
+const TRI3 = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17]];
+G.area = p => { const V = T.area.vals(p);
+  if(p.t === 'rect') return [{k: 0, v: V[0], hint: `가로 × 세로: ${p.w} × ${p.h} = ?`}];
+  if(p.t === 'para') return [{k: 0, v: V[0], hint: `밑변 × 높이: ${p.b} × ${p.h} = ?  (비스듬한 변 ${p.s} cm는 쓰지 않아요)`}];
+  if(p.t === 'tri') return [{k: 0, v: V[0], hint: `먼저 밑변 × 높이: ${p.b} × ${p.h} = ?`}, {k: 1, v: V[1], hint: `삼각형은 평행사변형의 반이에요: ${V[0]} ÷ 2 = ?`}];
+  if(p.t === 'rhom') return [{k: 0, v: V[0], hint: `두 대각선을 곱해요: ${p.p} × ${p.q} = ?`}, {k: 1, v: V[1], hint: `마름모는 그 직사각형의 반이에요: ${V[0]} ÷ 2 = ?`}];
+  return [{k: 0, v: V[0], hint: `윗변과 아랫변을 더해요: ${p.a} + ${p.b} = ?`}, {k: 1, v: V[1], hint: `높이를 곱해요: ${V[0]} × ${p.h} = ?`}, {k: 2, v: V[2], hint: `사다리꼴 두 개를 붙이면 평행사변형이니 반으로: ${V[1]} ÷ 2 = ?`}]; };
+
+// ---- 길이·들이·무게 단위 ----
+const UNITS = [['km', 'm', 1000], ['L', 'mL', 1000], ['kg', 'g', 1000], ['cm', 'mm', 10]];
+T.unit = {
+  make: () => { const [U, u, m] = pk(UNITS), a = ri(1, 9), b = m === 10 ? ri(1, 9) : ri(5, 950); return {U, u, m, a, b, rev: Math.random() < .4}; },
+  view: (p, k) => { const s = (i, v) => slot(i, k, v), v = p.a * p.m + p.b;
+    if(p.rev) return steps([`${N(v)} ${p.u}`, `= ${s(0, N(p.a * p.m))} ${p.u} + ${p.b} ${p.u}`, `= ${s(1, p.a)} ${p.U} ${p.b} ${p.u}`]) + `<div class="wk-cap">1 ${p.U} = ${N(p.m)} ${p.u}. ${N(p.m)} ${p.u}씩 묶어 ${p.U}로 바꿔요.</div>`;
+    return steps([`${p.a} ${p.U} ${p.b} ${p.u}`, `= ${s(0, N(p.a * p.m))} ${p.u} + ${p.b} ${p.u}`, `= ${s(1, N(v))} ${p.u}`]) + `<div class="wk-cap">1 ${p.U} = ${N(p.m)} ${p.u}이니까 ${p.a} ${p.U} = ${p.a} × ${N(p.m)} ${p.u}</div>`; },
+  parts: p => { const v = p.a * p.m + p.b, big = p.m === 1000;
+    if(p.rev) return [{k: 0, v: p.a * p.m, w: nz(big ? [p.a * 100, p.a * 10, p.a * 10000] : [p.a, p.a * 100, p.a * 1000])}, {k: 1, v: p.a, w: nz([p.a * 10, p.a + 1, p.a - 1, Math.floor(v / 100)])}];
+    return [{k: 0, v: p.a * p.m, w: nz(big ? [p.a * 100, p.a * 10, p.a * 10000] : [p.a, p.a * 100, p.a * 1000])},
+      {k: 1, v, w: nz(big ? [p.a * 100 + p.b, Number(`${p.a}${p.b}`), p.a * 1000 + p.b * 10, p.a + p.b] : [p.a * 100 + p.b, p.a + p.b, Number(`${p.a}${p.b}`) === v ? v + 10 : Number(`${p.a}${p.b}`)])}]; },
+  tip: p => p.m === 1000 ? `1 ${p.U} = 1000 ${p.u}예요 (100이 아니에요!). 1 km = 1000 m, 1 L = 1000 mL, 1 kg = 1000 g.` : '1 cm = 10 mm예요.'
+};
+G.unit = p => { const v = p.a * p.m + p.b;
+  return p.rev ? [{k: 0, v: p.a * p.m, hint: `${N(v)} ${p.u}에서 ${N(p.m)} ${p.u}씩 묶을 수 있는 만큼: ${N(v)} − ${p.b} = ?`}, {k: 1, v: p.a, hint: `${N(p.a * p.m)} ${p.u}는 ${N(p.m)} ${p.u}가 몇 번? = 몇 ${p.U}?`}]
+    : [{k: 0, v: p.a * p.m, hint: `1 ${p.U} = ${N(p.m)} ${p.u}이니까 ${p.a} × ${N(p.m)} = ?`}, {k: 1, v, hint: `남은 ${p.b} ${p.u}를 더해요: ${N(p.a * p.m)} + ${p.b} = ?`}]; };
+
+// ---- 시간의 계산 (시간 | 분 세로셈, 60분 = 1시간) ----
+function tgrid(rows){ // rows: [op, 시간, 분, 줄]
+  let h = '<table class="vc vl-t"><tbody><tr><td class="vc-g"></td><td class="vc-n">시간</td><td class="vc-n">분</td></tr>';
+  rows.forEach(([op, a, b, line]) => { h += `<tr><td class="vc-g${line ? ' vc-u' : ''}">${op || ''}</td><td class="vl-tc${line ? ' vc-u' : ''}">${a}</td><td class="vl-tc${line ? ' vc-u' : ''}">${b}</td></tr>`; });
+  return h + '</tbody></table>';
+}
+T.time = {
+  make: () => { const t = pk(['add', 'add', 'sub', 'sub', 'min']);
+    if(t === 'add'){ const h1 = ri(1, 4), m1 = ri(15, 55), h2 = ri(1, 3), m2 = ri(20, 55); return m1 + m2 < 60 || m1 + m2 === 60 ? null : {t, h1, m1, h2, m2}; }
+    if(t === 'sub'){ const h1 = ri(3, 6), m1 = ri(5, 40), h2 = ri(1, h1 - 1), m2 = ri(m1 + 5, 55); return {t, h1, m1, h2, m2}; }
+    return {t, h: ri(1, 4), m: ri(5, 55)}; },
+  vals: p => p.t === 'add' ? [p.m1 + p.m2, p.m1 + p.m2 - 60, p.h1 + p.h2 + 1] : p.t === 'sub' ? [p.m1 + 60, p.m1 + 60 - p.m2, p.h1 - 1 - p.h2] : [p.h * 60, p.h * 60 + p.m],
+  view: (p, k) => { const V = T.time.vals(p), s = i => slot(i, k, V[i]);
+    if(p.t === 'add') return tgrid([['', p.h1, p.m1], ['+', p.h2, p.m2, 1], ['', p.h1 + p.h2, s(0)], ['', s(2), s(1)]]) +
+      `<div class="wk-cap">분끼리 더해 ${slot(0, k, V[0])}분. 60분은 1시간으로 받아올려요 → 분은 ${slot(1, k, V[1])}분, 시간은 1 커져요.</div>`;
+    if(p.t === 'sub') return tgrid([['', `<s>${p.h1}</s> ${p.h1 - 1}`, `<s>${p.m1}</s> ${s(0)}`], ['−', p.h2, p.m2, 1], ['', s(2), s(1)]]) +
+      `<div class="wk-cap">${p.m1}분에서 ${p.m2}분을 뺄 수 없어요. 1시간을 60분으로 받아내려요 (100분이 아니에요!).</div>`;
+    return steps([`${p.h}시간 ${p.m}분`, `= ${p.h} × 60분 + ${p.m}분`, `= ${s(0)}분 + ${p.m}분`, `= ${s(1)}분`]) + '<div class="wk-cap">1시간 = 60분이에요.</div>'; },
+  parts: p => { const V = T.time.vals(p);
+    if(p.t === 'add') return [{k: 0, v: V[0], w: nz([V[0] + 1, V[0] - 10, p.m1 + p.m2 + 60])}, {k: 1, v: V[1], w: nz([V[0], V[0] - 100, V[0] - 50, V[1] + 1])}, {k: 2, v: V[2], w: nz([p.h1 + p.h2, V[2] + 1, p.h1 * p.h2])}];
+    if(p.t === 'sub') return [{k: 0, v: V[0], w: nz([p.m1 + 100, p.m1 + 10, p.m1, V[0] + 1])}, {k: 1, v: V[1], w: nz([p.m1 + 100 - p.m2, p.m2 - p.m1, V[1] + 1, V[1] - 1])}, {k: 2, v: V[2], w: nz([p.h1 - p.h2, V[2] - 1, V[2] + 1])}];
+    return [{k: 0, v: V[0], w: nz([p.h * 100, p.h * 10, V[0] + 60])}, {k: 1, v: V[1], w: nz([p.h * 100 + p.m, p.h * 10 + p.m, V[1] + 1, p.h + p.m])}]; },
+  tip: () => '시간은 60분마다 1시간이에요. 받아올림·받아내림할 때 100이 아니라 60을 써요!'
+};
+G.time = p => { const V = T.time.vals(p);
+  if(p.t === 'add') return [{k: 0, v: V[0], hint: `분끼리 더해요: ${p.m1} + ${p.m2} = ?`}, {k: 1, v: V[1], hint: `${V[0]}분은 60분이 넘어요. 60분을 1시간으로 바꾸고 남은 분: ${V[0]} − 60 = ?`}, {k: 2, v: V[2], hint: `시간끼리 더하고 받아올린 1시간도 더해요: ${p.h1} + ${p.h2} + 1 = ?`}];
+  if(p.t === 'sub') return [{k: 0, v: V[0], hint: `${p.m1}분에서 ${p.m2}분을 못 빼요. 1시간을 60분으로 바꿔 더해요: ${p.m1} + 60 = ?`}, {k: 1, v: V[1], hint: `분끼리 빼요: ${V[0]} − ${p.m2} = ?`}, {k: 2, v: V[2], hint: `1시간을 빌려줬으니 ${p.h1 - 1}시간에서 빼요: ${p.h1 - 1} − ${p.h2} = ?`}];
+  return [{k: 0, v: V[0], hint: `1시간 = 60분: ${p.h} × 60 = ?`}, {k: 1, v: V[1], hint: `남은 ${p.m}분을 더해요: ${V[0]} + ${p.m} = ?`}]; };
+const gF = G.fadd; G.fadd = p => p.mx ? gMix(p) : gF(p); G.fsub = p => p.mx ? gMix(p) : gF(p); G.fsame = gMix;
+
 function guide(id){
   const t = T[id]; if(!t || !G[id]) return null;
   for(let n = 0; n < 30; n++){ const p = t.make(); if(!p) continue;
