@@ -935,19 +935,20 @@ function bulkHarvest(){
 let session = null;
 // ⚠️ 임시 테스트 모드: 객관식 정답은 항상 1번, 주관식은 1을 써도 정답. 배포 전에 false로!
 const TEST_EASY = true;
-function shuffledQ(q){ const idx = TEST_EASY ? [q.a, ...q.o.map((_,i)=>i).filter(i => i !== q.a)] : q.o.map((_,i)=>i).sort(()=>Math.random()-.5); return {q:q.q, o:idx.map(i=>q.o[i]), a:idx.indexOf(q.a), exp:q.exp, tag:q.tag}; }
+function shuffledQ(q){ const idx = TEST_EASY ? [q.a, ...q.o.map((_,i)=>i).filter(i => i !== q.a)] : q.o.map((_,i)=>i).sort(()=>Math.random()-.5); return {q:q.q, o:idx.map(i=>q.o[i]), a:idx.indexOf(q.a), exp:q.exp, tag:q.tag, pad:q.pad}; }
 // 문제는 math.js가 숫자를 바꿔 가며 그때그때 새로 만들어요
 function nextQ(zone){ return shuffledQ(MATH.quiz(zone)); }
 // 돌발 퀴즈는 OX
 function nextOX(zone){ const x = MATH.ox(zone), a = TEST_EASY ? 0 : (x.truth ? 0 : 1); return {ox:true, q:x.q, o:['O (맞아요)','X (아니에요)'], a, exp:x.exp}; }
 const STREAK_GOLD = 10; // 구역 퀴즈 5연속 정답마다 골드
-function startZoneQuiz(zone){ session = {zone, streak:0, solved:0, got:0, gold:0}; askZone(); }
+function startZoneQuiz(zone){ session = {zone, streak:0, solved:0, got:0, gold:0}; padPref = null; askZone(); }
 function askZone(){
   const z = ZONES[session.zone], q = nextQ(session.zone);
   const m = modal(`<div class="q-meta" style="--zbg:${z.bg}"><span>${z.e} ${z.name}<i class="q-tag">${q.tag||z.unit}</i></span><span>🔥 연속 ${session.streak} · 이번에 ${RES[z.res].e}${session.got} 🪙${session.gold}</span></div>
     <div class="q-text">${q.q}</div><div class="q-opts">${q.o.map((o,i)=>`<button class="q-opt" data-i="${i}"><i class="ol">${'ABCD'[i]}</i>${o}</button>`).join('')}</div>
     <div class="row" style="margin-top:14px"><span class="spacer"></span><button class="mbtn sub" id="qexit">🚪 그만 풀기</button></div>`, 'quiz', () => { session = null; render(); });
   m.querySelector('#qexit').onclick = () => m.close();
+  scratchPad(m, q.pad);
   m.querySelectorAll('.q-opt').forEach(btn => btn.onclick = () => {
     const sel = +btn.dataset.i;
     m.querySelectorAll('.q-opt').forEach((x,i) => { x.disabled = true; if(i===q.a) x.classList.add('correct'); else if(i===sel) x.classList.add('wrong'); });
@@ -970,6 +971,55 @@ function askZone(){
 function explain(q, next){
   const m = modal(`<h2>❌ 아쉬워요!</h2><p style="font-size:15px;margin-bottom:8px">정답: <b>${q.o[q.a]}</b></p><p style="line-height:1.7;margin-bottom:14px;word-break:keep-all">${q.exp}</p><button class="mbtn" id="nx">다음 문제 ▶</button>`, '', () => { if(next && !m._n) { session = null; render(); } });
   m.querySelector('#nx').onclick = () => { m._n = true; m.remove(); next && next(); };
+}
+
+// ---------- ✏️ 연습장 ----------
+// 문제 창 안에 접었다 펼 수 있는 손글씨 연습장. 넓은 화면에선 문제 오른쪽, 좁은 화면에선 아래에 펼쳐져요.
+// 계산이 필요한 주제(data.js의 pad:1)와 문장제는 펼친 채로 시작해요.
+// 학생이 직접 접거나 펴면, 그 풀이가 끝날 때까지 그 선택을 기억해요.
+let padPref = null;
+function scratchPad(m, defOpen){
+  const box = m.querySelector('.modal');
+  const main = document.createElement('div'); main.className = 'qmain';
+  [...box.children].forEach(c => { if(!c.matches('.x, .q-meta')) main.appendChild(c); });
+  const pad = document.createElement('div'); pad.className = 'spad';
+  pad.innerHTML = `<div class="sp-bar"><button class="sp-tg"></button><span class="sp-tools">
+      <button data-t="pen" class="on" title="연필">✏️<small>연필</small></button><button data-t="red" title="빨간 펜">🖍️<small>빨강</small></button><button data-t="er" title="지우개">🧽<small>지우개</small></button><button data-t="undo" title="되돌리기">↶<small>되돌리기</small></button><button data-t="clr" title="모두 지우기">🗑️<small>다 지우기</small></button></span></div>
+    <div class="sp-wrap"><canvas></canvas></div>`;
+  const body = document.createElement('div'); body.className = 'qbody';
+  body.append(main, pad); box.appendChild(body);
+  const tg = pad.querySelector('.sp-tg'), wrap = pad.querySelector('.sp-wrap'), cv = pad.querySelector('canvas'), ctx = cv.getContext('2d');
+  const setOpen = o => { box.classList.toggle('pad-open', o); tg.innerHTML = o ? '✏️ 연습장 <b>접기 ▴</b>' : '✏️ 연습장 <b>펴기 ▾</b>'; requestAnimationFrame(fit); };
+  tg.onclick = () => { padPref = !box.classList.contains('pad-open'); setOpen(padPref); };
+  // 획을 점 목록으로 저장해 두고, 크기가 바뀌거나 되돌릴 때 다시 그려요
+  const strokes = []; let tool = 'pen', cur = null, active = null, sawPen = false;
+  const STY = {pen:['#1e2b4d', 2.6], red:['#e0413b', 2.6], er:['#000', 22]};
+  const line = (s, a, b) => { const [c, w] = STY[s.t]; ctx.globalCompositeOperation = s.t === 'er' ? 'destination-out' : 'source-over'; ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); };
+  const drawAll = () => { const r = devicePixelRatio || 1; ctx.setTransform(r, 0, 0, r, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.lineCap = ctx.lineJoin = 'round';
+    strokes.forEach(s => { if(s.p.length === 1) line(s, s.p[0], [s.p[0][0] + .1, s.p[0][1]]); for(let i = 1; i < s.p.length; i++) line(s, s.p[i-1], s.p[i]); }); };
+  function fit(){ const w = wrap.clientWidth, h = wrap.clientHeight, r = devicePixelRatio || 1; if(!w || !h) return;
+    if(cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)){ cv.width = Math.round(w * r); cv.height = Math.round(h * r); cv.style.width = w + 'px'; cv.style.height = h + 'px'; drawAll(); } }
+  if(window.ResizeObserver) new ResizeObserver(fit).observe(wrap); else addEventListener('resize', fit);
+  const pt = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  cv.addEventListener('pointerdown', e => {
+    if(e.pointerType === 'pen') sawPen = true;
+    if(active !== null || (sawPen && e.pointerType === 'touch')) return; // 펜을 쓰면 손바닥 터치는 무시
+    e.preventDefault(); active = e.pointerId; cv.setPointerCapture(e.pointerId);
+    cur = {t: tool, p: [pt(e)]}; strokes.push(cur); const r = devicePixelRatio || 1; ctx.setTransform(r, 0, 0, r, 0, 0); ctx.lineCap = ctx.lineJoin = 'round'; line(cur, cur.p[0], [cur.p[0][0] + .1, cur.p[0][1]]);
+  });
+  cv.addEventListener('pointermove', e => {
+    if(e.pointerId !== active || !cur) return; e.preventDefault();
+    (e.getCoalescedEvents ? e.getCoalescedEvents() : [e]).forEach(ev => { const p = pt(ev), last = cur.p[cur.p.length - 1]; if(Math.abs(p[0]-last[0]) + Math.abs(p[1]-last[1]) < 1) return; cur.p.push(p); line(cur, last, p); });
+  });
+  const end = e => { if(e.pointerId !== active) return; active = null; cur = null; };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  pad.querySelector('.sp-tools').addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b) return; const t = b.dataset.t;
+    if(t === 'undo'){ strokes.pop(); drawAll(); return; }
+    if(t === 'clr'){ strokes.length = 0; drawAll(); return; }
+    tool = t; pad.querySelectorAll('.sp-tools button').forEach(x => x.classList.toggle('on', x === b));
+  });
+  setOpen(padPref === null ? !!defOpen : padPref);
 }
 
 // ---------- 별똥별 / 새 쪽지 ----------
@@ -1508,7 +1558,7 @@ function numPad(inp, onEnter, onChange){
 
 function startChallenge(){
   S.stats.chal++; afterChange();
-  let lives = 3, score = 0, first = true;
+  let lives = 3, score = 0, first = true; padPref = null;
   const ask = () => {
     const q = MATH.word();
     const m = modal(`<div class="q-meta" style="--zbg:linear-gradient(120deg,#0f1b3d,#1e3a6e 60%,#3b82c4)"><span>❄️ 혹한 챌린지<i class="q-tag">${q.tag}</i></span><span>${'❤️'.repeat(lives)}${'🤍'.repeat(3-lives)} · 맞힌 문제 ${score}</span></div>
@@ -1531,6 +1581,7 @@ function startChallenge(){
       }
     };
     m.querySelector('.modal').appendChild(numPad(inp, submit, upd));
+    scratchPad(m, q.pad);
     inp.addEventListener('input', upd);
     if(!matchMedia('(pointer:coarse)').matches) setTimeout(() => inp.focus(), 50);
     m.querySelector('#cs').onclick = submit; inp.addEventListener('keydown', e => { if(e.key === 'Enter') submit(); });

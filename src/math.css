@@ -34,3 +34,27 @@
 .ap-c .bk{font-size:34px}
 .ap-c .fc .fr{display:inline-flex!important;font-size:1em}
 @keyframes mffall{to{top:360px}}
+/* ✏️ 연습장 */
+.qbody{display:flex;flex-direction:column;gap:12px}
+.qmain{min-width:0}
+.spad{display:flex;flex-direction:column;border:1.5px solid #c9d8ee;border-radius:14px;background:#f4f8fe;overflow:hidden}
+.sp-bar{display:flex;align-items:center;gap:6px;padding:6px 8px;flex-wrap:wrap}
+.sp-tg{flex:1;min-width:130px;text-align:left;padding:8px 10px;border-radius:10px;background:transparent;border:none;font-size:15px;font-weight:800;color:#1f3d6b;cursor:pointer}
+.sp-tg b{font-size:13px;color:#4a96e0;margin-left:4px}
+.sp-tools{display:none;gap:5px}
+.sp-tools button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:48px;height:46px;padding:2px 4px;border-radius:10px;background:#fff;border:1.5px solid #c9d8ee;font-size:18px;line-height:1;color:#1e2b4d;cursor:pointer;touch-action:manipulation}
+.sp-tools button small{font-size:10.5px;font-weight:700;margin-top:3px;color:#55678f}
+.sp-tools button.on{background:#dbeafe;border-color:#4a96e0;box-shadow:inset 0 0 0 1px #4a96e0}
+.sp-wrap{display:none;position:relative;height:280px;margin:0 8px 8px;border-radius:10px;border:1.5px solid #d6e2f3;
+  background-color:#fffef9;background-image:linear-gradient(#e6eef9 1px,transparent 1px),linear-gradient(90deg,#e6eef9 1px,transparent 1px);background-size:26px 26px;background-position:-1px -1px}
+.sp-wrap canvas{position:absolute;inset:0;touch-action:none;cursor:crosshair}
+.pad-open .sp-tools{display:flex}
+.pad-open .sp-wrap{display:block}
+/* 넓은 화면(가로 태블릿·PC): 펼치면 창을 넓혀 문제 오른쪽에 나란히 */
+@media (min-width:900px){
+  .modal.pad-open{width:min(1180px,97vw)}
+  .pad-open .qbody{flex-direction:row;align-items:stretch}
+  .pad-open .qmain{flex:1 1 0}
+  .pad-open .spad{flex:1 1 0}
+  .pad-open .sp-wrap{flex:1;height:auto;min-height:340px}
+}

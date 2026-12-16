@@ -690,7 +690,7 @@ function quiz(zone){
   const list = (TOPICS[zone] || []).filter(t => t.w > 0 && G[t.id]);
   for(let k = 0; k < 40; k++){
     const t = pickW(list); let q = null; try { q = G[t.id](); } catch(e){ console.warn(t.id, e); }
-    if(q){ q.tag = `${t.g} · ${t.n}`; return q; }
+    if(q){ q.tag = `${t.g} · ${t.n}`; q.pad = !!t.pad; return q; }
   }
   return {q: '1 + 1 = ?', o: ['2', '3', '1', '11'], a: 0, exp: '1 + 1 = 2', tag: ''};
 }
@@ -704,7 +704,7 @@ function word(){
   const list = WORD_TOPICS.filter(t => t.w > 0 && W[t.id]);
   for(let k = 0; k < 40; k++){
     const t = pickW(list); let q = null; try { q = W[t.id](); } catch(e){ console.warn(t.id, e); }
-    if(q){ q.tag = `${t.g} · ${t.n}`; q.kind = q.kind || (q.ans.d === 1 ? 'int' : 'frac'); return q; }
+    if(q){ q.tag = `${t.g} · ${t.n}`; q.pad = t.pad !== 0; q.kind = q.kind || (q.ans.d === 1 ? 'int' : 'frac'); return q; }
   }
   return {q: '사과 3개와 배 4개는 모두 몇 개일까요?', ans: F(7), unit: '개', kind: 'int', exp: '3 + 4 = 7', tag: ''};
 }
