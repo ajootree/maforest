@@ -123,3 +123,7 @@ table.vl td.vl-q{color:#1e2b4d}
 .g-hint{margin:8px 0 2px;padding:9px 12px;border-radius:10px;background:#fff8e1;color:#6b4e00;font-size:15px;font-weight:700;line-height:1.55;word-break:keep-all}
 .g-hint.ok{background:#e6f8ef;color:#1f7a4c}
 .g-hint.no{background:#fff0f0;color:#b42318}
+
+/* 분수 분수: 분수 카드가 퐁퐁 */
+.fpop{transform-box:fill-box;transform-origin:center;animation:fpop 2.8s ease-in-out infinite}
+@keyframes fpop{0%{transform:translateY(6px) scale(.55);opacity:0}18%{opacity:1}55%{transform:translateY(-9px) scale(1)}85%{opacity:1}100%{transform:translateY(3px) scale(.85);opacity:0}}

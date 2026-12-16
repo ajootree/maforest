@@ -645,6 +645,7 @@ function drawBody(g, b, part){
       const o = sv('g', {transform:`translate(${hx} ${hy})`, 'pointer-events':'none'}, holder);
       sv('image', {href:ART_DATA.windmill_blades, x:-s/2, y:-s/2, width:s, height:s, class:'spinr', style:`animation-duration:${dur}ms;animation-delay:-${now() % dur}ms`}, o);
     } else if(b.id === 'windmill' && b.uid >= 0) windFx(base[0], bx, bottom - H, W, H, !!b.rot);
+    if(b.id === 'lux_mfountain' && typeof MDRAW !== 'undefined') MDRAW.fracCards(g, base[0], bottom - H*.68, W*.26, W/170); // 분수 카드는 그림 위에 코드로 (가이드 B: 솟는 꼭대기 = 캔버스 (50%, 32%))
     if(tree && S.ending >= 3 && S.treeDeco) drawTreeDeco(g, base[0] - W/2, bottom - H, W, H, !!b.rot);
     if(tree && litNow) sv('circle', {cx:base[0], cy:bottom-H*.915, r:W*.24, fill:'url(#glow)', class:'tstarglow'}, g); // 그림 속 별이 빛나요 (따로 별을 덧그리지 않음)
     if(tree && S.ending >= 3){ if(typeof ART_DATA !== 'undefined' && ART_DATA.fx_bud) sv('image', {href:ART_DATA.fx_bud, x:base[0]+W*.12, y:bottom-H*.74, width:W*.2, height:W*.2}, g); else svgText(g, base[0]+W*.2, bottom-H*.62, 26, '🌸'); }

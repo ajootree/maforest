@@ -80,6 +80,21 @@ function faceText(g, o, ex, ey, txt, size, col){
   const t = sv('text', {x: .5, y: .72, 'text-anchor': 'middle', 'font-size': size, 'font-weight': 900, fill: col, transform: m, 'font-family': 'inherit'}, g); t.textContent = txt; }
 const glow = (g, x, y, r, c = '#fff7c2') => { sv('circle', {cx: x, cy: y, r: r * 2.4, fill: c, opacity: night() ? .35 : .12}, g); sv('circle', {cx: x, cy: y, r: r * 1.3, fill: c, opacity: night() ? .45 : .15}, g); };
 
+// 분수 분수의 분수 카드: 그림(lux_mfountain.png)이 있어도 카드는 코드로 얹어요 (숫자가 늘 정확하고, 퐁퐁 솟아요)
+// x0, y0: 물이 솟는 꼭대기 화면 위치, spread: 카드가 퍼지는 반지름(px), sc: 카드 크기 배율
+function fracCards(g, x0, y0, spread, sc){
+  const FR = [['1','2'],['3','4'],['2','3'],['1','4'],['5','6'],['1','3']], cols = ['#ef4444','#f59e0b','#22c55e','#3b82f6','#a855f7','#ec4899'];
+  const card = (x, y, n, d, col, k, big) => { const o = sv('g', {transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${sc * (big ? 1.25 : 1)})`, 'pointer-events': 'none'}, g);
+    const f = sv('g', {class: 'fpop', style: `animation-delay:-${((k * 470 + now()) % 2800).toFixed(0)}ms`}, o);
+    sv('rect', {x: -7, y: -13, width: 14, height: 26, rx: 5, fill: '#fff', opacity: .95, stroke: col, 'stroke-width': 1.5}, f);
+    const tn = sv('text', {x: 0, y: -3, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 900, fill: col}, f); tn.textContent = n;
+    sv('line', {x1: -4.5, y1: 0, x2: 4.5, y2: 0, stroke: col, 'stroke-width': 1.5}, f);
+    const td = sv('text', {x: 0, y: 10, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 900, fill: col}, f); td.textContent = d; };
+  FR.map((fr, k) => [fr, k, k/FR.length*Math.PI*2 + .3]).sort((p, q) => Math.sin(p[2]) - Math.sin(q[2]))
+    .forEach(([[n, d], k, t]) => card(x0 + Math.cos(t)*spread, y0 + 6*sc + Math.sin(t)*spread*.42, n, d, cols[k], k));
+  card(x0, y0 - 22*sc, '1', '2', '#b45309', 9, true);   // 꼭대기에서 막 솟는 1/2
+}
+
 const D = {};
 
 // ---------- 꾸미기 ----------
@@ -247,24 +262,13 @@ D.lux_mfountain = (g, b, c) => {
   sv('polygon', {points: ptsS(ring(R * .32, 46)), fill: '#f1f5f9', stroke: '#94a3b8', 'stroke-width': 1}, g);
   const top = Q3(u, v, 50);
   // 솟아오르는 물줄기 + 날아가는 분수
-  const FR = [['1','2'],['3','4'],['2','3'],['1','4'],['5','6'],['1','3']], cols = ['#ef4444','#f59e0b','#22c55e','#3b82f6','#a855f7','#ec4899'];
-  FR.map(([n, d], k) => [n, d, k, k/FR.length*Math.PI*2 + .3]).sort((p, q) => Math.sin(p[3]) + Math.cos(p[3]) - Math.sin(q[3]) - Math.cos(q[3])).forEach(([n, d, k, t]) => {
-    const land = Q3(u + Math.cos(t)*R*.95, v + Math.sin(t)*R*.95, 20);
+  const FR = [['1','2'],['3','4'],['2','3'],['1','4'],['5','6'],['1','3']];
+  FR.forEach(([n, d], k) => { const t = k/FR.length*Math.PI*2 + .3, land = Q3(u + Math.cos(t)*R*.95, v + Math.sin(t)*R*.95, 20);
     const cx = top[0] + (land[0] - top[0])*.55, cy = top[1] - 62;
-    sv('path', {d: `M${top[0]} ${top[1]} Q${cx} ${cy} ${land[0]} ${land[1]}`, fill: 'none', stroke: night() ? '#93c5fd' : '#bae6fd', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: .85}, g);
-    const sP = .72, px = (1-sP)*(1-sP)*top[0] + 2*(1-sP)*sP*cx + sP*sP*land[0], py = (1-sP)*(1-sP)*top[1] + 2*(1-sP)*sP*cy + sP*sP*land[1];  // 떨어지는 쪽
-    const f = sv('g', {transform: `translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${(Math.cos(t)*14).toFixed(0)})`}, g);
-    sv('rect', {x: -7, y: -13, width: 14, height: 26, rx: 5, fill: '#fff', opacity: .95, stroke: cols[k], 'stroke-width': 1.5}, f);
-    const tn = sv('text', {x: 0, y: -3, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 900, fill: cols[k]}, f); tn.textContent = n;
-    sv('line', {x1: -4.5, y1: 0, x2: 4.5, y2: 0, stroke: cols[k], 'stroke-width': 1.5}, f);
-    const td = sv('text', {x: 0, y: 10, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 900, fill: cols[k]}, f); td.textContent = d; });
-  // 꼭대기에서 막 솟는 1/2
-  const f0 = sv('g', {transform: `translate(${top[0]} ${top[1] - 44})`}, g);
-  sv('circle', {r: 13, fill: '#fde68a', opacity: night() ? .5 : .3}, f0);
-  const a = sv('text', {x: 0, y: -2, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900, fill: '#b45309'}, f0); a.textContent = '1';
-  sv('line', {x1: -6, y1: 1, x2: 6, y2: 1, stroke: '#b45309', 'stroke-width': 2}, f0);
-  const bb = sv('text', {x: 0, y: 13, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 900, fill: '#b45309'}, f0); bb.textContent = '2';
+    sv('path', {d: `M${top[0]} ${top[1]} Q${cx} ${cy} ${land[0]} ${land[1]}`, fill: 'none', stroke: night() ? '#93c5fd' : '#bae6fd', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: .85}, g); });
+  fracCards(g, top[0], top[1] - 18, R * 46, 1);
 };
 
+D.fracCards = fracCards;
 return D;
 })();
