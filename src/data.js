@@ -133,20 +133,20 @@ const WORD_TOPICS = [
 
 // ---------- 영역별 자원 비중 ----------
 // 엔딩까지 필요한 1차 자원(퀘스트·건물·발전 시설·납품을 모두 더한 대략값)
-//   🔢 수 조각(셈 언덕) 약 180 · 🍰 분수 조각(분수 숲) 약 190 · 🔷 도형 조각(도형 호수) 약 100 · 🃏 규칙 카드(규칙 봉우리) 약 60
-//   → 셈 언덕 34%, 분수 숲 37%, 도형 호수 19%, 규칙 봉우리 11%. 건물 cost, 발전 시설 gen.inp, game.js의 QUESTS 납품량으로 조절해요.
+//   🔢 수 조각(셈 언덕) 약 180 · 🍰 분수 조각(분수 숲) 약 190 · 🔷 도형 조각(도형 호수) 약 145 · 🃏 규칙 카드(규칙 봉우리) 약 60
+//   → 셈 언덕 31%, 분수 숲 34%, 도형 호수 25%, 규칙 봉우리 10%. 건물 cost, 발전 시설 gen.inp, game.js의 QUESTS 납품량으로 조절해요.
 
 // ---------- 건물·장식 ----------
 // w,d: 차지하는 칸(가로·세로), h: 상자 높이, c:[윗면,왼쪽면,오른쪽면] 색
 // assets/items/<id>.png 그림을 넣으면 상자·이모지 대신 그림이 나와요
 const ITEMS = [
   // 가공소 (설치비에 다른 구역 자원이 들어가서 네 구역을 고루 탐험하게 돼요)
-  {id:'calc',cat:'craft',name:'계산 공방',e:'🧮',w:2,d:2,h:40,c:['#8b7bd0','#5d4f9c','#4a3f80'],cost:{gold:100,shape:20},unlockQ:'q_calc',env:20,desc:'수 조각 3개를 꿰어 🧮셈 구슬 1개를 만들어요.',recipe:{inp:{num:3},out:'bead',n:1,time:15}},
+  {id:'calc',cat:'craft',name:'계산 공방',e:'🧮',w:2,d:2,h:40,c:['#8b7bd0','#5d4f9c','#4a3f80'],cost:{gold:100,shape:30},unlockQ:'q_calc',env:20,desc:'수 조각 3개를 꿰어 🧮셈 구슬 1개를 만들어요.',recipe:{inp:{num:3},out:'bead',n:1,time:15}},
   {id:'brewery',cat:'craft',name:'분수 물약 공방',e:'⚗️',w:2,d:2,h:30,c:['#8a6a45','#6e5236','#5a4229'],cost:{gold:200,num:30},unlockQ:'q_brew',env:20,desc:'1/3병씩 담긴 분수 조각 3개를 섞으면 3/3, 🧪성장 물약 1병이 돼요.',recipe:{inp:{frac:3},out:'potion',n:1,time:12}},
   {id:'icebox',cat:'craft',name:'블록 얼음틀',e:'🧊',w:2,d:2,h:34,c:['#5fb3b3','#3f8a8a','#2f7070'],cost:{gold:300,frac:40},unlockQ:'q_icebox',env:20,desc:'도형 조각 3개를 전개도처럼 접어 얼리면 🧊직육면체 블록 1개!',recipe:{inp:{shape:3},out:'block',n:1,time:15}},
   {id:'loom',cat:'craft',name:'무늬 베틀',e:'🧶',w:2,d:2,h:32,c:['#c9d4ee','#9aa8cc','#8090b8'],cost:{gold:400,card:10,bead:3,potion:3,block:3},unlockQ:'q_loom',env:20,desc:'규칙 카드 3장의 규칙대로 짜면 🧶무늬 천 1장이 나와요.',recipe:{inp:{card:3},out:'cloth',n:1,time:18}},
   // 발전 시설
-  {id:'lantern',cat:'power',name:'별빛 등불',e:'🏮',w:2,d:2,h:22,c:['#7a5c3e','#5e4630','#4b3826'],cost:{gold:600},unlockQ:'q_power',env:20,desc:'수 조각 10 + 직육면체 블록 3을 넣으면 💡빛 80.',gen:{inp:{num:10,block:3},light:80}},
+  {id:'lantern',cat:'power',name:'별빛 등불',e:'🏮',w:2,d:2,h:22,c:['#7a5c3e','#5e4630','#4b3826'],cost:{gold:600},unlockQ:'q_power',env:20,desc:'수 조각 10 + 직육면체 블록 5를 넣으면 💡빛 80.',gen:{inp:{num:10,block:5},light:80}},
   {id:'windmill',cat:'power',name:'봄바람 풍차',e:'🌬️',w:2,d:2,h:40,c:['#b98d5e','#8f6a44','#775634'],cost:{gold:700},unlockQ:'q_power',env:20,desc:'수 조각 5 + 분수 조각 5 + 무늬 천 1을 넣으면 💡빛 80. 무늬 천이 날개가 돼요!',gen:{inp:{num:5,frac:5,cloth:1},light:80}},
   {id:'worldtree',cat:'power',name:'잠든 세계수',e:'🌲',w:3,d:3,h:10,c:['#7a5c3e','#5e4630','#4b3826'],cost:{gold:1000},unlockQ:'q_tree',env:200,desc:'빛 1000을 모으면 꼭대기 별이 켜져요. 그다음 식량과 성장 물약으로 따스한 기운을 불어넣어요.'},
   // 농사·채집
