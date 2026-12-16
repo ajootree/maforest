@@ -1030,10 +1030,10 @@ function treePanel(b){
   const mm = modal(`<h2>🌸 꽃봉오리 맺힌 세계수</h2><p>세계수에 꽃봉오리가 맺혔어요. 봄이 오려나 봐요! 씨앗은 바람을 타고 어디로 갔을까요?<br>이제 숲을 마음껏 꾸미고, 업적을 모으며 계속 탐험해 보세요.</p><button class="mbtn" id="tdeco" style="width:100%;margin-top:14px">🎄 세계수 꾸미기 (전구·오너먼트)</button>`);
   mm.querySelector('#tdeco').onclick = () => { mm.close(); treeDecoPanel(); };
 }
-function harvest(b){ const cp = cropOf(b.crop.type); b.crop = null; S.res[cp.out] += cp.n; S.stats.harvest++; S.stats.cropKinds[cp.id] = 1; sndCoin(); toast(`${RES[cp.out].e} ${cp.name} +${cp.n}`); }
+function harvest(b){ const cp = cropOf(b.crop.type), n = cp.n * springBoost(); b.crop = null; S.res[cp.out] += n; S.stats.harvest++; S.stats.cropKinds[cp.id] = 1; sndCoin(); toast(`${RES[cp.out].e} ${cp.name} +${n}${springBoost()>1?' 🌸':''}`); }
 function bulkHarvest(){
   let v = 0, c = 0; const got = {};
-  S.buildings.forEach(b => { if(b.id==='greenhouse' && b.crop && b.crop.prog >= 100){ const cp = cropOf(b.crop.type); b.crop = null; S.res[cp.out] += cp.n; S.stats.harvest++; S.stats.cropKinds[cp.id] = 1; v += cp.n; got[cp.out] = (got[cp.out]||0) + cp.n; } if(b.id==='evergreen' && b.cones>0){ c += b.cones; b.cones = 0; } });
+  S.buildings.forEach(b => { if(b.id==='greenhouse' && b.crop && b.crop.prog >= 100){ const cp = cropOf(b.crop.type), n = cp.n * springBoost(); b.crop = null; S.res[cp.out] += n; S.stats.harvest++; S.stats.cropKinds[cp.id] = 1; v += n; got[cp.out] = (got[cp.out]||0) + n; } if(b.id==='evergreen' && b.cones>0){ c += b.cones; b.cones = 0; } });
   S.res.pinecone += c; S.stats.cones += c;
   // 가공소에서 다 만든 것도 함께 거둬요
   let cr = 0; S.buildings.forEach(b => { const it = itemOf(b.id); if(it.recipe && b.done > 0){ const o = it.recipe.out; S.res[o] += b.done; got[o] = (got[o]||0) + b.done; cr += b.done; b.done = 0; } });
@@ -1060,7 +1060,7 @@ function nextQ(zone, id){
 function nextOX(zone){ const x = MATH.ox(zone), a = TEST_EASY ? 0 : (x.truth ? 0 : 1); return {ox:true, q:x.q, o:['O (맞아요)','X (아니에요)'], a, exp:x.exp}; }
 const STREAK_GOLD = 10; // 구역 퀴즈 5연속 정답마다 골드
 const QUIZ_GOLD = 3;    // 수학은 계산이 필요하니 정답마다 골드도 조금씩
-const springBoost = () => S.ending >= 3 ? 2 : 1; // 엔딩 뒤 봄맞이: 탐험 자원·골드 2배
+const springBoost = () => S.ending >= 3 ? 2 : 1; // 엔딩 뒤 봄맞이: 탐험 자원·골드, 농산물 2배
 // 틀리면 그 주제의 pre로 한 단계 내려가(🌱 기초 다지기) 맞히면 원래 주제로 다시 올라와요(🔁 다시 도전).
 // path: 돌아가 다시 확인할 주제들(최대 3단계), drill: 다음에 낼 주제, fails: 이번에 주제별로 틀린 횟수
 function startZoneQuiz(zone){ session = {zone, streak:0, solved:0, got:0, gold:0, path:[], drill:null, mode:'', fails:{}}; askZone(); }
@@ -2313,7 +2313,7 @@ function endingSun(){
   setTimeout(() => { const s = e.querySelector('#seed'); s.style.opacity = 1; setTimeout(() => { s.style.left = '110%'; s.style.top = '10%'; }, 100);
     e.querySelector('#ex').innerHTML = '세계수 가지에 꽃봉오리가 하나 맺혔어요.<br>눈 녹은 자리엔 새싹이 고개를 내밀고, 작은 씨앗 하나가 바람을 타고 날아갔어요.<br>꽁꽁 얼었던 숲에도… 이제 봄이 오려나 봐요.';
     e.querySelector('#eok').classList.remove('hidden'); }, 5200);
-  e.querySelector('#eok').onclick = () => { e.remove(); finalStats(() => { stageChanged(); render(); banner('🌸 봄맞이 축제! 이제부터 탐험 퀴즈 자원과 골드가 2배예요'); }); };
+  e.querySelector('#eok').onclick = () => { e.remove(); finalStats(() => { stageChanged(); render(); banner('🌸 봄맞이 축제! 이제부터 탐험 퀴즈 자원·골드와 온실 농산물이 2배예요'); }); };
 }
 
 
