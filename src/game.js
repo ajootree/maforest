@@ -1060,6 +1060,7 @@ function nextQ(zone, id){
 function nextOX(zone){ const x = MATH.ox(zone), a = TEST_EASY ? 0 : (x.truth ? 0 : 1); return {ox:true, q:x.q, o:['O (맞아요)','X (아니에요)'], a, exp:x.exp}; }
 const STREAK_GOLD = 10; // 구역 퀴즈 5연속 정답마다 골드
 const QUIZ_GOLD = 3;    // 수학은 계산이 필요하니 정답마다 골드도 조금씩
+const springBoost = () => S.ending >= 3 ? 2 : 1; // 엔딩 뒤 봄맞이: 탐험 자원·골드 2배
 // 틀리면 그 주제의 pre로 한 단계 내려가(🌱 기초 다지기) 맞히면 원래 주제로 다시 올라와요(🔁 다시 도전).
 // path: 돌아가 다시 확인할 주제들(최대 3단계), drill: 다음에 낼 주제, fails: 이번에 주제별로 틀린 횟수
 function startZoneQuiz(zone){ session = {zone, streak:0, solved:0, got:0, gold:0, path:[], drill:null, mode:'', fails:{}}; askZone(); }
@@ -1087,7 +1088,7 @@ function askZone(){
   const modeNow = session.mode;
   const z = ZONES[session.zone], q = nextQ(session.zone, session.drill);
   const lad = (session.drill && session.drill.startsWith('S:')) ? '<i class="q-lad down">🪜 한 단계씩</i>' : {scaf:'<i class="q-lad down">🪜 한 단계씩</i>', down:'<i class="q-lad down">🌱 기초 다지기</i>', up:'<i class="q-lad up">🔁 다시 도전</i>', again:'<i class="q-lad up">🔁 한 번 더</i>'}[session.mode] || '';
-  const m = modal(`<div class="q-meta" style="--zbg:${z.bg}"><span>${z.e} ${z.name}<i class="q-tag">${q.tag||z.unit}</i>${lad}</span><span>🔥 연속 ${session.streak} · 이번에 ${RES[z.res].e}${session.got} 🪙${session.gold}</span></div>
+  const m = modal(`<div class="q-meta" style="--zbg:${z.bg}"><span>${z.e} ${z.name}<i class="q-tag">${q.tag||z.unit}</i>${lad}</span><span>${springBoost()>1?'<i class="q-lad up">🌸 2배</i> ':''}🔥 연속 ${session.streak} · 이번에 ${RES[z.res].e}${session.got} 🪙${session.gold}</span></div>
     <div class="q-text">${q.q}</div>${q.input ? `${TEST_EASY ? '<div class="ab-test">🧪 테스트 모드: 1을 쓰면 정답</div>' : ''}<div class="ans-row ab-row"><span class="ab-eq">? =</span><div id="abx"></div></div>`
       : `<div class="q-opts">${q.o.map((o,i)=>`<button class="q-opt" data-i="${i}"><i class="ol">${'ABCD'[i]}</i>${o}</button>`).join('')}</div>`}
     <div class="row" style="margin-top:14px"><span class="spacer"></span><button class="mbtn sub" id="qexit">🚪 그만 풀기</button></div>`, 'quiz', () => { session = null; render(); });
@@ -1105,6 +1106,7 @@ function askZone(){
       if(S.night) S.stats.nightQuiz++;
       let gold = QUIZ_GOLD;
       if(session.streak % 5 === 0){ amt += 2; gold += STREAK_GOLD; sndFan(); toast(`⚡ 5연속 정답 보너스! ${RES[z.res].e} +2 🪙+${STREAK_GOLD}`, 'gold'); }
+      amt *= springBoost(); gold *= springBoost();
       S.res[z.res] += amt; session.got += amt; S.gold += gold; session.gold += gold;
       afterChange(false);
       setTimeout(() => { if(!session) return; m.remove(); askZone(); }, 380);
@@ -2311,7 +2313,7 @@ function endingSun(){
   setTimeout(() => { const s = e.querySelector('#seed'); s.style.opacity = 1; setTimeout(() => { s.style.left = '110%'; s.style.top = '10%'; }, 100);
     e.querySelector('#ex').innerHTML = '세계수 가지에 꽃봉오리가 하나 맺혔어요.<br>눈 녹은 자리엔 새싹이 고개를 내밀고, 작은 씨앗 하나가 바람을 타고 날아갔어요.<br>꽁꽁 얼었던 숲에도… 이제 봄이 오려나 봐요.';
     e.querySelector('#eok').classList.remove('hidden'); }, 5200);
-  e.querySelector('#eok').onclick = () => { e.remove(); finalStats(() => { stageChanged(); render(); }); };
+  e.querySelector('#eok').onclick = () => { e.remove(); finalStats(() => { stageChanged(); render(); banner('🌸 봄맞이 축제! 이제부터 탐험 퀴즈 자원과 골드가 2배예요'); }); };
 }
 
 
