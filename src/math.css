@@ -58,3 +58,6 @@
   .pad-open .spad{flex:1 1 0}
   .pad-open .sp-wrap{flex:1;height:auto;min-height:340px}
 }
+.q-lad{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:9px;font-size:11.5px;font-weight:800;font-style:normal}
+.q-lad.down{background:#d9f99d;color:#365314}
+.q-lad.up{background:#fde68a;color:#713f12}

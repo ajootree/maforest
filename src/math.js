@@ -686,11 +686,22 @@ W.w_unit = () => {
 
 // ---------- 주제 고르기 ----------
 function pickW(list){ const tot = list.reduce((a, x) => a + (x.w || 0), 0); let r = Math.random() * tot; for(const x of list){ r -= (x.w || 0); if(r < 0) return x; } return list[0]; }
-function quiz(zone){
+// 잘 풀고 있을 때: 본 문항(LEVEL.now 학기)이 기본, 복습 문항은 LEVEL.review 비율로만 섞여요.
+function pickLevel(list){
+  const now = list.filter(t => t.s === LEVEL.now), rev = list.filter(t => t.s !== LEVEL.now);
+  if(!now.length) return pickW(list);
+  if(!rev.length || Math.random() >= (LEVEL.review || 0)) return pickW(now);
+  return pickW(rev);
+}
+const ALL_TOPICS = () => Object.values(TOPICS).flat();
+function topic(id){ return ALL_TOPICS().find(t => t.id === id); }
+// id를 주면 그 주제로(기초 다지기·다시 도전), 안 주면 수준에 맞춰 골라요
+function quiz(zone, id){
   const list = (TOPICS[zone] || []).filter(t => t.w > 0 && G[t.id]);
+  const fixed = id && G[id] ? topic(id) : null;
   for(let k = 0; k < 40; k++){
-    const t = pickW(list); let q = null; try { q = G[t.id](); } catch(e){ console.warn(t.id, e); }
-    if(q){ q.tag = `${t.g} · ${t.n}`; q.pad = !!t.pad; return q; }
+    const t = fixed || pickLevel(list); let q = null; try { q = G[t.id](); } catch(e){ console.warn(t.id, e); }
+    if(q){ q.tag = `${t.g} · ${t.n}`; q.tid = t.id; return q; }
   }
   return {q: '1 + 1 = ?', o: ['2', '3', '1', '11'], a: 0, exp: '1 + 1 = 2', tag: ''};
 }
@@ -703,8 +714,8 @@ function ox(zone){
 function word(){
   const list = WORD_TOPICS.filter(t => t.w > 0 && W[t.id]);
   for(let k = 0; k < 40; k++){
-    const t = pickW(list); let q = null; try { q = W[t.id](); } catch(e){ console.warn(t.id, e); }
-    if(q){ q.tag = `${t.g} · ${t.n}`; q.pad = t.pad !== 0; q.kind = q.kind || (q.ans.d === 1 ? 'int' : 'frac'); return q; }
+    const t = pickLevel(list); let q = null; try { q = W[t.id](); } catch(e){ console.warn(t.id, e); }
+    if(q){ q.tag = `${t.g} · ${t.n}`; q.kind = q.kind || (q.ans.d === 1 ? 'int' : 'frac'); return q; }
   }
   return {q: '사과 3개와 배 4개는 모두 몇 개일까요?', ans: F(7), unit: '개', kind: 'int', exp: '3 + 4 = 7', tag: ''};
 }
@@ -739,5 +750,5 @@ function preview(str){
   return p.raw.w ? mixH(p.raw.w, p.raw.n, p.raw.d) : fr(p.raw.n, p.raw.d);
 }
 
-return {quiz, ox, word, check, show, preview, parse, H, fr, decStr, F, feq, G, W, OX, J};
+return {quiz, ox, word, topic, check, show, preview, parse, H, fr, decStr, F, feq, G, W, OX, J};
 })();

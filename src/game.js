@@ -26,7 +26,7 @@ function defState(){
       stars:0, starStreak:0, starBest:0, nightQuiz:0, balloons:0, cones:0, chal:0, chalBest:0, chalFirstFail:0, wordOK:0,
       arcade:0, arcBest:0, painted:0, correct:0, zoneBest:0, cropKinds:{}},
     treeLit:false, ending:0, treeDeco:{orn:[], lights:null}, achs:{}, achSeen:{},
-    introSeen:false, uid:1, zoom:1, panX:0, panY:0
+    introSeen:false, pad:{}, uid:1, zoom:1, panX:0, panY:0
   };
 }
 let S = load();
@@ -935,25 +935,39 @@ function bulkHarvest(){
 let session = null;
 // ⚠️ 임시 테스트 모드: 객관식 정답은 항상 1번, 주관식은 1을 써도 정답. 배포 전에 false로!
 const TEST_EASY = true;
-function shuffledQ(q){ const idx = TEST_EASY ? [q.a, ...q.o.map((_,i)=>i).filter(i => i !== q.a)] : q.o.map((_,i)=>i).sort(()=>Math.random()-.5); return {q:q.q, o:idx.map(i=>q.o[i]), a:idx.indexOf(q.a), exp:q.exp, tag:q.tag, pad:q.pad}; }
+function shuffledQ(q){ const idx = TEST_EASY ? [q.a, ...q.o.map((_,i)=>i).filter(i => i !== q.a)] : q.o.map((_,i)=>i).sort(()=>Math.random()-.5); return {q:q.q, o:idx.map(i=>q.o[i]), a:idx.indexOf(q.a), exp:q.exp, tag:q.tag, tid:q.tid}; }
 // 문제는 math.js가 숫자를 바꿔 가며 그때그때 새로 만들어요
-function nextQ(zone){ return shuffledQ(MATH.quiz(zone)); }
+function nextQ(zone, id){ return shuffledQ(MATH.quiz(zone, id)); }
 // 돌발 퀴즈는 OX
 function nextOX(zone){ const x = MATH.ox(zone), a = TEST_EASY ? 0 : (x.truth ? 0 : 1); return {ox:true, q:x.q, o:['O (맞아요)','X (아니에요)'], a, exp:x.exp}; }
 const STREAK_GOLD = 10; // 구역 퀴즈 5연속 정답마다 골드
-function startZoneQuiz(zone){ session = {zone, streak:0, solved:0, got:0, gold:0}; padPref = null; askZone(); }
+// 틀리면 그 주제의 pre로 한 단계 내려가(🌱 기초 다지기) 맞히면 원래 주제로 다시 올라와요(🔁 다시 도전).
+// path: 돌아가 다시 확인할 주제들(최대 3단계), drill: 다음에 낼 주제, fails: 이번에 주제별로 틀린 횟수
+function startZoneQuiz(zone){ session = {zone, streak:0, solved:0, got:0, gold:0, path:[], drill:null, mode:'', fails:{}}; askZone(); }
+function ladderWrong(T){
+  const s = session; s.fails[T] = (s.fails[T]||0) + 1;
+  if(s.fails[T] >= 3){ s.drill = s.path.pop() || null; s.mode = s.drill ? 'up' : ''; return; } // 같은 주제를 세 번 틀리면 넘어가요
+  const pre = ((MATH.topic(T)||{}).pre || []).filter(id => MATH.G[id]);
+  if(pre.length && s.path.length < 3){ if(s.path[s.path.length-1] !== T) s.path.push(T); s.drill = pre[Math.floor(Math.random()*pre.length)]; s.mode = 'down'; }
+  else { s.drill = T; s.mode = 'again'; }
+}
+function ladderRight(){
+  const s = session; if(!s.drill) return;
+  s.drill = s.path.pop() || null; s.mode = s.drill ? 'up' : '';
+}
 function askZone(){
-  const z = ZONES[session.zone], q = nextQ(session.zone);
-  const m = modal(`<div class="q-meta" style="--zbg:${z.bg}"><span>${z.e} ${z.name}<i class="q-tag">${q.tag||z.unit}</i></span><span>🔥 연속 ${session.streak} · 이번에 ${RES[z.res].e}${session.got} 🪙${session.gold}</span></div>
+  const z = ZONES[session.zone], q = nextQ(session.zone, session.drill);
+  const lad = {down:'<i class="q-lad down">🌱 기초 다지기</i>', up:'<i class="q-lad up">🔁 다시 도전</i>', again:'<i class="q-lad up">🔁 한 번 더</i>'}[session.mode] || '';
+  const m = modal(`<div class="q-meta" style="--zbg:${z.bg}"><span>${z.e} ${z.name}<i class="q-tag">${q.tag||z.unit}</i>${lad}</span><span>🔥 연속 ${session.streak} · 이번에 ${RES[z.res].e}${session.got} 🪙${session.gold}</span></div>
     <div class="q-text">${q.q}</div><div class="q-opts">${q.o.map((o,i)=>`<button class="q-opt" data-i="${i}"><i class="ol">${'ABCD'[i]}</i>${o}</button>`).join('')}</div>
     <div class="row" style="margin-top:14px"><span class="spacer"></span><button class="mbtn sub" id="qexit">🚪 그만 풀기</button></div>`, 'quiz', () => { session = null; render(); });
   m.querySelector('#qexit').onclick = () => m.close();
-  scratchPad(m, q.pad);
+  scratchPad(m, 'z' + session.zone, z.pad);
   m.querySelectorAll('.q-opt').forEach(btn => btn.onclick = () => {
     const sel = +btn.dataset.i;
     m.querySelectorAll('.q-opt').forEach((x,i) => { x.disabled = true; if(i===q.a) x.classList.add('correct'); else if(i===sel) x.classList.add('wrong'); });
     if(sel === q.a){
-      sndOK(); const zone = session.zone;
+      sndOK(); const zone = session.zone; ladderRight();
       S.quiz[zone]++; session.streak++; session.solved++; S.stats.correct++; S.stats.zoneBest = Math.max(S.stats.zoneBest, session.streak);
       let amt = Math.random() < .8 ? 1 : 2;
       if(S.night) S.stats.nightQuiz++;
@@ -963,7 +977,7 @@ function askZone(){
       afterChange(false);
       setTimeout(() => { if(!session) return; m.remove(); askZone(); }, 380);
     } else {
-      sndNo(); session.streak = 0;
+      sndNo(); session.streak = 0; if(q.tid) ladderWrong(q.tid);
       setTimeout(() => { m.remove(); explain(q, () => { if(session) askZone(); }); }, 300);
     }
   });
@@ -975,10 +989,9 @@ function explain(q, next){
 
 // ---------- ✏️ 연습장 ----------
 // 문제 창 안에 접었다 펼 수 있는 손글씨 연습장. 넓은 화면에선 문제 오른쪽, 좁은 화면에선 아래에 펼쳐져요.
-// 계산이 필요한 주제(data.js의 pad:1)와 문장제는 펼친 채로 시작해요.
-// 학생이 직접 접거나 펴면, 그 풀이가 끝날 때까지 그 선택을 기억해요.
-let padPref = null;
-function scratchPad(m, defOpen){
+// 구역마다 펼침/접힘이 정해져 있어요(data.js ZONES의 pad, 혹한 챌린지는 LEVEL.chalPad).
+// 학생이 접거나 펴면 그 구역의 다음 문항부터 계속 그 상태로 나와요(저장됨).
+function scratchPad(m, key, defOpen){
   const box = m.querySelector('.modal');
   const main = document.createElement('div'); main.className = 'qmain';
   [...box.children].forEach(c => { if(!c.matches('.x, .q-meta')) main.appendChild(c); });
@@ -990,7 +1003,7 @@ function scratchPad(m, defOpen){
   body.append(main, pad); box.appendChild(body);
   const tg = pad.querySelector('.sp-tg'), wrap = pad.querySelector('.sp-wrap'), cv = pad.querySelector('canvas'), ctx = cv.getContext('2d');
   const setOpen = o => { box.classList.toggle('pad-open', o); tg.innerHTML = o ? '✏️ 연습장 <b>접기 ▴</b>' : '✏️ 연습장 <b>펴기 ▾</b>'; requestAnimationFrame(fit); };
-  tg.onclick = () => { padPref = !box.classList.contains('pad-open'); setOpen(padPref); };
+  tg.onclick = () => { const o = !box.classList.contains('pad-open'); S.pad[key] = o; save(); setOpen(o); };
   // 획을 점 목록으로 저장해 두고, 크기가 바뀌거나 되돌릴 때 다시 그려요
   const strokes = []; let tool = 'pen', cur = null, active = null, sawPen = false;
   const STY = {pen:['#1e2b4d', 2.6], red:['#e0413b', 2.6], er:['#000', 22]};
@@ -1019,7 +1032,7 @@ function scratchPad(m, defOpen){
     if(t === 'clr'){ strokes.length = 0; drawAll(); return; }
     tool = t; pad.querySelectorAll('.sp-tools button').forEach(x => x.classList.toggle('on', x === b));
   });
-  setOpen(padPref === null ? !!defOpen : padPref);
+  setOpen(key in S.pad ? S.pad[key] : !!defOpen);
 }
 
 // ---------- 별똥별 / 새 쪽지 ----------
@@ -1558,7 +1571,7 @@ function numPad(inp, onEnter, onChange){
 
 function startChallenge(){
   S.stats.chal++; afterChange();
-  let lives = 3, score = 0, first = true; padPref = null;
+  let lives = 3, score = 0, first = true;
   const ask = () => {
     const q = MATH.word();
     const m = modal(`<div class="q-meta" style="--zbg:linear-gradient(120deg,#0f1b3d,#1e3a6e 60%,#3b82c4)"><span>❄️ 혹한 챌린지<i class="q-tag">${q.tag}</i></span><span>${'❤️'.repeat(lives)}${'🤍'.repeat(3-lives)} · 맞힌 문제 ${score}</span></div>
@@ -1581,7 +1594,7 @@ function startChallenge(){
       }
     };
     m.querySelector('.modal').appendChild(numPad(inp, submit, upd));
-    scratchPad(m, q.pad);
+    scratchPad(m, 'chal', LEVEL.chalPad);
     inp.addEventListener('input', upd);
     if(!matchMedia('(pointer:coarse)').matches) setTimeout(() => inp.focus(), 50);
     m.querySelector('#cs').onclick = submit; inp.addEventListener('keydown', e => { if(e.key === 'Enter') submit(); });
