@@ -297,7 +297,9 @@ function scaffold(id){
     if(o.length < 4) continue;
     lastK[id] = JSON.stringify(part.k);
     return {q: `<div class="wk-ask">${part.ask || '?에 알맞은 수는?'}</div><div class="wk wk-q">${t.view(p, part.k)}</div>`, o, a: 0,
-      exp: `<div class="wk">${t.view(p, null)}<div class="wk-tip">💡 ${t.tip(p)}</div></div>`, wk: null, scaf: true};
+      exp: `<div class="wk">${t.view(p, null)}<div class="wk-tip">💡 ${t.tip(p)}</div></div>`, wk: null, scaf: true,
+      // 답이 수면 보기 대신 ? 칸에 직접 써넣어요 (식을 고르는 문제는 그대로 객관식)
+      input: /^[\d,.]+$/.test(right), ans: right.replace(/,/g, '')};
   }
   return null;
 }

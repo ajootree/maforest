@@ -827,6 +827,22 @@ table.vl td.vl-g{color:#4a96e0;text-align:right;padding-right:6px}
 table.vl td.vl-n{border-bottom:2.5px solid #1e2b4d}
 table.vl td.vl-b{border-left:2.5px solid #1e2b4d}
 table.vl td.vl-q{color:#1e2b4d}
+/* 답 칸: 분수는 칸에 하나씩 */
+.ab-row{justify-content:center;margin:6px 0 10px}
+.abox{display:flex;align-items:center;gap:10px}
+.ab-c{min-width:70px;height:54px;padding:0 8px;display:flex;align-items:center;justify-content:center;border:2.5px dashed #9fb6d8;border-radius:12px;background:#fff;font-size:28px;font-weight:900;color:#1e2b4d;cursor:pointer;user-select:none;touch-action:manipulation}
+.ab-c small{font-size:13px;font-weight:700;color:#9aabc8}
+.ab-c.on{border-style:solid;border-color:#4a96e0;background:#eff6ff;box-shadow:0 0 0 3px rgba(74,150,224,.25)}
+.ab-c.filled{border-style:solid}
+.ab-v{min-width:200px}
+.ab-w{height:80px;min-width:70px;font-size:34px}
+.ab-fr{display:inline-flex;flex-direction:column;align-items:center;gap:5px}
+.ab-fr i{display:block;width:100%;height:3px;border-radius:2px;background:#1e2b4d}
+.ab-test{text-align:center;font-size:12.5px;color:#b45309;margin-top:4px}
+.apad span{display:block}
+.apad button[data-k="⏎"]{grid-column:span 3}
+.modal:has(.apad) #cs{display:none}
+.ab-eq{font-size:26px;font-weight:900;color:#b45309}
 </style></head><body class="th-frost">
 <div id="narrow">🌲 모여봐요 수학의숲은<br>태블릿 가로 화면이나 컴퓨터에서 플레이해 주세요.</div>
 
@@ -2176,14 +2192,18 @@ function scaffold(id){
     if(o.length < 4) continue;
     lastK[id] = JSON.stringify(part.k);
     return {q: `<div class="wk-ask">${part.ask || '?에 알맞은 수는?'}</div><div class="wk wk-q">${t.view(p, part.k)}</div>`, o, a: 0,
-      exp: `<div class="wk">${t.view(p, null)}<div class="wk-tip">💡 ${t.tip(p)}</div></div>`, wk: null, scaf: true};
+      exp: `<div class="wk">${t.view(p, null)}<div class="wk-tip">💡 ${t.tip(p)}</div></div>`, wk: null, scaf: true,
+      // 답이 수면 보기 대신 ? 칸에 직접 써넣어요 (식을 고르는 문제는 그대로 객관식)
+      input: /^[\d,.]+$/.test(right), ans: right.replace(/,/g, '')};
   }
   return null;
 }
 return {has, show, scaffold, T, grid};
 })();
 // =====================================================================
-//  모여봐요 수학의숲 — 수학 장식·수학 조형물 (그림 파일 없이 코드로 그려요)
+//  모여봐요 수학의숲 — 수학 장식·수학 조형물의 임시 코드 그림
+//  assets/items/<id>.png 그림이 들어오면 게임이 자동으로 그림을 써요(docs/이미지-제작-가이드.md 참고).
+//  그 전까지, 그리고 그림 구도 참고용으로 이 코드 그림을 써요.
 //  과학의숲과 겹치지 않는 수학의숲만의 꾸미기예요. data.js ITEMS의 m_*, lux_m* 항목과 짝이에요.
 //  MDRAW[id](g, b, c): g는 그릴 곳, b는 건물, c = {x, y, w, d, base, rot}
 //  좌표: u·v는 바닥 칸(타일) 단위, z는 위로 올라가는 픽셀. 화면 위치는 game.js의 P(u, v)로 바꿔요.
@@ -3760,7 +3780,7 @@ function drawBody(g, b, part){
   const DECO = b.id === 'worldtree' && S.ending >= 3 && S.treeDeco && ((S.treeDeco.orn||[]).some(Boolean) || S.treeDeco.lights) && typeof ART_DATA !== 'undefined' && ART_DATA.worldtree_plain;
   const art = SPLITMILL ? ART_DATA.windmill_body : DECO ? ART_DATA.worldtree_plain : FB ? ART_DATA[FB] : (it.img || ART[b.id]);
   if(it.bed && !FB){ drawBed(g, b, w, d, part); }
-  else if(typeof MDRAW !== 'undefined' && MDRAW[b.id]){ MDRAW[b.id](g, b, {x, y, w, d, base, rot: !!b.rot}); } // 수학 장식·조형물 (src/mdeco.js)
+  else if(!art && typeof MDRAW !== 'undefined' && MDRAW[b.id]){ MDRAW[b.id](g, b, {x, y, w, d, base, rot: !!b.rot}); } // 그림 파일이 오기 전까지 임시로 코드 그림 (src/mdeco.js)
   else if(art){
     const W0 = (w+d)*TW/2, bottomV = P(x+w, y+d)[1];
     const dim = (typeof ART_DIM !== 'undefined' && ART_DIM[SPLITMILL ? 'windmill_body' : (FB || b.id)]) || [1,1]; // 그림마다 실제 크기로 (다르면 그림이 떠 보여요)
@@ -4195,7 +4215,7 @@ function bulkHarvest(){
 let session = null;
 // ⚠️ 임시 테스트 모드: 객관식 정답은 항상 1번, 주관식은 1을 써도 정답. 배포 전에 false로!
 const TEST_EASY = true;
-function shuffledQ(q){ const idx = TEST_EASY ? [q.a, ...q.o.map((_,i)=>i).filter(i => i !== q.a)] : q.o.map((_,i)=>i).sort(()=>Math.random()-.5); return {q:q.q, o:idx.map(i=>q.o[i]), a:idx.indexOf(q.a), exp:q.exp, tag:q.tag, tid:q.tid, wk:q.wk, scaf:q.scaf}; }
+function shuffledQ(q){ const idx = TEST_EASY ? [q.a, ...q.o.map((_,i)=>i).filter(i => i !== q.a)] : q.o.map((_,i)=>i).sort(()=>Math.random()-.5); return {q:q.q, o:idx.map(i=>q.o[i]), a:idx.indexOf(q.a), exp:q.exp, tag:q.tag, tid:q.tid, wk:q.wk, scaf:q.scaf, input:q.input, ans:q.ans}; }
 // 문제는 math.js가 숫자를 바꿔 가며 그때그때 새로 만들어요
 // id가 'S:주제'면 그 주제의 단계 문제(work.js)를 내요
 function nextQ(zone, id){
@@ -4229,14 +4249,13 @@ function askZone(){
   const z = ZONES[session.zone], q = nextQ(session.zone, session.drill);
   const lad = (session.drill && session.drill.startsWith('S:')) ? '<i class="q-lad down">🪜 한 단계씩</i>' : {scaf:'<i class="q-lad down">🪜 한 단계씩</i>', down:'<i class="q-lad down">🌱 기초 다지기</i>', up:'<i class="q-lad up">🔁 다시 도전</i>', again:'<i class="q-lad up">🔁 한 번 더</i>'}[session.mode] || '';
   const m = modal(`<div class="q-meta" style="--zbg:${z.bg}"><span>${z.e} ${z.name}<i class="q-tag">${q.tag||z.unit}</i>${lad}</span><span>🔥 연속 ${session.streak} · 이번에 ${RES[z.res].e}${session.got} 🪙${session.gold}</span></div>
-    <div class="q-text">${q.q}</div><div class="q-opts">${q.o.map((o,i)=>`<button class="q-opt" data-i="${i}"><i class="ol">${'ABCD'[i]}</i>${o}</button>`).join('')}</div>
+    <div class="q-text">${q.q}</div>${q.input ? `${TEST_EASY ? '<div class="ab-test">🧪 테스트 모드: 1을 쓰면 정답</div>' : ''}<div class="ans-row ab-row"><span class="ab-eq">? =</span><div id="abx"></div></div>`
+      : `<div class="q-opts">${q.o.map((o,i)=>`<button class="q-opt" data-i="${i}"><i class="ol">${'ABCD'[i]}</i>${o}</button>`).join('')}</div>`}
     <div class="row" style="margin-top:14px"><span class="spacer"></span><button class="mbtn sub" id="qexit">🚪 그만 풀기</button></div>`, 'quiz', () => { session = null; render(); });
   m.querySelector('#qexit').onclick = () => m.close();
   scratchPad(m, 'z' + session.zone, z.pad);
-  m.querySelectorAll('.q-opt').forEach(btn => btn.onclick = () => {
-    const sel = +btn.dataset.i;
-    m.querySelectorAll('.q-opt').forEach((x,i) => { x.disabled = true; if(i===q.a) x.classList.add('correct'); else if(i===sel) x.classList.add('wrong'); });
-    if(sel === q.a){
+  const judge = ok => {
+    if(ok){
       sndOK(); const zone = session.zone; ladderRight();
       S.quiz[zone]++; session.streak++; session.solved++; S.stats.correct++; S.stats.zoneBest = Math.max(S.stats.zoneBest, session.streak);
       let amt = Math.random() < .8 ? 1 : 2;
@@ -4250,6 +4269,22 @@ function askZone(){
       sndNo(); session.streak = 0; if(q.tid) ladderWrong(q.tid);
       setTimeout(() => { m.remove(); explain(q, () => { if(session) askZone(); }); }, 300);
     }
+  };
+  if(q.input){ // 단계 문제: ? 칸에 들어갈 수를 직접 써요
+    const box = ansBox({kind: q.ans.includes('.') ? 'dec' : 'int', ans: {n: 1, d: 1}});
+    const slot = m.querySelector('#abx'); slot.replaceWith(box.el);
+    let done = false;
+    const submit = () => { if(done) return; if(box.empty()) return toast('칸을 눌러 수를 써 주세요', 'warn');
+      done = true; document.removeEventListener('keydown', onKey);
+      judge((TEST_EASY && box.testOne()) || Number(box.text()) === Number(q.ans)); };
+    const onKey = e => { if(!document.body.contains(m)) return document.removeEventListener('keydown', onKey);
+      if(/^\d$/.test(e.key) || e.key === '.') box.key(e.key); else if(e.key === 'Backspace') box.key('⌫'); else if(e.key === 'Enter') submit(); else return; e.preventDefault(); };
+    document.addEventListener('keydown', onKey);
+    m.querySelector('.ab-row').after(ansPad(box, submit));
+  } else m.querySelectorAll('.q-opt').forEach(btn => btn.onclick = () => {
+    const sel = +btn.dataset.i;
+    m.querySelectorAll('.q-opt').forEach((x,i) => { x.disabled = true; if(i===q.a) x.classList.add('correct'); else if(i===sel) x.classList.add('wrong'); });
+    judge(sel === q.a);
   });
 }
 function explain(q, next){
@@ -4994,6 +5029,43 @@ function nextChallengeQuestion(){
   save();
   return q;
 }
+// ---------- 답 칸 (혹한 챌린지) ----------
+// 분수 답은 '/'를 쓰지 않고 칸에 하나씩 넣어요: 1보다 작으면 [분자/분모] 2칸, 1보다 크면 [자연수][분자/분모] 3칸.
+// 칸을 눌러 고르고 아래 키패드(또는 키보드)로 써요. 자연수·소수 답은 한 칸.
+function ansBox(q){
+  const frac = q.kind === 'frac' && q.ans.d !== 1, mixed = frac && q.ans.n > q.ans.d, dec = q.kind === 'dec';
+  const slots = frac ? (mixed ? ['w','n','d'] : ['n','d']) : ['v'], val = {}; slots.forEach(k => val[k] = '');
+  const lab = {w:'자연수', n:'분자', d:'분모', v:'답'}, maxLen = {v:8, w:3, n:3, d:3};
+  let cur = slots[0];
+  const el = document.createElement('div'); el.className = 'abox';
+  const cell = k => `<span class="ab-c ab-${k}" data-k="${k}"></span>`;
+  el.innerHTML = frac ? `${mixed ? cell('w') : ''}<span class="ab-fr">${cell('n')}<i></i>${cell('d')}</span>` : cell('v');
+  const draw = () => el.querySelectorAll('.ab-c').forEach(c => { const k = c.dataset.k;
+    c.innerHTML = val[k] ? val[k] : `<small>${lab[k]}</small>`; c.classList.toggle('on', k === cur); c.classList.toggle('filled', !!val[k]); });
+  el.addEventListener('pointerdown', e => { const c = e.target.closest('.ab-c'); if(!c) return; e.preventDefault(); cur = c.dataset.k; beep(700, .02, 'sine', .02); draw(); });
+  const api = {frac, dec, slots, val,
+    key(k){
+      if(k === '⌫'){ if(val[cur]) val[cur] = val[cur].slice(0, -1); else { const i = slots.indexOf(cur); if(i > 0) cur = slots[i-1]; } }
+      else if(k === 'C'){ slots.forEach(x => val[x] = ''); cur = slots[0]; }
+      else if(k === '→'){ cur = slots[(slots.indexOf(cur) + 1) % slots.length]; }
+      else if(k === '.'){ if(dec && !val.v.includes('.')) val.v += val.v ? '.' : '0.'; }
+      else if(/^\d$/.test(k)){ if(val[cur].length < maxLen[cur]) val[cur] += k; }
+      draw(); },
+    empty(){ return slots.every(x => !val[x]); },
+    missing(){ return frac && (!val.n || !val.d); },
+    text(){ return frac ? (val.w ? val.w + '과 ' : '') + val.n + '/' + val.d : val.v; },
+    testOne(){ return frac ? (val.n === '1' && !val.d && !val.w) : val.v === '1'; }};
+  api.el = el; draw(); return api;
+}
+function ansPad(box, onEnter){
+  const pad = document.createElement('div'); pad.className = 'npad apad';
+  const keys = ['7','8','9','⌫','4','5','6', box.frac ? '→' : box.dec ? '.' : '', '1','2','3','C','0','⏎'];
+  const label = {'⌫':'⌫ 지우기','→':'다음 칸 →','.':'소수점','C':'모두 지우기','⏎':'확인 ✓'};
+  pad.innerHTML = keys.map(k => k ? `<button class="${/\d/.test(k) ? '' : 'fn'} ${k === '⏎' ? 'ok' : ''}" data-k="${k}">${label[k] || k}</button>` : '<span></span>').join('');
+  pad.addEventListener('pointerdown', e => { const b = e.target.closest('button'); if(!b) return; e.preventDefault(); beep(880, .025, 'sine', .025);
+    const k = b.dataset.k; if(k === '⏎') return onEnter(); box.key(k); });
+  return pad;
+}
 function startChallenge(){
   S.stats.chal++; afterChange();
   let lives = 3, score = 0, first = true;
@@ -5001,16 +5073,16 @@ function startChallenge(){
     const q = MATH.word();
     const m = modal(`<div class="q-meta" style="--zbg:linear-gradient(120deg,#0f1b3d,#1e3a6e 60%,#3b82c4)"><span>❄️ 혹한 챌린지<i class="q-tag">${q.tag}</i></span><span>${'❤️'.repeat(lives)}${'🤍'.repeat(3-lives)} · 맞힌 문제 ${score}</span></div>
       <div class="q-text">${q.q}</div>
-      <div class="ans-row"><input class="q-input" id="ci" placeholder="${TEST_EASY ? '🧪 테스트 모드: 1을 쓰면 정답' : '답을 써 보세요'}" autocomplete="off">${q.unit ? `<span class="unit">${q.unit}</span>` : ''}</div>
-      <div class="ans-prev" id="cp"></div>
+      ${TEST_EASY ? `<div class="ab-test">🧪 테스트 모드: ${q.kind === 'frac' ? '분자 칸에 1만' : '1을'} 쓰면 정답</div>` : ''}
+      <div class="ans-row ab-row"><div id="abx"></div>${q.unit ? `<span class="unit">${q.unit}</span>` : ''}</div>
       <div class="row"><button class="mbtn" id="cs">확인</button><span class="spacer"></span><button class="mbtn sub" id="cq">그만하기</button></div>`, 'quiz', () => finish());
-    const inp = m.querySelector('#ci'), prev = m.querySelector('#cp');
-    const upd = () => { prev.innerHTML = MATH.preview(inp.value); };
+    const box = ansBox(q); m.querySelector('#abx').replaceWith(box.el);
     const submit = () => {
-      const v = inp.value.trim(); if(!v) return;
-      const r = (TEST_EASY && v === '1') ? {ok:true} : MATH.check(v, q);
-      if(r.bad) return toast('숫자, 분수(3/4), 대분수(2과 1/3), 소수(0.5)로 써 주세요', 'warn', 3500);
-      m.remove();
+      if(box.empty()) return toast('칸을 눌러 답을 써 주세요', 'warn');
+      if(TEST_EASY && box.testOne()){ var r = {ok:true}; }
+      else { if(box.missing()) return toast('분자와 분모를 모두 써 주세요', 'warn'); var r = MATH.check(box.text(), q); }
+      if(r.bad) return toast('답을 다시 확인해 주세요', 'warn');
+      m.remove(); document.removeEventListener('keydown', onKey);
       if(r.ok){ score++; S.stats.wordOK++; S.gold += 30; sndOK(); toast(r.note ? `⭕ ${r.note} 🪙30` : '⭕ 정답! 🪙30', '', r.note ? 4500 : 2600); first = false; afterChange(false); ask(); }
       else {
         sndNo(); lives--; if(first){ S.stats.chalFirstFail++; first = false; }
@@ -5018,12 +5090,15 @@ function startChallenge(){
         mm.querySelector('#nx').onclick = () => { mm.remove(); if(lives > 0) ask(); else finish(); };
       }
     };
-    m.querySelector('.modal').appendChild(numPad(inp, submit, upd));
+    m.querySelector('.modal').appendChild(ansPad(box, submit));
     scratchPad(m, 'chal', LEVEL.chalPad);
-    inp.addEventListener('input', upd);
-    if(!matchMedia('(pointer:coarse)').matches) setTimeout(() => inp.focus(), 50);
-    m.querySelector('#cs').onclick = submit; inp.addEventListener('keydown', e => { if(e.key === 'Enter') submit(); });
-    m.querySelector('#cq').onclick = () => m.close();
+    // 컴퓨터 키보드로도: 숫자, 지우기, Tab·→ 다음 칸, Enter 확인
+    const onKey = e => { if(!document.body.contains(m)) return document.removeEventListener('keydown', onKey);
+      if(/^\d$/.test(e.key) || e.key === '.') box.key(e.key); else if(e.key === 'Backspace') box.key('⌫');
+      else if(e.key === 'Tab' || e.key === 'ArrowRight' || e.key === '/') box.key('→'); else if(e.key === 'Enter') submit(); else return; e.preventDefault(); };
+    document.addEventListener('keydown', onKey);
+    m.querySelector('#cs').onclick = submit;
+    m.querySelector('#cq').onclick = () => { document.removeEventListener('keydown', onKey); m.close(); };
   };
   let finished = false;
   const finish = () => { if(finished) return; finished = true; closeModals(); S.stats.chalBest = Math.max(S.stats.chalBest, score); afterChange(); modal(`<h2>❄️ 챌린지 결과</h2><p>맞힌 문장제 <b>${score}개</b> · 🪙${score*30} 획득<br>최고 기록 ${S.stats.chalBest}개 · 지금까지 맞힌 문장제 ${S.stats.wordOK}개</p>`); };

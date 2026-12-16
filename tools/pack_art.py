@@ -23,7 +23,7 @@ JOBS = [
     ('story', '*.jpg', 1280, False, 68, 'story/'),
 ]
 # 게임에서 더는 안 쓰는 그림 (원본은 assets에 남겨 두고 게임 파일에는 넣지 않아요)
-SKIP = {'gift', 'stocking', 'bellarch', 'gingerhouse', 'lux_village', 'lux_tunnel', 'lux_globe', 'story/s2_start.png'}
+SKIP = {'gift', 'stocking', 'bellarch', 'gingerhouse', 'lux_village', 'lux_tunnel', 'lux_globe'}
 SKIP_PRE = ('fbed_',)   # 화단 상자 그림: 지금은 코드로 그린 상자를 써요
 VER = 'q2'   # 품질 값을 바꾸면 이 글자도 바꿔서 캐시를 새로 만들어요
 data, dims = {}, {}
