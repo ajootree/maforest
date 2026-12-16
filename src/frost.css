@@ -372,3 +372,4 @@ body.capmode #rail,body.capmode #topbar,body.capmode #corner,body.capmode #banne
 body{word-break:keep-all;overflow-wrap:break-word}
 button,.mbtn,h1,h2,h3,.nm,.cs,.sh-h,.ql,.pk-chip,.toast,#banner,.qtitle{text-wrap:balance}
 p,small,.ds,.desc,li,.q-text,.nq p,.txt,label,summary,div{text-wrap:pretty}
+.td-pal.num{grid-template-columns:repeat(6,1fr);gap:5px}.td-pal.num button{padding:4px 2px}

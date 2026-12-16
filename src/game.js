@@ -24,7 +24,7 @@ function defState(){
     night:true,
     stats:{sells:0, crafts:{bead:0,potion:0,block:0,cloth:0}, gen:{lantern:0,windmill:0}, harvest:0, bulk:0, fert:0,
       stars:0, starStreak:0, starBest:0, nightQuiz:0, balloons:0, cones:0, chal:0, chalBest:0, chalFirstFail:0, wordOK:0,
-      arcade:0, arcBest:0, painted:0, correct:0, zoneBest:0, cropKinds:{}},
+      arcade:0, arcBest:0, painted:0, correct:0, zoneBest:0, cropKinds:{}, topic:{}, scaf:0, guide:0, guidePerfect:0, comeback:0, fracBox:0},
     treeLit:false, ending:0, treeDeco:{orn:[], lights:null}, achs:{}, achSeen:{},
     introSeen:false, pad:{}, uid:1, zoom:1, panX:0, panY:0
   };
@@ -213,6 +213,9 @@ function stageChanged(){
 }
 
 // ---------- 업적 ----------
+// 주제별로 맞힌 수 (구역 퀴즈의 본 문제만, 단계 문제·같이 풀기는 따로 세요)
+const tc = id => (S.stats.topic || {})[id] || 0;
+const G5_TOPICS = () => Object.values(TOPICS).flat().filter(t => [].concat(LEVEL.now).includes(t.s)).map(t => t.id);
 const ACHS = [
  {id:'owl',e:'🦉',title:'올빼미족',desc:'밤에 구역 문제 100개 맞히기',trophy:'부엉이',gold:300,v:()=>S.stats.nightQuiz,max:100},
  {id:'n_num',e:'🔢',title:'셈의 달인',desc:'셈 언덕에서 문제 150개 맞히기',trophy:'황금 주판',gold:300,v:()=>S.quiz[1],max:150},
@@ -226,34 +229,55 @@ const ACHS = [
  {id:'wish',e:'🌠',title:'소원 성취',desc:'별똥별 OX 퀴즈 10연속 정답',trophy:'소원 별병',gold:300,v:()=>S.stats.starBest,max:10},
  {id:'snowmen',e:'⛄',title:'눈사람 공장장',desc:'눈사람 10개 놓기',trophy:'눈사람 가족',gold:100,v:()=>count('snowman'),max:10},
  {id:'spring',e:'🌸',title:'봄 마중',desc:'세계수 꽃봉오리 엔딩 보기',trophy:'꽃봉오리 세계수',gold:0,v:()=>S.ending>=3?1:0,max:1},
- {id:'donate',e:'💸',title:'돌아온 기부 천사',desc:'혹한 챌린지 첫 문제에서 5번 탈락',trophy:'날개 달린 돈',gold:10,v:()=>S.stats.chalFirstFail,max:5},
  {id:'wordking',e:'📜',title:'문장제 해결왕',desc:'문장제를 모두 30개 맞히기',trophy:'황금 두루마리',gold:400,v:()=>S.stats.wordOK,max:30},
+
+ // ---- 수학의숲 업적: 주제별 ----
+ {id:'m_times',e:'✖️',title:'곱셈 척척',desc:'곱셈 문제 50개 맞히기',trophy:'구구단 두루마리',gold:200,v:()=>tc('mul'),max:50},
+ {id:'m_divide',e:'➗',title:'나머지 사냥꾼',desc:'나눗셈 문제 50개 맞히기',trophy:'황금 나눗셈 기호',gold:200,v:()=>tc('div'),max:50},
+ {id:'m_order',e:'🧷',title:'순서 지킴이',desc:'자연수의 혼합 계산 50개 맞히기',trophy:'괄호 배지',gold:250,v:()=>tc('mixed'),max:50},
+ {id:'m_factor',e:'🔍',title:'약수 탐정',desc:'약수와 배수 50개 맞히기',trophy:'돋보기 배지',gold:250,v:()=>tc('factor'),max:50},
+ {id:'m_gcd',e:'🪜',title:'공약수 사다리꾼',desc:'최대공약수·최소공배수 50개 맞히기',trophy:'사다리 트로피',gold:250,v:()=>tc('gcdlcm'),max:50},
+ {id:'m_round',e:'⚖️',title:'어림의 달인',desc:'수의 범위와 올림·버림·반올림 40개 맞히기',trophy:'반올림 저울',gold:200,v:()=>tc('round')+tc('range'),max:40},
+ {id:'m_reduce',e:'🔪',title:'약분·통분 장인',desc:'약분과 통분 50개 맞히기',trophy:'분수 칼',gold:250,v:()=>tc('reduce')+tc('common'),max:50},
+ {id:'m_fadd',e:'🍕',title:'분수 요리사',desc:'분수의 덧셈·뺄셈 50개 맞히기',trophy:'분수 피자',gold:250,v:()=>tc('fadd')+tc('fsub'),max:50},
+ {id:'m_fmul',e:'🪄',title:'분수 곱셈 마법사',desc:'분수의 곱셈 50개 맞히기',trophy:'마법 지팡이',gold:300,v:()=>tc('fmul'),max:50},
+ {id:'m_dec',e:'🎼',title:'소수점 지휘자',desc:'소수의 곱셈 50개 맞히기',trophy:'지휘봉',gold:300,v:()=>tc('decmul'),max:50},
+ {id:'m_area',e:'📏',title:'넓이 측량사',desc:'다각형의 둘레와 넓이 50개 맞히기',trophy:'황금 줄자',gold:250,v:()=>tc('area')+tc('perim'),max:50},
+ {id:'m_symm',e:'🦋',title:'거울 마법사',desc:'합동과 대칭 30개 맞히기',trophy:'대칭 나비',gold:200,v:()=>tc('symm'),max:30},
+ {id:'m_cuboid',e:'📦',title:'상자 건축가',desc:'직육면체 30개 맞히기',trophy:'전개도 상자',gold:200,v:()=>tc('cuboid'),max:30},
+ {id:'m_corr',e:'🔗',title:'규칙 번역가',desc:'규칙과 대응 30개 맞히기',trophy:'대응표 액자',gold:200,v:()=>tc('corr'),max:30},
+ {id:'m_avg',e:'📊',title:'평균 내기 선수',desc:'평균 30개 맞히기',trophy:'평균 저울',gold:200,v:()=>tc('avg'),max:30},
+ {id:'m_chance',e:'🎲',title:'가능성 점쟁이',desc:'일이 일어날 가능성 30개 맞히기',trophy:'황금 주사위',gold:200,v:()=>tc('chance'),max:30},
+ {id:'m_grade5',e:'🎓',title:'5학년 정복',desc:'5학년 주제마다 10문제 이상 맞히기',trophy:'5학년 졸업장',gold:800,v:()=>G5_TOPICS().filter(id=>tc(id)>=10).length,max:G5_TOPICS().length},
+ // ---- 수학의숲 업적: 배우는 힘 ----
+ {id:'m_scaf',e:'🪜',title:'한 걸음씩',desc:'🪜 한 단계씩 문제 20개 맞히기',trophy:'나무 사다리',gold:200,v:()=>S.stats.scaf,max:20},
+ {id:'m_guide',e:'🧑‍🏫',title:'끝까지 채우기',desc:'🧑‍🏫 같이 풀어요를 10번 끝내기',trophy:'선생님 분필',gold:200,v:()=>S.stats.guide,max:10},
+ {id:'m_perfect',e:'🌟',title:'혼자서도 척척',desc:'같이 풀어요를 하나도 안 틀리고 3번 끝내기',trophy:'금별 스티커',gold:250,v:()=>S.stats.guidePerfect,max:3},
+ {id:'m_comeback',e:'🪀',title:'다시 일어서기',desc:'틀렸던 문제로 돌아가 다시 맞히기 10번',trophy:'오뚝이',gold:300,v:()=>S.stats.comeback,max:10},
+ {id:'m_fracbox',e:'🧩',title:'분수 칸 채우기',desc:'혹한 챌린지에서 분수 답 20개 맞히기',trophy:'분수 도장',gold:250,v:()=>S.stats.fracBox,max:20},
+ {id:'m_fifty',e:'🔥',title:'꺼지지 않는 불꽃',desc:'구역 퀴즈 50문제 연속 맞히기',trophy:'불사조 깃털',gold:600,v:()=>S.stats.zoneBest,max:50},
+ {id:'m_thousand',e:'🏅',title:'천 문제 돌파',desc:'구역 퀴즈 1000개 맞히기',trophy:'황금 1000 배지',gold:1000,v:()=>S.stats.correct,max:1000},
+ // ---- 수학의숲 업적: 꾸미기 ----
+ {id:'m_deco',e:'🧩',title:'수학 공원',desc:'수학 장식 7가지 모두 놓기',trophy:'수학 공원 지도',gold:300,v:()=>ITEMS.filter(i=>i.id.startsWith('m_')&&count(i.id)>0).length,max:7},
+ {id:'m_lux',e:'🏛️',title:'수학 미술관',desc:'수학 조형물 사치품 3가지 놓기',trophy:'미술관 열쇠',gold:500,v:()=>ITEMS.filter(i=>i.id.startsWith('lux_m')&&count(i.id)>0).length,max:3},
+ {id:'m_treenum',e:'🔢',title:'숫자 트리',desc:'세계수에 숫자 오너먼트 10개 달기',trophy:'숫자 별',gold:300,v:()=>(S.treeDeco&&S.treeDeco.orn||[]).filter(k=>k&&ORN[k]&&ORN[k].num).length,max:10},
  // ---- 더 많은 업적 ----
  {id:'farmer',e:'🧑‍🌾',title:'겨울 농부',desc:'온실에서 채소 100번 거두기',trophy:'황금 호미',gold:300,v:()=>S.stats.harvest,max:100},
- {id:'veggies',e:'🧺',title:'채소 박사',desc:'6가지 채소를 모두 한 번씩 거두기',trophy:'채소 바구니',gold:200,v:()=>Object.keys(S.stats.cropKinds||{}).length,max:6},
- {id:'bulk',e:'🛖',title:'한 번에 쓱싹',desc:'통나무 오두막으로 모두 거두기 20번',trophy:'나무 수레',gold:150,v:()=>S.stats.bulk,max:20},
- {id:'fert',e:'✨',title:'물약 농부',desc:'온실에 성장 물약 30번 주기',trophy:'물뿌리개',gold:150,v:()=>S.stats.fert,max:30},
- {id:'cones',e:'🌰',title:'다람쥐 친구',desc:'솔방울 50개 줍기',trophy:'솔방울 왕관',gold:150,v:()=>S.stats.cones,max:50},
- {id:'merchant',e:'🏪',title:'숲속 상인',desc:'상점에서 200번 팔기',trophy:'황금 저울',gold:200,v:()=>S.stats.sells,max:200},
  {id:'beads',e:'🧮',title:'구슬 꿰기 명인',desc:'셈 구슬 100개 만들기',trophy:'구슬 목걸이',gold:300,v:()=>S.stats.crafts.bead,max:100},
  {id:'blocks',e:'🧊',title:'블록 건축가',desc:'직육면체 블록 100개 만들기',trophy:'얼음 큐브 탑',gold:300,v:()=>S.stats.crafts.block,max:100},
  {id:'cloth',e:'🧶',title:'베틀 장인',desc:'무늬 천 30장 짜기',trophy:'무늬 융단',gold:300,v:()=>S.stats.crafts.cloth,max:30},
- {id:'lampman',e:'🏮',title:'등불지기',desc:'별빛 등불로 빛 3000 만들기',trophy:'황금 등불',gold:300,v:()=>S.stats.gen.lantern,max:3000},
- {id:'windy',e:'🌬️',title:'바람의 주인',desc:'풍차로 빛 3000 만들기',trophy:'무지개 바람개비',gold:300,v:()=>S.stats.gen.windmill,max:3000},
- {id:'chalfan',e:'🥶',title:'추위쯤이야',desc:'혹한 챌린지 10번 도전',trophy:'얼음 메달',gold:200,v:()=>S.stats.chal,max:10},
  {id:'chalpro',e:'👑',title:'혹한의 왕',desc:'혹한 챌린지 10문제 연속 맞히기',trophy:'눈꽃 왕관',gold:400,v:()=>S.stats.chalBest,max:10},
  {id:'scholar',e:'📚',title:'척척박사',desc:'구역 퀴즈 500개 맞히기',trophy:'두꺼운 수학책',gold:500,v:()=>S.stats.correct,max:500},
  {id:'streak',e:'🔥',title:'멈출 수 없어',desc:'구역 퀴즈 20문제 연속 맞히기',trophy:'불꽃 연필',gold:300,v:()=>S.stats.zoneBest,max:20},
- {id:'gamer',e:'🎮',title:'게임장 단골',desc:'게임장 30판 하기',trophy:'황금 조이스틱',gold:100,v:()=>S.stats.arcade,max:30},
- {id:'quick',e:'⚡',title:'번개 손가락',desc:'번개 반응 평균 0.3초 안에 성공',trophy:'번개 시계',gold:150,v:()=>{ const b = (S.stats.arcBests||{}).flash; return b && b < 300 ? 1 : 0; },max:1},
  {id:'land',e:'🏝️',title:'개척자',desc:'섬을 끝까지 넓히기',trophy:'개척 깃발',gold:500,v:()=>S.land||0,max:LAND.length-1},
  {id:'builder',e:'🔨',title:'건축왕',desc:'숲에 건물·장식 60개 놓기',trophy:'황금 망치',gold:300,v:()=>S.buildings.filter(b => b.uid >= 0).length,max:60},
  {id:'green',e:'🌍',title:'초록 지구 지킴이',desc:'환경 점수 3000 만들기',trophy:'초록 지구본',gold:400,v:()=>envScore(),max:3000},
  {id:'xmas',e:'🎄',title:'메리 크리스마스',desc:'크리스마스트리 5그루 놓기',trophy:'황금 오너먼트',gold:200,v:()=>count('xtree')+count('xtreebig'),max:5},
- {id:'xmasall',e:'🎅',title:'크리스마스 수집가',desc:'크리스마스 소품 8가지 모두 놓기',trophy:'산타 모자',gold:300,v:()=>['candycane','wreath','candle','ornament','snowglobe','reindeer','giftpile','xtreebig'].filter(id => count(id) > 0).length,max:8},
  {id:'rich',e:'💎',title:'숲속 부자',desc:'사치품 3가지 놓기',trophy:'다이아 반지',gold:500,v:()=>ITEMS.filter(i => i.cat === 'lux' && count(i.id) > 0).length,max:3},
- {id:'florist',e:'💐',title:'꽃집 주인',desc:'화단에 서로 다른 꽃 6가지 피우기',trophy:'꽃다발',gold:200,v:()=>new Set(S.buildings.filter(b => b.id === 'flowerbed' && b.flower).map(b => b.flower)).size,max:6},
 ];
+// 없어진 업적의 트로피는 숲·가방에서 정리해요 (예전 저장)
+{ const ok = id => !id.startsWith('t_') || ACHS.some(a => 't_' + a.id === id);
+  S.buildings = S.buildings.filter(b => ok(b.id)); Object.keys(S.stored).forEach(k => { if(!ok(k)) delete S.stored[k]; }); }
 function checkAchs(){
   let changed = false;
   ACHS.forEach(a => {
@@ -1058,8 +1082,9 @@ function ladderWrong(T){
   else { s.drill = T; s.mode = 'again'; }
 }
 function ladderRight(){
-  const s = session; if(!s.drill) return;
+  const s = session; if(!s.drill) return; const wasUp = s.mode === 'up';
   s.drill = s.path.pop() || null; s.mode = s.drill ? 'up' : '';
+  if(wasUp && !s.drill) S.stats.comeback++; // 내려갔다가 원래 문제까지 다시 맞힘
 }
 function askZone(){
   if(session.drill && session.drill.startsWith('G:')) return askGuide();
@@ -1074,6 +1099,7 @@ function askZone(){
   const judge = ok => {
     if(ok){
       sndOK(); const zone = session.zone; ladderRight();
+      { const id = q.tid || ''; S.stats.topic = S.stats.topic || {}; if(id.startsWith('S:')) S.stats.scaf++; else if(id) S.stats.topic[id] = (S.stats.topic[id] || 0) + 1; }
       S.quiz[zone]++; session.streak++; session.solved++; S.stats.correct++; S.stats.zoneBest = Math.max(S.stats.zoneBest, session.streak);
       let amt = Math.random() < .8 ? 1 : 2;
       if(S.night) S.stats.nightQuiz++;
@@ -1138,7 +1164,11 @@ function askGuide(){
   };
   const finish = () => {
     document.removeEventListener('keydown', onKey); m.remove();
-    const mm = modal(`<h2>👏 끝까지 다 채웠어요!</h2><p style="margin-bottom:6px">${miss ? `${n}칸 중 ${n - miss}칸을 스스로 채웠어요.` : `${n}칸을 모두 스스로 채웠어요!`}</p>${gd.done}
+    // 보상: 스스로 채운 칸 수만큼 그 구역 자원 (적어도 1개), 하나도 안 틀리면 골드도
+    const amt = Math.max(1, n - miss), gold = miss ? 0 : 20;
+    S.res[z.res] += amt; S.gold += gold; S.stats.guide++; if(!miss) S.stats.guidePerfect++;
+    if(session){ session.got += amt; session.gold += gold; } sndFan(); afterChange(false);
+    const mm = modal(`<h2>👏 끝까지 다 채웠어요!</h2><p style="margin-bottom:6px">${miss ? `${n}칸 중 ${n - miss}칸을 스스로 채웠어요.` : `${n}칸을 모두 스스로 채웠어요!`} <b>${RES[z.res].e} +${amt}${gold ? ` 🪙+${gold}` : ''}</b></p>${gd.done}
       <p style="margin:6px 0 12px">이제 새 숫자로 한 칸 문제를 풀어 볼까요?</p><button class="mbtn" id="nx">계속하기 ▶</button>`, '', () => { if(!mm._n){ session = null; render(); } });
     mm.querySelector('#nx').onclick = () => { mm._n = true; mm.remove(); if(!session) return; session.drill = 'S:' + base; session.mode = 'scaf'; askZone(); };
   };
@@ -1799,7 +1829,7 @@ function openBag(){
 }
 // 시즌1과 같은 업적 화면: 정사각형 칸 격자 → 누르면 상세
 // 20% 미만 ❓ / 20% 이상 이름 공개(흐린 아이콘 + 작은 !) / 50% 이상 조건·진행도 공개(빛나는 금색 !) / 달성 🎁 / 받음 ✅ + 반짝임
-const ACH_COMMENT = {owl:'밤에도 쉬지 않는 수학 탐험가!',n_num:'계산이라면 자신 있어요.',n_frac:'분모가 달라도 문제없어요.',n_shape:'도형 속 비밀을 모두 찾아냈어요.',n_rule:'규칙만 찾으면 다음이 보여요.',n_all:'네 구역을 모두 누빈 진짜 탐험가!',potions:'1/3 + 1/3 + 1/3 = 1병!',balloon:'둥실둥실~ 하늘 산책.',stars:'소원을 몇 개나 빌었나요?',wish:'열 번 연속이면 소원도 열 개!',snowmen:'숲이 눈사람 마을이 되었어요.',spring:'꽃봉오리가 피면 봄이 와요.',donate:'과학의숲의 그 친구가 돌아왔다...!',wordking:'긴 문제도 차근차근 풀면 돼요.'};
+const ACH_COMMENT = {owl:'밤에도 쉬지 않는 수학 탐험가!',n_num:'계산이라면 자신 있어요.',n_frac:'분모가 달라도 문제없어요.',n_shape:'도형 속 비밀을 모두 찾아냈어요.',n_rule:'규칙만 찾으면 다음이 보여요.',n_all:'네 구역을 모두 누빈 진짜 탐험가!',potions:'1/3 + 1/3 + 1/3 = 1병!',balloon:'둥실둥실~ 하늘 산책.',stars:'소원을 몇 개나 빌었나요?',wish:'열 번 연속이면 소원도 열 개!',snowmen:'숲이 눈사람 마을이 되었어요.',spring:'꽃봉오리가 피면 봄이 와요.',donate:'과학의숲의 그 친구가 돌아왔다...!',wordking:'긴 문제도 차근차근 풀면 돼요.',m_order:'괄호 → 곱셈·나눗셈 → 덧셈·뺄셈!',m_gcd:'나눌 수 없을 때까지 사다리를 내려가요.',m_fadd:'분모가 다르면 먼저 통분!',m_dec:'소수점은 자리 수만큼 옮겨요.',m_grade5:'5학년 수학, 이제 다 내 거예요!',m_guide:'모를 땐 같이 풀면 돼요.',m_comeback:'넘어져도 다시 일어나는 게 진짜 실력!',m_fifty:'50연속이라니, 불꽃이 꺼지지 않아요!',m_treenum:'세계수가 수학 나무가 되었어요.',m_lux:'우리 숲에 수학 미술관이 생겼어요.'};
 function achIcon(a, cls=''){ const art = ART['t_'+a.id]; return art ? `<img src="${art}" class="${cls}" alt="">` : `<span class="${cls}">${a.e}</span>`; }
 function openAch(){
   const m = modal(`<h2 style="text-align:center">🏆 달성 현황</h2><p class="ach-sub">업적을 누르면 자세한 내용이 나타나요.</p><div class="ach-grid"></div>`, 'achm');
@@ -1943,7 +1973,7 @@ function startChallenge(){
       else { if(box.missing()) return toast('분자와 분모를 모두 써 주세요', 'warn'); var r = MATH.check(box.text(), q); }
       if(r.bad) return toast('답을 다시 확인해 주세요', 'warn');
       m.remove(); document.removeEventListener('keydown', onKey);
-      if(r.ok){ score++; S.stats.wordOK++; S.gold += 30; sndOK(); toast(r.note ? `⭕ ${r.note} 🪙30` : '⭕ 정답! 🪙30', '', r.note ? 4500 : 2600); first = false; afterChange(false); ask(); }
+      if(r.ok){ score++; S.stats.wordOK++; if(q.kind === 'frac') S.stats.fracBox++; S.gold += 30; sndOK(); toast(r.note ? `⭕ ${r.note} 🪙30` : '⭕ 정답! 🪙30', '', r.note ? 4500 : 2600); first = false; afterChange(false); ask(); }
       else {
         sndNo(); lives--; if(first){ S.stats.chalFirstFail++; first = false; }
         const mm = modal(`<h2>❌ 아쉬워요</h2><p style="font-size:16px;margin-bottom:6px">정답: <b>${MATH.show(q)} ${q.unit}</b></p>${WORK.show(q.wk)}<p class="wexp${q.wk ? ' exp-small' : ''}">${q.exp}</p><button class="mbtn" id="nx">${lives>0?'계속하기':'결과 보기'}</button>`, '', () => {});
@@ -1994,13 +2024,13 @@ function testTools(){
 }
 
 // ---------- 게임장 미니게임 ----------
-const ARC_FEE = 150; // 입장 150G, 가장 잘해도 상금 200G
+const ARC_FEE = 150; // 입장 150G, 가장 잘해도 상금 200G (수학 미니게임 3개는 최대 400G + 자원)
 const ARCADE = [
   {id:'memo',  e:'✨', n:'별빛 순서 기억',  d:'반짝이는 순서를 기억해요', run:() => startArcade()},
-  {id:'mult',  e:'❄️', n:'배수 눈송이',     d:'정해진 수의 배수만 톡톡!', run:() => arcMult()},
+  {id:'mult',  e:'❄️', n:'배수 눈송이',     d:'정해진 수의 배수만 톡톡! 💰 보상 두둑', run:() => arcMult()},
   {id:'squir', e:'🐿️', n:'다람쥐 잡기',     d:'구멍에서 나온 다람쥐를 잡아요', run:() => arcSquirrel()},
-  {id:'fpair', e:'🍰', n:'같은 크기 분수 짝', d:'크기가 같은 분수·소수 6쌍 찾기', run:() => arcFracPair()},
-  {id:'div',   e:'🎯', n:'약수 사냥',       d:'약수를 모두 빨리 찾기', run:() => arcDiv()},
+  {id:'fpair', e:'🍰', n:'같은 크기 분수 짝', d:'크기가 같은 분수·소수 6쌍 찾기 💰 보상 두둑', run:() => arcFracPair()},
+  {id:'div',   e:'🎯', n:'약수 사냥',       d:'약수를 모두 빨리 찾기 💰 보상 두둑', run:() => arcDiv()},
   {id:'flash', e:'⚡', n:'번개 반응',       d:'불이 켜지는 순간 누르기 5번', run:() => arcFlash()}
 ];
 function renderArcadeList(){
@@ -2011,12 +2041,14 @@ function renderArcadeList(){
 function arcBestText(id){ const v = (S.stats.arcBests||{})[id]; if(id === 'memo') return S.stats.arcBest ? `최고 ${S.stats.arcBest}라운드` : '첫 도전!'; if(v == null) return '첫 도전!'; return id === 'flash' ? `최고 평균 ${v}ms` : id === 'div' || id === 'fpair' ? `최고 ${(v/1000).toFixed(1)}초` : id === 'squir' ? `최고 ${v}마리` : `최고 ${v}점`; }
 function arcPay(){ if(S.gold < ARC_FEE){ toast(`골드가 부족해요 (${ARC_FEE}G)`, 'warn'); return false; } S.gold -= ARC_FEE; S.stats.arcade++; afterChange(); return true; }
 // 기록 저장 + 상금. lowBetter: 시간처럼 작을수록 좋은 기록
-function arcEnd(id, score, prize, label, lowBetter){
+function arcEnd(id, score, prize, label, lowBetter, res){
+  if(res) Object.entries(res).forEach(([k, n]) => { if(n > 0) S.res[k] = (S.res[k] || 0) + n; });
+  const resTxt = res ? Object.entries(res).filter(([k, n]) => n > 0).map(([k, n]) => ` ${RES[k].e}+${n}`).join('') : '';
   S.stats.arcBests = S.stats.arcBests || {}; const old = S.stats.arcBests[id];
   const best = old == null || (lowBetter ? score < old : score > old); if(best) S.stats.arcBests[id] = score;
   S.gold += prize; afterChange(); if(screen === 'arcade') renderArcadeList();
   if(prize) sndFan(); else sndNo();
-  modal(`<div class="nq"><h2>${label}</h2>${best ? '<div class="nq-tag">🏅 새 최고 기록!</div>' : ''}<p style="margin-top:6px">${prize ? `상금 <b>🪙${prize}</b>` : '아쉽게 상금은 없어요. 다시 도전!'}</p></div>`);
+  modal(`<div class="nq"><h2>${label}</h2>${best ? '<div class="nq-tag">🏅 새 최고 기록!</div>' : ''}<p style="margin-top:6px">${prize || resTxt ? `상금 <b>🪙${prize}${resTxt}</b>` : '아쉽게 상금은 없어요. 다시 도전!'}</p></div>`);
 }
 function arcSquirrel(){
   if(!arcPay()) return;
@@ -2046,7 +2078,7 @@ function arcMult(){
     setTimeout(spawn, 380 + Math.random()*360); };
   pickK();
   const iv = setInterval(() => { left--; if(left === 10){ pickK(); f.querySelectorAll('.mf-it').forEach(x => x.remove()); toast(`🔄 이번엔 ${k}의 배수!`, '', 1500); } hud(); if(left <= 0) end(false); }, 1000); spawn();
-  function end(closed){ if(over) return; over = true; clearInterval(iv); if(!closed) m.remove(); const prize = score >= 10 ? Math.min(200, (score - 6)*12) : 0; arcEnd('mult', score, prize, `❄️ ${score}점!`); }
+  function end(closed){ if(over) return; over = true; clearInterval(iv); if(!closed) m.remove(); const prize = score >= 6 ? Math.min(400, 120 + (score - 6)*25) : score >= 3 ? 80 : 0; arcEnd('mult', score, prize, `❄️ ${score}점!`, false, {num: Math.floor(score / 2)}); }
 }
 // 🍰 같은 크기 분수 짝: 뒤집어서 크기가 같은 분수·소수 6쌍 찾기
 function arcFracPair(){
@@ -2063,7 +2095,7 @@ function arcFracPair(){
     if(open.length === 2){ const [a, b] = open; open = [];
       if(deck[+a.dataset.i].p === deck[+b.dataset.i].p){ got++; a.classList.add('ok'); b.classList.add('ok'); beep(1200, .1); if(got === pool.length) setTimeout(() => end(false), 400); }
       else { lock = true; setTimeout(() => { a.classList.remove('on'); b.classList.remove('on'); lock = false; }, 900); } } });
-  function end(closed){ if(over) return; over = true; clearInterval(iv); if(!closed) m.remove(); if(closed && got < pool.length) return; const ms = Math.round(performance.now() - t0); const prize = ms < 25000 ? 200 : ms < 35000 ? 130 : ms < 50000 ? 70 : 0; arcEnd('fpair', ms, prize, `🍰 ${(ms/1000).toFixed(1)}초!`, true); }
+  function end(closed){ if(over) return; over = true; clearInterval(iv); if(!closed) m.remove(); if(closed && got < pool.length) return; const ms = Math.round(performance.now() - t0); const prize = ms < 25000 ? 400 : ms < 35000 ? 300 : ms < 50000 ? 220 : 160; arcEnd('fpair', ms, prize, `🍰 ${(ms/1000).toFixed(1)}초!`, true, {frac: ms < 25000 ? 6 : ms < 35000 ? 4 : ms < 50000 ? 3 : 2}); }
 }
 // 🎯 약수 사냥: 16칸 중 목표 수의 약수를 모두 빨리 누르기 (틀리면 +2초)
 function arcDiv(){
@@ -2080,7 +2112,7 @@ function arcDiv(){
   m.querySelectorAll('.an-c').forEach(c => c.onpointerdown = e => { e.preventDefault(); if(over || c.classList.contains('ok')) return; const n = +c.dataset.n;
     if(N % n === 0){ c.classList.add('ok'); beep(500 + found*50, .05); found++; m.querySelector('#ad-left').textContent = `남은 약수 ${divs.length - found}개`; if(found === divs.length) end(false); }
     else { pen += 2000; c.classList.add('no'); beep(200, .1); toast(`${N} ÷ ${n}은(는) 나누어떨어지지 않아요 (+2초)`, 'warn', 1400); setTimeout(() => c.classList.remove('no'), 300); } });
-  function end(closed){ if(over) return; over = true; clearInterval(iv); if(!closed) m.remove(); if(closed && found < divs.length) return; const ms = Math.round(time()); const prize = ms < 15000 ? 200 : ms < 25000 ? 130 : ms < 40000 ? 70 : 0; arcEnd('div', ms, prize, `🎯 ${(ms/1000).toFixed(1)}초! (${N}의 약수 ${divs.length}개)`, true); }
+  function end(closed){ if(over) return; over = true; clearInterval(iv); if(!closed) m.remove(); if(closed && found < divs.length) return; const ms = Math.round(time()); const prize = ms < 15000 ? 400 : ms < 25000 ? 300 : ms < 40000 ? 220 : 160; arcEnd('div', ms, prize, `🎯 ${(ms/1000).toFixed(1)}초! (${N}의 약수 ${divs.length}개)`, true, {num: ms < 15000 ? 6 : ms < 25000 ? 4 : ms < 40000 ? 3 : 2}); }
 }
 function arcFlash(){
   if(!arcPay()) return;
@@ -2119,6 +2151,8 @@ const ORN = {
   red:{n:'빨간 공', c:'#e23b3b'}, gold:{n:'금빛 공', c:'#f5b82e'}, blue:{n:'파란 공', c:'#3b82f6'}, silver:{n:'은빛 공', c:'#cbd5e1'},
   purple:{n:'보라 공', c:'#a855f7'}, star:{n:'금별', c:'#fbbf24', star:true}, flake:{n:'눈꽃', c:'#ffffff', flake:true}
 };
+// 숫자 오너먼트 0~9와 π (수학의숲)
+['0','1','2','3','4','5','6','7','8','9','π'].forEach((d, i) => { ORN['n' + (d === 'π' ? 'pi' : d)] = {n: d === 'π' ? '원주율 π' : '숫자 ' + d, c: ['#ef4444','#f59e0b','#22c55e','#3b82f6','#a855f7','#ec4899','#14b8a6'][i % 7], num: d}; });
 const ORN_COST = 50, LIGHT_COST = 300;
 // b: 전구 그림 이름 (assets/fx/bulb_*.png 이 있으면 그림으로)
 const LIGHTS = {warm:{n:'따뜻한 금빛', c:['#ffd36b','#ffc14d'], b:['yellow','orange']}, rainbow:{n:'무지개', c:['#ff5d5d','#ffd36b','#6bdc7b','#6bb8ff','#d58cff'], b:['red','yellow','green','blue','purple']}, ice:{n:'파란 눈빛', c:['#bfe6ff','#ffffff','#8fd0ff'], b:['ice','white','ice']}};
@@ -2149,6 +2183,7 @@ function ornSVG(parent, x, y, r, k){
   sv('path', {d:`M${x} ${y - r*1.05} q ${r*.35} ${-r*.5} 0 ${-r*.75}`, fill:'none', stroke:'#b8862b', 'stroke-width':r*.12, 'stroke-linecap':'round'}, parent);
   sv('rect', {x:x - r*.3, y:y - r*1.18, width:r*.6, height:r*.3, rx:r*.1, fill:'#e8c35a', stroke:'#a87b23', 'stroke-width':r*.06}, parent);
   sv('circle', {cx:x, cy:y, r, fill:`url(#og-${k})`}, parent);
+  if(o.num){ const t = sv('text', {x, y:y + r*.42, 'text-anchor':'middle', 'font-size':r*1.25, 'font-weight':900, fill:'#fff', stroke:'rgba(0,0,0,.35)', 'stroke-width':r*.14, 'paint-order':'stroke', 'font-family':'inherit'}, parent); t.textContent = o.num; }
   sv('ellipse', {cx:x - r*.38, cy:y - r*.42, rx:r*.22, ry:r*.13, fill:'#fff', opacity:.85, transform:`rotate(-35 ${x - r*.38} ${y - r*.42})`}, parent);
 }
 function drawTreeDeco(g, left, top, W, H, mir){
@@ -2176,7 +2211,9 @@ function treeDecoPanel(){
   const art = typeof ART_DATA !== 'undefined' && (ART_DATA.worldtree_plain || ART_DATA.worldtree);
   const m = modal(`<h2>🎄 세계수 꾸미기</h2><p style="font-size:13.5px;margin-bottom:8px">장식을 고르고 나무의 빈 자리(점선)를 눌러 달아요. 하나에 🪙${ORN_COST} · 다시 누르면 떼요.</p>
     <div class="tdeco"><div class="td-tree">${art ? `<img src="${art}" alt="">` : '<div style="font-size:200px;text-align:center">🌲</div>'}<div class="td-slots"></div></div>
-      <div class="td-side"><div class="td-pal">${Object.entries(ORN).map(([k,o]) => `<button data-o="${k}" class="${k===pick?'on':''}"><svg viewBox="-12 -16 24 30" width="34" height="40"></svg><small>${o.n}</small></button>`).join('')}</div>
+      <div class="td-side"><div class="td-pal">${Object.entries(ORN).filter(([k,o]) => !o.num).map(([k,o]) => `<button data-o="${k}" class="${k===pick?'on':''}"><svg viewBox="-12 -16 24 30" width="34" height="40"></svg><small>${o.n}</small></button>`).join('')}</div>
+      <div class="lbl" style="margin:10px 0 6px;font-weight:800">🔢 숫자 오너먼트</div>
+      <div class="td-pal num">${Object.entries(ORN).filter(([k,o]) => o.num).map(([k,o]) => `<button data-o="${k}" class="${k===pick?'on':''}"><svg viewBox="-12 -16 24 30" width="30" height="36"></svg></button>`).join('')}</div>
       <div class="lbl" style="margin:12px 0 6px;font-weight:800">✨ 반짝이 전구 ${D.lights ? '' : `<small>(처음 한 번 🪙${LIGHT_COST})</small>`}</div>
       <div class="td-lights">${Object.entries(LIGHTS).map(([k,l]) => `<button data-l="${k}" class="${D.lights===k?'on':''}"><span>${l.c.map(c => `<i style="background:${c}"></i>`).join('')}</span>${l.n}</button>`).join('')}${D.lights ? '<button data-l="off">끄기</button>' : ''}</div></div></div>`, 'wide');
   m.querySelectorAll('.td-pal button').forEach(b => { const svg = b.querySelector('svg'); ornSVG(svg, 0, 4, 8, b.dataset.o); if(b.dataset.o === 'flake') svg.style.background = '#6b8fc4'; svg.style.borderRadius = '8px';
@@ -2303,7 +2340,7 @@ function applyDemo(){
   S.buildings.filter(b => b.id==='calc')[0].done = 3;
   // 업적: 대부분 받음, 몇 개는 받기 대기
   ACHS.forEach((a,k) => { S.achs[a.id] = k < 13 ? 'done' : 'ready'; S.achSeen[a.id] = 2; });
-  ['stars','spring','snowmen','wish','balloon','donate'].forEach((id,k) => add('t_'+id, 15+2*(k%2), 18+2*Math.floor(k/2)));
+  ['stars','spring','snowmen','wish','balloon','m_grade5'].forEach((id,k) => add('t_'+id, 15+2*(k%2), 18+2*Math.floor(k/2)));
   ACHS.slice(0,13).forEach(a => { if(!S.buildings.some(b => b.id === 't_'+a.id)) S.stored['t_'+a.id] = 1; });
   // 크기 확인용: 아직 안 놓인 건물·장식을 빈자리에 하나씩 (트로피 제외)
   // 둘레에 한 칸씩 띄워서(그림끼리 겹쳐 보이지 않게), 큰 것부터
