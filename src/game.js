@@ -102,6 +102,17 @@ function envScore(){
   let e = 0; S.buildings.forEach(b => { const it = itemOf(b.id); if(it) e += it.env||0; });
   return e;
 }
+// 눈 녹기: 퀘스트를 하나씩 깰 때마다 세계수(가운데)부터 바깥으로 눈이 녹아 풀밭이 드러나요. 엔딩이면 모두 풀밭.
+function meltRatio(){ if(S.ending >= 3) return 1; const end = qAt('q_sun') || QUESTS.length - 1; return Math.max(0, Math.min(.95, (S.questStep - 1) / (end - 1))); }
+function grassAt(i, j, r){
+  if(r <= 0) return false; if(r >= 1) return true;
+  // 가운데에서 멀수록 늦게 녹고, 부드러운 얼룩 노이즈로 가장자리를 들쭉날쭉하게
+  const c = N / 2, d = Math.hypot(i + .5 - c, j + .5 - c) / (c * 1.15);
+  const h = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const sm = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx*fx*(3-2*fx), w = fy*fy*(3-2*fy);
+    return (h(xi,yi)*(1-u) + h(xi+1,yi)*u)*(1-w) + (h(xi,yi+1)*(1-u) + h(xi+1,yi+1)*u)*w; };
+  return .6 * Math.min(1, d) + .4 * sm(i / 3.2, j / 3.2) < r;
+}
 function skyStage(){ if(S.ending >= 3) return 3; if(reached('q_deliver1')) return 2; if(reached('q_green')) return 1; return 0; }
 function itemOf(id){
   if(IT[id]) return IT[id];
@@ -328,8 +339,9 @@ function renderMap(){
     sv('rect', {x:c[0]-lw/2, y:c[1]+10, width:lw, height:30, rx:15, fill:'rgba(255,255,255,.88)', stroke:'#a9c4e6', 'stroke-width':1.5}, svg);
     svgRich(svg, c[0], c[1]+26, 14, lab, {fill:'#2f4a7a', 'font-weight':800}); }
   const L = P(lo,lo+ls), B = P(lo+ls,lo+ls), R = P(lo+ls,lo);
-  sv('polygon', {points:pts([L,B,[B[0],B[1]+14],[L[0],L[1]+14]]), fill:'#5f9a4c'}, svg);
-  sv('polygon', {points:pts([B,R,[R[0],R[1]+14],[B[0],B[1]+14]]), fill:'#4a7f3b'}, svg);
+  const green = meltRatio() >= .5; // 눈이 절반 넘게 녹으면 섬 가장자리도 풀색
+  sv('polygon', {points:pts([L,B,[B[0],B[1]+14],[L[0],L[1]+14]]), fill:green ? '#5f9a4c' : '#6b5a7a'}, svg);
+  sv('polygon', {points:pts([B,R,[R[0],R[1]+14],[B[0],B[1]+14]]), fill:green ? '#4a7f3b' : '#4e4064'}, svg);
   sv('polygon', {points:pts([[L[0],L[1]+14],[B[0],B[1]+14],[B[0],B[1]+40],[L[0],L[1]+40]]), fill:'#5b4636'}, svg);
   sv('polygon', {points:pts([[B[0],B[1]+14],[R[0],R[1]+14],[R[0],R[1]+40],[B[0],B[1]+40]]), fill:'#46352a'}, svg);
   // 바닥 타일
@@ -348,17 +360,18 @@ function renderMap(){
     const defs = sv('defs', {}, svg), R = TEX_CELLS;
     const mk = (id, key, as) => { if(!ART_DATA[key]) return; const pt = sv('pattern', {id, patternUnits:'userSpaceOnUse', x:0, y:0, width:R, height:R, patternTransform:`matrix(${TW/2} ${TH/2} ${-TW/2} ${TH/2} ${OX} ${OY})`}, defs);
       sv('image', {href:ART_DATA[key], x:0, y:0, width:R, height:R, preserveAspectRatio:'none'}, pt); tilePat[as] = `url(#${id})`; };
-    // 바닥은 풀밭(tex_grass), 그림이 없으면 눈밭(tex_snow)
-    mk('tx-snow', ART_DATA.tex_grass ? 'tex_grass' : 'tex_snow', 'tile_snow'); mk('tx-psnow','tex_path_snow','path_snow'); mk('tx-pice','tex_ice','path_ice'); mk('tx-pdeck','tex_deck','path_deck');
+    mk('tx-snow','tex_snow','tile_snow'); mk('tx-grass','tex_grass','tile_grass'); mk('tx-psnow','tex_path_snow','path_snow'); mk('tx-pice','tex_ice','path_ice'); mk('tx-pdeck','tex_deck','path_deck');
   }
   const TILE_OF = {p_snow:'path_snow', p_ice:'path_ice', p_deck:'path_deck'};
+  const melt = meltRatio();
   const day = !S.night;
   for(let i=lo;i<lo+ls;i++) for(let j=lo;j<lo+ls;j++){
     const k = i+','+j, pth = S.paths[k];
     let f;
     if(pth){ const pd = PATHS.find(p => p.id === pth); f = tilePat[TILE_OF[pth]] || pd.col[(i+j)%2]; }
+    else if(grassAt(i, j, melt)) f = tilePat.tile_grass || ((i+j)%2 ? '#86c065' : '#80bb60');
     else if(tilePat.tile_snow) f = ((i*7 + j*13) % 5 === 0 && tilePat.tile_snow2) ? tilePat.tile_snow2 : tilePat.tile_snow;
-    else f = (i+j)%2 ? '#86c065' : '#80bb60';
+    else f = (i+j)%2 ? '#e4eaf8' : '#e0e7f6';
     const grid = editMode || placing;
     sv('polygon', {points:pts([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)]), fill:f, stroke: grid ? 'rgba(90,100,150,.18)' : f, 'stroke-width':1, class:'tile', 'data-i':i, 'data-j':j}, ground);
   }
