@@ -169,7 +169,8 @@ T.gcdlcm = {
       const cell = (v, j) => !cellK ? v : (i === k.r && j === k.c) ? BQ : i > (k.c === 0 ? k.r + 1 : k.r) ? BE : v; // 나눈 수를 물을 땐 바로 아래 몫 줄까지 보여 줘요
       h += `<tr><td class="vl-g">${last ? '' : cell(r[0], 0)}</td><td class="${last ? 'vl-q' : 'vl-n vl-b'}">${cell(r[1], 1)}</td><td class="${last ? 'vl-q' : 'vl-n'}">${cell(r[2], 2)}</td></tr>`; });
     h += '</tbody></table>';
-    const lines = cellK ? [`최대공약수: ${BE}`, `최소공배수: ${BE}`]
+    // 식을 고르는 문제(gx·lx)면 식을 감춰요(왼쪽 수만 곱해 답이 보이지 않게)
+    const lines = cellK || k === 'gx' || k === 'lx' ? [`최대공약수: ${k === 'gx' ? BQ : BE}`, `최소공배수: ${k === 'lx' ? BQ : BE}`]
       : [`최대공약수: ${ps.join(' × ')} = ${k === 'g' ? BQ : g}`, `최소공배수: ${[...ps, x, y].join(' × ')} = ${k === 'l' ? BQ : k === 'g' ? BE : L}`];
     return `<div class="wk-row">${h}</div>` + steps(lines);
   },
@@ -178,8 +179,12 @@ T.gcdlcm = {
       if(r[0] !== null) out.push({k: {r: i, c: 0}, v: r[0], w: PR.filter(p => p !== r[0]).concat([r[0] * 2]), ask: '두 수를 어떤 수로 나누었을까요?'});
       if(i > 0) [1, 2].forEach(j => { const up = rows[i - 1][j], v = r[j]; out.push({k: {r: i, c: j}, v, w: [up - rows[i - 1][0], v + 1, v * 2, up, v + 2, v > 1 ? v - 1 : v + 3], ask: `${up} ÷ ${rows[i - 1][0]}의 몫 ?는?`}); });
     });
-    out.push({k: 'g', v: g, w: [L, st[0][0], g * 2, g + 1], ask: '최대공약수 ?는?'});
-    out.push({k: 'l', v: L, w: [a * b, g, L * 2, L + g], ask: '최소공배수 ?는?'});
+    // 알맞은 식 고르기: 사다리의 어느 수를 곱하는지 헷갈리기 쉬운 식들을 보기로
+    const ps = st.map(s => s[0]), prod = l => l.reduce((m, v) => m * v, 1);
+    const ex = l => l.length > 1 ? `${l.join(' × ')} = ${prod(l)}` : `${l[0]}`;
+    const gE = ex(ps), lE = ex([...ps, x, y]), bot = ex([x, y]), ab = `${a} × ${b} = ${a * b}`, half = ex([...ps, x]), plus = ps.length > 1 ? `${ps.join(' + ')} = ${ps.reduce((m, v) => m + v, 0)}` : ex([ps[0], x]);
+    out.push({k: 'gx', v: gE, w: [bot, lE, half, plus], ask: '최대공약수를 구하는 식으로 알맞은 것은?'});
+    out.push({k: 'lx', v: lE, w: [gE, bot, ab, half], ask: '최소공배수를 구하는 식으로 알맞은 것은?'});
     return out; },
   tip: () => '두 수를 공약수로 더 나눌 수 없을 때까지 나눠요. 왼쪽 수를 모두 곱하면 최대공약수, 왼쪽 수와 맨 아래 수를 모두 곱하면 최소공배수예요.'
 };
