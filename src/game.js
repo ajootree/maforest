@@ -1059,6 +1059,7 @@ function nextQ(zone, id){
 // 돌발 퀴즈는 OX
 function nextOX(zone){ const x = MATH.ox(zone), a = TEST_EASY ? 0 : (x.truth ? 0 : 1); return {ox:true, q:x.q, o:['O (맞아요)','X (아니에요)'], a, exp:x.exp}; }
 const STREAK_GOLD = 10; // 구역 퀴즈 5연속 정답마다 골드
+const QUIZ_GOLD = 3;    // 수학은 계산이 필요하니 정답마다 골드도 조금씩
 // 틀리면 그 주제의 pre로 한 단계 내려가(🌱 기초 다지기) 맞히면 원래 주제로 다시 올라와요(🔁 다시 도전).
 // path: 돌아가 다시 확인할 주제들(최대 3단계), drill: 다음에 낼 주제, fails: 이번에 주제별로 틀린 횟수
 function startZoneQuiz(zone){ session = {zone, streak:0, solved:0, got:0, gold:0, path:[], drill:null, mode:'', fails:{}}; askZone(); }
@@ -1102,8 +1103,8 @@ function askZone(){
       S.stats.zStreak = S.stats.zStreak || {}; S.stats.zStreak[zone] = Math.max(S.stats.zStreak[zone] || 0, session.streak);
       let amt = Math.random() < .8 ? 1 : 2;
       if(S.night) S.stats.nightQuiz++;
-      let gold = 0;
-      if(session.streak % 5 === 0){ amt += 2; gold = STREAK_GOLD; sndFan(); toast(`⚡ 5연속 정답 보너스! ${RES[z.res].e} +2 🪙+${STREAK_GOLD}`, 'gold'); }
+      let gold = QUIZ_GOLD;
+      if(session.streak % 5 === 0){ amt += 2; gold += STREAK_GOLD; sndFan(); toast(`⚡ 5연속 정답 보너스! ${RES[z.res].e} +2 🪙+${STREAK_GOLD}`, 'gold'); }
       S.res[z.res] += amt; session.got += amt; S.gold += gold; session.gold += gold;
       afterChange(false);
       setTimeout(() => { if(!session) return; m.remove(); askZone(); }, 380);
