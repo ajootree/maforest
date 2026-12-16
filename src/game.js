@@ -328,8 +328,8 @@ function renderMap(){
     sv('rect', {x:c[0]-lw/2, y:c[1]+10, width:lw, height:30, rx:15, fill:'rgba(255,255,255,.88)', stroke:'#a9c4e6', 'stroke-width':1.5}, svg);
     svgRich(svg, c[0], c[1]+26, 14, lab, {fill:'#2f4a7a', 'font-weight':800}); }
   const L = P(lo,lo+ls), B = P(lo+ls,lo+ls), R = P(lo+ls,lo);
-  sv('polygon', {points:pts([L,B,[B[0],B[1]+14],[L[0],L[1]+14]]), fill:'#6b5a7a'}, svg);
-  sv('polygon', {points:pts([B,R,[R[0],R[1]+14],[B[0],B[1]+14]]), fill:'#4e4064'}, svg);
+  sv('polygon', {points:pts([L,B,[B[0],B[1]+14],[L[0],L[1]+14]]), fill:'#5f9a4c'}, svg);
+  sv('polygon', {points:pts([B,R,[R[0],R[1]+14],[B[0],B[1]+14]]), fill:'#4a7f3b'}, svg);
   sv('polygon', {points:pts([[L[0],L[1]+14],[B[0],B[1]+14],[B[0],B[1]+40],[L[0],L[1]+40]]), fill:'#5b4636'}, svg);
   sv('polygon', {points:pts([[B[0],B[1]+14],[R[0],R[1]+14],[R[0],R[1]+40],[B[0],B[1]+40]]), fill:'#46352a'}, svg);
   // 바닥 타일
@@ -348,7 +348,8 @@ function renderMap(){
     const defs = sv('defs', {}, svg), R = TEX_CELLS;
     const mk = (id, key, as) => { if(!ART_DATA[key]) return; const pt = sv('pattern', {id, patternUnits:'userSpaceOnUse', x:0, y:0, width:R, height:R, patternTransform:`matrix(${TW/2} ${TH/2} ${-TW/2} ${TH/2} ${OX} ${OY})`}, defs);
       sv('image', {href:ART_DATA[key], x:0, y:0, width:R, height:R, preserveAspectRatio:'none'}, pt); tilePat[as] = `url(#${id})`; };
-    mk('tx-snow','tex_snow','tile_snow'); mk('tx-psnow','tex_path_snow','path_snow'); mk('tx-pice','tex_ice','path_ice'); mk('tx-pdeck','tex_deck','path_deck');
+    // 바닥은 풀밭(tex_grass), 그림이 없으면 눈밭(tex_snow)
+    mk('tx-snow', ART_DATA.tex_grass ? 'tex_grass' : 'tex_snow', 'tile_snow'); mk('tx-psnow','tex_path_snow','path_snow'); mk('tx-pice','tex_ice','path_ice'); mk('tx-pdeck','tex_deck','path_deck');
   }
   const TILE_OF = {p_snow:'path_snow', p_ice:'path_ice', p_deck:'path_deck'};
   const day = !S.night;
@@ -357,7 +358,7 @@ function renderMap(){
     let f;
     if(pth){ const pd = PATHS.find(p => p.id === pth); f = tilePat[TILE_OF[pth]] || pd.col[(i+j)%2]; }
     else if(tilePat.tile_snow) f = ((i*7 + j*13) % 5 === 0 && tilePat.tile_snow2) ? tilePat.tile_snow2 : tilePat.tile_snow;
-    else f = (i+j)%2 ? '#e4eaf8' : '#e0e7f6';
+    else f = (i+j)%2 ? '#86c065' : '#80bb60';
     const grid = editMode || placing;
     sv('polygon', {points:pts([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)]), fill:f, stroke: grid ? 'rgba(90,100,150,.18)' : f, 'stroke-width':1, class:'tile', 'data-i':i, 'data-j':j}, ground);
   }
