@@ -17,6 +17,7 @@ cat src/math.js
 cat src/work.js
 cat src/art.js
 cat src/bgm.js
+cat src/forest-account.js
 cat src/game.js
 echo '</script></body></html>'
 } > "$OUT"

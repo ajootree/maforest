@@ -8,7 +8,7 @@ os.makedirs(cache, exist_ok=True)
 
 # (폴더, 파일 패턴, 긴 변 크기, 빈 테두리 자르기, 품질, 키 앞에 붙일 말)
 JOBS = [
-    ('items', '*.png', 512, True, 82, ''),
+    ('items', '*.png', 512, True, 76, ''),
     ('habitats', '*.png', 384, True, 82, ''),
     ('icons', '*.png', 160, True, 82, ''),
     ('animals', '*.png', 160, True, 82, ''),
@@ -19,17 +19,22 @@ JOBS = [
     ('map', 'map_bg.png', 1600, False, 74, ''),
     ('map', 'map_[!b]*.png', 300, True, 80, ''),
     ('bg', '*.jpg', 1280, False, 70, ''),
-    ('story', '*.png', 640, False, 78, 'story/'),
+    ('story', '*.png', 640, False, 72, 'story/'),
     ('story', '*.jpg', 1280, False, 68, 'story/'),
 ]
+# 게임에서 더는 안 쓰는 그림 (원본은 assets에 남겨 두고 게임 파일에는 넣지 않아요)
+SKIP = {'gift', 'stocking', 'bellarch', 'gingerhouse', 'lux_village', 'lux_tunnel', 'lux_globe', 'story/s2_start.png'}
+SKIP_PRE = ('fbed_',)   # 화단 상자 그림: 지금은 코드로 그린 상자를 써요
+VER = 'q2'   # 품질 값을 바꾸면 이 글자도 바꿔서 캐시를 새로 만들어요
 data, dims = {}, {}
 for sub, pat, px, crop, q, pre in JOBS:
     for f in sorted(glob.glob(os.path.join(root, 'assets', sub, pat))):
         name = os.path.basename(f)
         id_ = pre + os.path.splitext(name)[0] if not pre else pre + name
+        if id_ in SKIP or id_.startswith(SKIP_PRE): continue
         if id_.startswith('t_') and sub == 'items': size = 384
         else: size = px
-        out = os.path.join(cache, id_.replace('/', '__') + '.webp')
+        out = os.path.join(cache, id_.replace('/', '__') + '.' + VER + '.webp')
         if not os.path.exists(out) or os.path.getmtime(out) < os.path.getmtime(f):
             im = Image.open(f)
             im = im.convert('RGBA') if im.mode in ('RGBA', 'LA', 'P') else im.convert('RGB')

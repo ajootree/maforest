@@ -289,5 +289,86 @@ img.emo{height:1.25em;width:auto;vertical-align:-.28em;display:inline-block;filt
 .td-pal button.on,.td-lights button.on{border-color:#f59e0b;background:#fff7e0;box-shadow:0 0 0 2px rgba(245,158,11,.3)}
 .td-lights{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
 .td-lights button span{display:flex;gap:3px;margin-bottom:2px}.td-lights i{width:10px;height:10px;border-radius:50%;box-shadow:0 0 5px currentColor}
-#map .tw{animation:twk 1.6s ease-in-out infinite}
-@keyframes twk{0%,100%{opacity:1}50%{opacity:.35}}
+#map .tw{animation:twk 1.8s ease-in-out infinite}
+@keyframes twk{0%,100%{opacity:1}50%{opacity:.5}}
+
+/* 퀘스트 목표와 바로 가기 */
+.nq p{font-size:clamp(17px,3.2vw,20px);font-weight:700;line-height:1.5;text-wrap:balance}
+.nq .qacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nq .qacts .mbtn{min-width:0;padding:8px 4px;min-height:44px;font-size:clamp(13px,2.5vw,15px)}
+.nq .qacts [data-a]{white-space:nowrap;color:#214f82;background:linear-gradient(#f6fbff,#dceeff);border:1px solid #94bde5;box-shadow:0 2px 0 #aecce9;text-shadow:none;font-weight:700}
+.nq .qacts [data-a]:hover{background:#cde7ff}
+.nq .qacts #nqok,.nq .qacts [data-a]:only-of-type,.nq .qacts [data-a]:first-child:nth-last-child(2):has(+ #nqok){grid-column:1/-1}
+@media(max-width:365px){.nq .q-icon{display:none}.nq p{font-size:16px}}
+@media(max-width:540px){.nq h2{font-size:18px}.nq .qacts{gap:8px}.nq .qacts [data-a]{font-size:13px;letter-spacing:-.35px}}
+/* 빠른 메뉴 (꾹 누르기 / 오른쪽 클릭) */
+#qmenu{position:fixed;z-index:800;min-width:170px;background:rgba(255,255,255,.96);border:2px solid #c7d7ee;border-radius:16px;box-shadow:0 10px 28px rgba(30,50,100,.28);padding:8px;display:flex;flex-direction:column;gap:5px;animation:qmin .14s ease-out}
+@keyframes qmin{from{transform:scale(.9);opacity:0}}
+#qmenu .qm-t{font-weight:900;font-size:14px;color:#16223f;padding:2px 6px 4px;border-bottom:1px solid #e1e9f5;margin-bottom:2px}
+#qmenu button{text-align:left;padding:9px 12px;border-radius:10px;border:0;background:#f1f6fd;font-size:15px;font-weight:800;color:#22304f;cursor:pointer}
+#qmenu button:active{background:#dbe8fb}
+#qmenu button.warn{color:#b91c1c;background:#fff1f1}
+.card .mbtn.fzb{width:100%;margin-top:6px;background:linear-gradient(180deg,#f3e3c8,#e7caa0);color:#6b4415;border-color:#cfa36a;font-size:13px}
+.card .mbtn.fzb small{font-weight:700;opacity:.8}
+/* 설정 */
+.set-row{display:flex;align-items:center;gap:8px;margin:10px 0;flex-wrap:wrap}
+.set-row label{font-weight:800;color:#22304f;min-width:70px}
+.set-row input{flex:1;min-width:120px;font-size:16px;padding:9px 12px;border-radius:12px;border:2px solid #c7d7ee}
+.set-del{margin-top:14px;background:#fff5f5;border:2px solid #fecaca;border-radius:14px;padding:10px 12px}
+.set-del summary{font-weight:900;color:#b91c1c;cursor:pointer}
+.set-del p{font-size:13.5px;margin:8px 0;color:#4b2b2b;line-height:1.6}
+.mbtn.warn{background:linear-gradient(180deg,#f87171,#dc2626)!important;color:#fff!important;border-color:#b91c1c!important}
+/* 퀘스트 목록 */
+.qlist{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto;padding-right:4px}
+.ql{padding:9px 12px;border-radius:12px;background:#f4f8ff;border:2px solid #dde8f7;font-weight:800;color:#22304f;font-size:14.5px}
+.ql.done{color:#7b8aa8;background:#f7f9fc;font-weight:700}
+.ql.cur{background:#fff7d6;border-color:#f2b84b}.ql.cur small{display:block;font-weight:600;font-size:13px;color:#4b5a7a;margin-top:4px;line-height:1.5}
+.ql.cur b{color:#15803d}.ql.lock{color:#9aa6bd;border-style:dashed}
+/* 엔딩 최종 기록 */
+#finalst{position:fixed;inset:0;z-index:950;background:radial-gradient(circle at 50% 40%,rgba(255,240,250,.96),rgba(214,228,250,.97));display:flex;align-items:center;justify-content:center;overflow:hidden}
+.fs-conf i{position:absolute;top:-8%;font-style:normal;font-size:28px;animation:fsfall linear forwards}
+@keyframes fsfall{to{top:105%;transform:rotate(320deg)}}
+.fs-box{position:relative;background:#fff;border-radius:24px;padding:24px 28px;width:min(460px,90vw);box-shadow:0 18px 50px rgba(60,40,120,.25);text-align:center}
+.fs-box h2{font-size:22px;margin-bottom:12px}
+.fs-rows div{display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px dashed #e1e9f5;font-size:15.5px}
+.fs-rows b{color:#c2410c}.fs-box p{margin:14px 0;font-weight:700;color:#3d4f75}
+/* 캡처 모드 */
+body.capmode #rail,body.capmode #topbar,body.capmode #corner,body.capmode #banner,body.capmode #toasts,body.capmode #shoot{display:none!important}
+#capui{position:fixed;inset:0;z-index:700;pointer-events:none}
+#capframe{position:absolute;left:8%;right:8%;top:9%;bottom:16%;border:3px solid rgba(255,255,255,.95);border-radius:14px;box-shadow:0 0 0 9999px rgba(10,20,50,.35)}
+.cap-bar{position:absolute;left:0;right:0;bottom:3.5%;display:flex;gap:12px;justify-content:center;pointer-events:auto}
+.cap-bar button{font-size:18px;font-weight:900;padding:12px 22px;border-radius:999px;border:0;background:#fff;color:#1e2b4d;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.cap-bar #cap-shot{background:linear-gradient(180deg,#ffb347,#f08a24);color:#fff}
+.cap-tip{position:absolute;top:2.5%;left:0;right:0;text-align:center;color:#fff;font-weight:800;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+#capflash{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .15s}#capflash.on{opacity:.85;transition:none}
+/* 상점 */
+.shopm{max-width:min(980px,96vw)!important}
+.shop2{display:grid;grid-template-columns:1fr 1.6fr;gap:14px}
+.sh-col{background:#f4f8ff;border:2px solid #dde8f7;border-radius:16px;padding:10px}
+.sh-h{font-weight:900;color:#1e2b4d;margin-bottom:8px}.sh-h small{font-weight:700;color:#55678f;font-size:12px}
+.sh-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.sh-grid.bag{grid-template-columns:repeat(5,1fr)}
+.sh-it{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px;border-radius:12px;border:2px solid #d4e1f3;background:#fff;cursor:pointer}
+.sh-it .e{font-size:26px;line-height:1.1}.sh-it .e img.emo{width:30px;height:30px}
+.sh-it .n{font-size:12px;font-weight:800;color:#22304f;white-space:nowrap}.sh-it .p{font-size:11.5px;font-weight:800;color:#a16207}.sh-it .h{font-size:11px;color:#55678f}
+.sh-it .c{position:absolute;top:3px;right:5px;font-size:12px;font-weight:900;color:#fff;background:#3b82d6;border-radius:999px;padding:0 6px}
+.sh-it.on{border-color:#f59e0b;background:#fff7e0;box-shadow:0 0 0 2px rgba(245,158,11,.3)}
+.sh-it.empty{opacity:.4}.sh-it.lock{opacity:.4}
+.sh-pick{margin-top:12px;background:#fff;border:2px solid #dde8f7;border-radius:16px;padding:10px 14px;min-height:64px}
+.sh-sel{display:flex;align-items:center;gap:10px;font-size:17px}.sh-sel .e{font-size:28px}.sh-sel small{color:#55678f;font-weight:700}
+.sh-hint{color:#55678f;font-weight:700;text-align:center;padding:10px}
+.sh-pick #sh-go{width:100%;margin-top:8px}
+/* 심기 고르기: 씨앗·거름 개수 크게, 버튼 글씨 한 줄 */
+.pk-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-2px 0 12px}
+.pk-chip{display:inline-flex;align-items:center;gap:5px;background:#eef5ff;border:2px solid #cfe0f6;border-radius:999px;padding:4px 12px;font-weight:800;color:#22304f;font-size:14.5px}
+.pk-chip b{font-size:19px;color:#1d4ed8}.pk-chip.fz{background:#fbf0e1;border-color:#ecd2ad}.pk-chip.fz b{color:#9a4b12}
+.pk-chip img.emo{width:22px;height:22px}
+.pk-note{font-size:12.5px;color:#6b7a99;font-weight:700}
+.card.crop{position:relative}
+.card.crop .seedn{position:absolute;right:8px;top:8px;display:inline-flex;align-items:center;gap:2px;background:#fff;border:2px solid #9cc3ee;border-radius:999px;padding:1px 8px 1px 4px;font-size:17px;font-weight:900;color:#1d4ed8;line-height:1.3;box-shadow:0 2px 6px rgba(40,80,140,.15)}
+.card.crop .seedn img.emo{width:20px;height:20px}
+.card.crop .seedn.zero{color:#b91c1c;border-color:#f3b4b4}
+.card.crop .row .mbtn{white-space:nowrap;font-size:14px;padding-left:6px;padding-right:6px}
+/* 한두 글자만 다음 줄로 떨어지지 않게: 낱말 단위 줄바꿈 + 줄 길이 고르기 */
+body{word-break:keep-all;overflow-wrap:break-word}
+button,.mbtn,h1,h2,h3,.nm,.cs,.sh-h,.ql,.pk-chip,.toast,#banner,.qtitle{text-wrap:balance}
+p,small,.ds,.desc,li,.q-text,.nq p,.txt,label,summary,div{text-wrap:pretty}

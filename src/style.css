@@ -18,7 +18,7 @@ button{font-family:inherit;cursor:pointer;border:none;color:inherit;background:n
 /* ===== 상단 바 ===== */
 #topbar{position:fixed;left:98px;right:10px;top:10px;height:60px;display:flex;gap:10px;z-index:55}
 .glass{background:var(--panel);border:2px solid var(--border);border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
-#who{cursor:pointer;display:flex;align-items:center;gap:10px;padding:0 12px;flex-shrink:0}
+#who{cursor:default;display:flex;align-items:center;gap:10px;padding:0 12px;flex-shrink:0}
 #who .nm{font-size:13px;font-weight:800;line-height:1.25;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #who .nm small{display:block;font-size:10px;color:#9BC98F;font-weight:700}
 .st{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:56px}
