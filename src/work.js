@@ -510,7 +510,7 @@ T.time = {
   view: (p, k) => { const V = T.time.vals(p), s = i => slot(i, k, V[i]);
     if(p.t === 'add') return tgrid([['', p.h1, p.m1], ['+', p.h2, p.m2, 1], ['', p.h1 + p.h2, s(0)], ['', s(2), s(1)]]) +
       `<div class="wk-cap">분끼리 더해 ${slot(0, k, V[0])}분. 60분은 1시간으로 받아올려요 → 분은 ${slot(1, k, V[1])}분, 시간은 1 커져요.</div>`;
-    if(p.t === 'sub') return tgrid([['', `<s>${p.h1}</s> ${p.h1 - 1}`, `<s>${p.m1}</s> ${s(0)}`], ['−', p.h2, p.m2, 1], ['', s(2), s(1)]]) +
+    if(p.t === 'sub') return tgrid([['', `<i class="vl-b">${p.h1 - 1}</i>`, `<i class="vl-b">${s(0)}</i>`], ['', `<s>${p.h1}</s>`, `<s>${p.m1}</s>`], ['−', p.h2, p.m2, 1], ['', s(2), s(1)]]) +
       `<div class="wk-cap">${p.m1}분에서 ${p.m2}분을 뺄 수 없어요. 1시간을 60분으로 받아내려요 (100분이 아니에요!).</div>`;
     return steps([`${p.h}시간 ${p.m}분`, `= ${p.h} × 60분 + ${p.m}분`, `= ${s(0)}분 + ${p.m}분`, `= ${s(1)}분`]) + '<div class="wk-cap">1시간 = 60분이에요.</div>'; },
   parts: p => { const V = T.time.vals(p);
