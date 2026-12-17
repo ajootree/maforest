@@ -1059,5 +1059,5 @@ function preview(str){
   return p.raw.w ? mixH(p.raw.w, p.raw.n, p.raw.d) : fr(p.raw.n, p.raw.d);
 }
 
-return {quiz, ox, word, topic, check, show, preview, parse, H, fr, decStr, F, feq, G, W, OX, J};
+return {quiz, ox, word, topic, check, show, preview, parse, H, fr, decStr, F, feq, G, W, OX, J, bar: svgBar};
 })();

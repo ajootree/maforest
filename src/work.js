@@ -7,6 +7,7 @@
 // =====================================================================
 const WORK = (() => {
 const {F, fr, H, decStr} = MATH;
+const D = (int, places) => F(int, 10 ** places);
 const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const pk = arr => arr[Math.floor(Math.random() * arr.length)];
 const shuffle = arr => { const a = arr.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -528,6 +529,8 @@ const gF = G.fadd; G.fadd = p => p.mx ? gMix(p) : gF(p); G.fsub = p => p.mx ? gM
 
 
 // =====================================================================
+const once = k => { const seen = {}; return (i, kk, v) => { const r = slot(i, kk, v); if(i === kk){ if(seen[i]) return BE; seen[i] = 1; } return r; }; };
+let S1 = slot; // view마다 다시 만들어요(같은 칸의 ?는 처음 한 곳에만)
 //  3·4·6학년 단계 풀이
 // =====================================================================
 const qn = (i, k, v) => slot(i, k, v);
@@ -568,13 +571,13 @@ T.div3 = {make: () => { const b = ri(2, 9), q = Math.random() < .5 ? ri(21, 99) 
 G.div3 = G.div;
 // ---- 곱셈구구로 나눗셈 ----
 T.divbase = {make: () => { const b = ri(2, 9), q = ri(2, 9); return {a: b * q, b, q}; },
-  view: (p, k) => steps([`${p.a} ÷ ${p.b} = ${slot(1, k, p.q)}`, `<span style="font-size:.85em;color:#55678f">곱셈구구로: ${p.b} × ${slot(0, k, p.q)} = ${p.a}</span>`]) + '<div class="wk-cap">나눗셈의 몫은 곱셈구구에서 찾아요.</div>',
+  view: (p, k) => steps([`${p.a} ÷ ${p.b} = ${S1(1, k, p.q)}`, `<span style="font-size:.85em;color:#55678f">곱셈구구로: ${p.b} × ${S1(0, k, p.q)} = ${p.a}</span>`]) + '<div class="wk-cap">나눗셈의 몫은 곱셈구구에서 찾아요.</div>',
   parts: p => [{k: 0, v: p.q, w: nz([p.q + 1, p.q - 1, p.a - p.b])}],
   tip: () => '나누는 수의 단 곱셈구구에서 나누어지는 수가 나오는 곳을 찾아요.'};
 G.divbase = p => [{k: 0, v: p.q, hint: `${p.b}의 단을 외워 봐요: ${p.b} × ? = ${p.a}`}, {k: 1, v: p.q, hint: `그래서 ${p.a} ÷ ${p.b} = ?`}];
 // ---- 분수만큼은 얼마 ----
 T.fracof = {make: () => { const b = pk([2, 3, 4, 5, 6, 8]), a = cop(b), k = ri(2, 6); return {n: b * k, a, b}; },
-  view: (p, k) => { const one = p.n / p.b; return steps([`${p.n}의 ${fr(p.a, p.b)}`, `한 묶음: ${p.n} ÷ ${p.b} = ${slot(0, k, one)}`, `${p.a}묶음: ${slot(0, k, one)} × ${p.a} = ${slot(1, k, one * p.a)}`]) + `<div class="wk-cap">${p.n}을 똑같이 ${p.b}묶음으로 나눈 것 중 ${p.a}묶음이에요.</div>`; },
+  view: (p, k) => { const one = p.n / p.b; return steps([`${p.n}의 ${fr(p.a, p.b)}`, `한 묶음: ${p.n} ÷ ${p.b} = ${S1(0, k, one)}`, `${p.a}묶음: ${S1(0, k, one)} × ${p.a} = ${S1(1, k, one * p.a)}`]) + `<div class="wk-cap">${p.n}을 똑같이 ${p.b}묶음으로 나눈 것 중 ${p.a}묶음이에요.</div>`; },
   parts: p => [{k: 0, v: p.n / p.b, w: nz([p.n - p.b, p.n * p.b, p.b])}, {k: 1, v: p.n / p.b * p.a, w: nz([p.n / p.b, p.n * p.a, p.n / p.b + p.a])}],
   tip: () => '분모만큼 똑같이 나누고(÷ 분모), 분자만큼 모아요(× 분자).'};
 G.fracof = p => [{k: 0, v: p.n / p.b, hint: `${p.n}을 ${p.b}묶음으로 똑같이 나눠요: ${p.n} ÷ ${p.b} = ?`}, {k: 1, v: p.n / p.b * p.a, hint: `그중 ${p.a}묶음: ${p.n / p.b} × ${p.a} = ?`}];
@@ -583,7 +586,7 @@ function ugridT(sets){ return {
   make: () => { const [U, u, m] = pk(sets), add = Math.random() < .5, big = m === 1000, b1 = big ? 10 * ri(10, 90) : ri(1, 9), b2 = big ? 10 * ri(10, 90) : ri(1, 9), a1 = ri(2, 8), a2 = ri(1, add ? 6 : a1 - 1);
     if(add && b1 + b2 <= m) return null; if(!add && (b1 >= b2 || a1 - 1 - a2 < 1)) return null; return {U, u, m, a1, b1, a2, b2, add}; },
   vals: p => p.add ? [p.b1 + p.b2, p.b1 + p.b2 - p.m, p.a1 + p.a2 + 1] : [p.b1 + p.m, p.b1 + p.m - p.b2, p.a1 - 1 - p.a2],
-  view(p, k){ const V = this.vals(p), s = i => slot(i, k, V[i]), hd = `<table class="vc vl-t"><tbody><tr><td class="vc-g"></td><td class="vc-n">${p.U}</td><td class="vc-n">${p.u}</td></tr>`;
+  view(p, k){ const V = this.vals(p), s = i => S1(i, k, V[i]), hd = `<table class="vc vl-t"><tbody><tr><td class="vc-g"></td><td class="vc-n">${p.U}</td><td class="vc-n">${p.u}</td></tr>`;
     const R = (op, a, b, line) => `<tr><td class="vc-g${line ? ' vc-u' : ''}">${op}</td><td class="vl-tc${line ? ' vc-u' : ''}">${a}</td><td class="vl-tc${line ? ' vc-u' : ''}">${b}</td></tr>`;
     const body = p.add ? R('', p.a1, p.b1) + R('+', p.a2, p.b2, 1) + R('', p.a1 + p.a2, s(0)) + R('', s(2), s(1))
       : R('', `<i class="vl-b">${p.a1 - 1}</i>`, `<i class="vl-b">${s(0)}</i>`) + R('', `<s>${p.a1}</s>`, `<s>${p.b1}</s>`) + R('−', p.a2, p.b2, 1) + R('', s(2), s(1));
@@ -600,75 +603,193 @@ const gU = function(p){ const V = (p.U === 'km' || p.U === 'cm' ? T.unitlen : T.
 G.unitlen = gU; G.unitvw = gU;
 // ---- 원: 반지름 ↔ 지름 ----
 T.circle = {make: () => { const t = pk(['d', 'r', 'n']), r = ri(2, 12); return {t, r, n: ri(2, 5)}; },
-  view: (p, k) => p.t === 'd' ? steps([`(지름) = (반지름) × 2`, `= ${p.r} × 2 = ${slot(0, k, 2 * p.r)} (cm)`]) : p.t === 'r' ? steps([`(반지름) = (지름) ÷ 2`, `= ${2 * p.r} ÷ 2 = ${slot(0, k, p.r)} (cm)`])
-    : steps([`원 하나의 지름: ${p.r} × 2 = ${slot(0, k, 2 * p.r)} (cm)`, `원 ${p.n}개: ${slot(0, k, 2 * p.r)} × ${p.n} = ${slot(1, k, 2 * p.r * p.n)} (cm)`]) + `<div class="wk-cap">반지름이 ${p.r} cm인 원 ${p.n}개를 한 줄로 맞닿게 그렸을 때 양 끝 사이의 길이</div>`,
+  view: (p, k) => p.t === 'd' ? steps([`(지름) = (반지름) × 2`, `= ${p.r} × 2 = ${S1(0, k, 2 * p.r)} (cm)`]) : p.t === 'r' ? steps([`(반지름) = (지름) ÷ 2`, `= ${2 * p.r} ÷ 2 = ${S1(0, k, p.r)} (cm)`])
+    : steps([`원 하나의 지름: ${p.r} × 2 = ${S1(0, k, 2 * p.r)} (cm)`, `원 ${p.n}개: ${S1(0, k, 2 * p.r)} × ${p.n} = ${S1(1, k, 2 * p.r * p.n)} (cm)`]) + `<div class="wk-cap">반지름이 ${p.r} cm인 원 ${p.n}개를 한 줄로 맞닿게 그렸을 때 양 끝 사이의 길이</div>`,
   parts: p => p.t === 'n' ? [{k: 0, v: 2 * p.r, w: nz([p.r, p.r + 2, p.r * 4])}, {k: 1, v: 2 * p.r * p.n, w: nz([p.r * p.n, 2 * p.r + p.n, 2 * p.r * (p.n - 1)])}] : [{k: 0, v: p.t === 'd' ? 2 * p.r : p.r, w: nz(p.t === 'd' ? [p.r, p.r + 2, p.r * 4] : [4 * p.r, 2 * p.r, p.r + 2])}],
   tip: () => '지름은 반지름의 2배, 반지름은 지름의 반이에요.'};
 G.circle = p => T.circle.parts(p).map((x, i) => ({k: x.k, v: x.v, hint: p.t === 'r' ? `지름을 반으로: ${2 * p.r} ÷ 2 = ?` : i === 0 ? `지름 = 반지름 × 2: ${p.r} × 2 = ?` : `지름 ${2 * p.r} cm가 ${p.n}개: ${2 * p.r} × ${p.n} = ?`}));
 // ---- 각도: 삼각형 180°, 사각형 360° ----
 T.angle = {make: () => { if(Math.random() < .5){ const a = 5 * ri(6, 22), b = 5 * ri(6, 22); return 180 - a - b >= 25 ? {t: 'tri', a, b} : null; }
     const a = 5 * ri(14, 28), b = 5 * ri(14, 28), c = 5 * ri(14, 28), d = 360 - a - b - c; return d >= 50 && d <= 170 ? {t: 'quad', a, b, c} : null; },
-  view: (p, k) => p.t === 'tri' ? steps([`세 각의 합은 180°`, `알고 있는 두 각: ${p.a}° + ${p.b}° = ${slot(0, k, p.a + p.b)}°`, `나머지 한 각: 180° − ${slot(0, k, p.a + p.b)}° = ${slot(1, k, 180 - p.a - p.b)}°`]) + `<div class="wk-cap">삼각형의 두 각이 ${p.a}°, ${p.b}°일 때 나머지 한 각</div>`
-    : steps([`네 각의 합은 360°`, `알고 있는 세 각: ${p.a}° + ${p.b}° + ${p.c}° = ${slot(0, k, p.a + p.b + p.c)}°`, `나머지 한 각: 360° − ${slot(0, k, p.a + p.b + p.c)}° = ${slot(1, k, 360 - p.a - p.b - p.c)}°`]) + `<div class="wk-cap">사각형의 세 각이 ${p.a}°, ${p.b}°, ${p.c}°일 때 나머지 한 각</div>`,
+  view: (p, k) => p.t === 'tri' ? steps([`세 각의 합은 180°`, `알고 있는 두 각: ${p.a}° + ${p.b}° = ${S1(0, k, p.a + p.b)}°`, `나머지 한 각: 180° − ${S1(0, k, p.a + p.b)}° = ${S1(1, k, 180 - p.a - p.b)}°`]) + `<div class="wk-cap">삼각형의 두 각이 ${p.a}°, ${p.b}°일 때 나머지 한 각</div>`
+    : steps([`네 각의 합은 360°`, `알고 있는 세 각: ${p.a}° + ${p.b}° + ${p.c}° = ${S1(0, k, p.a + p.b + p.c)}°`, `나머지 한 각: 360° − ${S1(0, k, p.a + p.b + p.c)}° = ${S1(1, k, 360 - p.a - p.b - p.c)}°`]) + `<div class="wk-cap">사각형의 세 각이 ${p.a}°, ${p.b}°, ${p.c}°일 때 나머지 한 각</div>`,
   parts: p => { const S = p.t === 'tri' ? p.a + p.b : p.a + p.b + p.c, T0 = p.t === 'tri' ? 180 : 360; return [{k: 0, v: S, w: nz([S + 10, S - 10, S + 5])}, {k: 1, v: T0 - S, w: nz([(p.t === 'tri' ? 360 : 180) - S, T0 - S + 10, S])}]; },
   tip: p => p.t === 'tri' ? '삼각형의 세 각의 합은 180°예요 (360°가 아니에요!).' : '사각형의 네 각의 합은 360°예요.'};
 G.angle = p => { const [x, y] = T.angle.parts(p); return [{k: 0, v: x.v, hint: `알고 있는 각을 모두 더해요.`}, {k: 1, v: y.v, hint: `${p.t === 'tri' ? 180 : 360}°에서 빼요: ${p.t === 'tri' ? 180 : 360} − ${x.v} = ?`}]; };
 
 // ----- 6학년 -----
 T.fdiv1 = {make: () => { if(Math.random() < .35){ const b = pk([3, 4, 5, 6, 8]), a = ri(1, 2 * b); return a % b ? {t: 'nn', a, b} : null; } const b = pk([2, 3, 4, 5, 6, 8]), n = ri(2, 6), a = cop(b); return {t: 'fn', a, b, n}; },
-  view: (p, k) => { if(p.t === 'nn') return steps([`${p.a} ÷ ${p.b}`, `= ${p.a} × ${fr(1, p.b)}`, `= ${fr(slot(0, k, p.a), slot(1, k, p.b))}`]) + '<div class="wk-cap">나누어지는 수는 분자, 나누는 수는 분모</div>';
-    const r = F(p.a, p.b * p.n); return steps([`${fr(p.a, p.b)} ÷ ${p.n}`, `= ${fr(p.a, p.b)} × ${fr(1, slot(0, k, p.n))}`, `= ${fr(p.a, slot(1, k, p.b * p.n))}${(k === null || k === undefined) && r.d !== p.b * p.n ? ` = ${H(r)}` : ''}`]) + `<div class="wk-cap">÷ ${p.n}은 × ${fr(1, p.n)}과 같아요. 분모에 ${p.n}을 곱해요.</div>`; },
+  view: (p, k) => { if(p.t === 'nn') return steps([`${p.a} ÷ ${p.b}`, `= ${p.a} × ${fr(1, p.b)}`, `= ${fr(S1(0, k, p.a), S1(1, k, p.b))}`]) + '<div class="wk-cap">나누어지는 수는 분자, 나누는 수는 분모</div>';
+    const r = F(p.a, p.b * p.n); return steps([`${fr(p.a, p.b)} ÷ ${p.n}`, `= ${fr(p.a, p.b)} × ${fr(1, S1(0, k, p.n))}`, `= ${fr(p.a, S1(1, k, p.b * p.n))}${(k === null || k === undefined) && r.d !== p.b * p.n ? ` = ${H(r)}` : ''}`]) + `<div class="wk-cap">÷ ${p.n}은 × ${fr(1, p.n)}과 같아요. 분모에 ${p.n}을 곱해요.</div>`; },
   parts: p => p.t === 'nn' ? [{k: 0, v: p.a, w: nz([p.b, p.a + p.b])}, {k: 1, v: p.b, w: nz([p.a, p.a * p.b])}] : [{k: 0, v: p.n, w: nz([p.a, p.b])}, {k: 1, v: p.b * p.n, w: nz([p.b + p.n, p.b, p.a * p.n])}],
   tip: () => '(분수) ÷ (자연수)는 (분수) × 1/(자연수)로 바꿔 계산해요.'};
 G.fdiv1 = p => p.t === 'nn' ? [{k: 0, v: p.a, hint: `분자에는 나누어지는 수 ${p.a}를 써요.`}, {k: 1, v: p.b, hint: `분모에는 나누는 수 ${p.b}를 써요.`}] : [{k: 0, v: p.n, hint: `÷ ${p.n}을 곱셈으로: × 1/?`}, {k: 1, v: p.b * p.n, hint: `분모끼리 곱해요: ${p.b} × ${p.n} = ?`}];
 T.fdiv2 = {make: () => { const [b, d] = denPick(), a = cop(b), c = cop(d); return a * d === b * c ? null : {a, b, c, d}; },
-  view: (p, k) => { const r = F(p.a * p.d, p.b * p.c); return steps([`${fr(p.a, p.b)} ÷ ${fr(p.c, p.d)}`, `= ${fr(p.a, p.b)} × ${fr(slot(0, k, p.d), slot(0, k, p.c))}`, `= ${fr(slot(1, k, p.a * p.d), slot(2, k, p.b * p.c))}${(k === null || k === undefined) ? ` = ${H(r)}` : ''}`]) + '<div class="wk-cap">나누는 분수의 분자와 분모를 바꾸어 곱해요.</div>'; },
+  view: (p, k) => { const r = F(p.a * p.d, p.b * p.c); return steps([`${fr(p.a, p.b)} ÷ ${fr(p.c, p.d)}`, `= ${fr(p.a, p.b)} × ${fr(S1(0, k, p.d), S1(0, k, p.c))}`, `= ${fr(S1(1, k, p.a * p.d), S1(2, k, p.b * p.c))}${(k === null || k === undefined) ? ` = ${H(r)}` : ''}`]) + '<div class="wk-cap">나누는 분수의 분자와 분모를 바꾸어 곱해요.</div>'; },
   parts: p => [{k: 1, v: p.a * p.d, w: nz([p.a * p.c, p.b * p.d, p.a + p.d])}, {k: 2, v: p.b * p.c, w: nz([p.b * p.d, p.a * p.c, p.b + p.c])}],
   tip: () => '÷ (분수)는 × (뒤집은 분수)! 앞의 분수는 그대로 둬요.'};
 G.fdiv2 = p => [{k: 1, v: p.a * p.d, hint: `${fr(p.c, p.d)}를 뒤집으면 ${fr(p.d, p.c)}. 분자끼리 곱해요: ${p.a} × ${p.d} = ?`}, {k: 2, v: p.b * p.c, hint: `분모끼리 곱해요: ${p.b} × ${p.c} = ?`}];
 T.ddiv1 = {make: () => { const n = ri(2, 9), q = ri(12, 99); return q % 10 ? {P: n * q, pp: pk([1, 1, 2]), n} : null; },
-  view: (p, k) => { const q = p.P / p.n; return steps([`${decStr(F(p.P, 10 ** p.pp))} ÷ ${p.n}`, `소수점 없이: ${p.P} ÷ ${p.n} = ${slot(0, k, q)}`, `소수점을 그대로 올려 찍어요: ${slot(1, k, decStr(F(q, 10 ** p.pp)))}`]) + `<div class="wk-cap">나누어지는 수의 소수점 아래 자리 수(${p.pp}자리)만큼 몫에도 소수점을 찍어요.</div>`; },
+  view: (p, k) => { const q = p.P / p.n; return steps([`${decStr(F(p.P, 10 ** p.pp))} ÷ ${p.n}`, `소수점 없이: ${p.P} ÷ ${p.n} = ${S1(0, k, q)}`, `소수점을 그대로 올려 찍어요: ${S1(1, k, decStr(F(q, 10 ** p.pp)))}`]) + `<div class="wk-cap">나누어지는 수의 소수점 아래 자리 수(${p.pp}자리)만큼 몫에도 소수점을 찍어요.</div>`; },
   parts: p => { const q = p.P / p.n; return [{k: 0, v: q, w: nz([q + 1, q - 1, q * 10])}, {k: 1, v: decStr(F(q, 10 ** p.pp)), w: [decStr(F(q, 10 ** (p.pp + 1))), decStr(F(q * 10, 10 ** p.pp)), String(q)]}]; },
   tip: () => '자연수의 나눗셈처럼 나누고, 몫의 소수점은 나누어지는 수의 소수점 바로 위에!'};
 G.ddiv1 = p => [{k: 0, v: p.P / p.n, hint: `소수점을 잠시 지우고 ${p.P} ÷ ${p.n} = ?`}, {k: 1, v: decStr(F(p.P / p.n, 10 ** p.pp)), hint: `나누어지는 수가 소수 ${p.pp}자리니까 몫도 소수 ${p.pp}자리로: ?`}];
 T.ddiv2 = {make: () => { const y = ri(2, 9), q = ri(2, 19); return q % 10 ? {Xi: y * q, px: pk([1, 2]), y} : null; },
   view: (p, k) => { const X = decStr(F(p.Xi, 10 ** p.px)), X10 = decStr(F(p.Xi, 10 ** (p.px - 1))), r = decStr(F(p.Xi, p.y * 10 ** (p.px - 1)));
-    return steps([`${X} ÷ ${decStr(F(p.y, 10))}`, `두 수의 소수점을 한 자리씩 옮겨요: ${slot(0, k, X10)} ÷ ${slot(1, k, p.y)}`, `= ${slot(2, k, r)}`]) + '<div class="wk-cap">나누는 수가 자연수가 되도록 두 수에 똑같이 10을 곱해요. 몫은 그대로예요.</div>'; },
+    return steps([`${X} ÷ ${decStr(F(p.y, 10))}`, `두 수의 소수점을 한 자리씩 옮겨요: ${S1(0, k, X10)} ÷ ${S1(1, k, p.y)}`, `= ${S1(2, k, r)}`]) + '<div class="wk-cap">나누는 수가 자연수가 되도록 두 수에 똑같이 10을 곱해요. 몫은 그대로예요.</div>'; },
   parts: p => { const X10 = decStr(F(p.Xi, 10 ** (p.px - 1))), r = decStr(F(p.Xi, p.y * 10 ** (p.px - 1))); return [{k: 0, v: X10, w: [decStr(F(p.Xi, 10 ** p.px)), String(p.Xi), decStr(F(p.Xi, 10 ** (p.px + 1)))]}, {k: 1, v: p.y, w: ['0.' + p.y, String(p.y * 10), String(p.y + 1)]}, {k: 2, v: r, w: [decStr(F(p.Xi * 10, p.y * 10 ** (p.px - 1))), decStr(F(p.Xi, p.y * 10 ** p.px)), String(+r + 1)]}]; },
   tip: () => '나누는 수의 소수점을 옮긴 만큼 나누어지는 수의 소수점도 똑같이 옮겨요.'};
 G.ddiv2 = p => { const [a, b, c] = T.ddiv2.parts(p); return [{k: 0, v: a.v, hint: `${decStr(F(p.Xi, 10 ** p.px))}에 10을 곱하면?`}, {k: 1, v: b.v, hint: `${decStr(F(p.y, 10))}에 10을 곱하면?`}, {k: 2, v: c.v, hint: `이제 ${a.v} ÷ ${p.y} = ?`}]; };
 T.ratio = {make: () => { const N = pk([20, 25, 40, 50, 200]), M = N * ri(1, 19) / 20; return M % 1 || !M ? null : {N, M}; },
-  view: (p, k) => steps([`(비율) = (비교하는 양) ÷ (기준량)`, `= ${p.M} ÷ ${p.N} = ${slot(0, k, decStr(F(p.M, p.N)))}`, `(백분율) = ${slot(0, k, decStr(F(p.M, p.N)))} × 100 = ${slot(1, k, p.M / p.N * 100)}%`]) + `<div class="wk-cap">전체 ${p.N} 중 ${p.M}이 차지하는 비율</div>`,
+  view: (p, k) => steps([`(비율) = (비교하는 양) ÷ (기준량)`, `= ${p.M} ÷ ${p.N} = ${S1(0, k, decStr(F(p.M, p.N)))}`, `(백분율) = ${S1(0, k, decStr(F(p.M, p.N)))} × 100 = ${S1(1, k, p.M / p.N * 100)}%`]) + `<div class="wk-cap">전체 ${p.N} 중 ${p.M}이 차지하는 비율</div>`,
   parts: p => [{k: 0, v: decStr(F(p.M, p.N)), w: [decStr(F(p.N, p.M)), String(p.M), decStr(F(p.M, p.N * 10))]}, {k: 1, v: p.M / p.N * 100, w: nz([p.M, 100 - p.M / p.N * 100, p.M / p.N * 10])}],
   tip: () => '기준량(전체)으로 나눠요. 백분율은 비율에 100을 곱해요.'};
 G.ratio = p => [{k: 0, v: decStr(F(p.M, p.N)), hint: `비교하는 양 ${p.M}을 기준량 ${p.N}으로 나눠요.`}, {k: 1, v: p.M / p.N * 100, hint: `100을 곱해 %로: ?`}];
 T.propor = {make: () => { if(Math.random() < .55){ const a = ri(2, 9), k = ri(2, 6), b = ri(2, 9); return a === b ? null : {t: 'eq', a, b, c: a * k}; } const m = ri(1, 5), n = ri(1, 5); return m === n || gcd(m, n) > 1 ? null : {t: 'share', T: (m + n) * ri(3, 12), m, n}; },
-  view: (p, k) => p.t === 'eq' ? steps([`${p.a} : ${p.b} = ${p.c} : □`, `외항의 곱 = 내항의 곱: ${p.a} × □ = ${p.b} × ${p.c} = ${slot(0, k, p.b * p.c)}`, `□ = ${slot(0, k, p.b * p.c)} ÷ ${p.a} = ${slot(1, k, p.b * p.c / p.a)}`])
-    : steps([`${p.T}를 ${p.m} : ${p.n}로 나누기`, `전체를 ${p.m} + ${p.n} = ${slot(0, k, p.m + p.n)}으로 나눠요`, `${p.T} × ${fr(p.m, slot(0, k, p.m + p.n))} = ${slot(1, k, p.T / (p.m + p.n) * p.m)}`]) + '<div class="wk-cap">비례배분: 전체 × (내 몫의 비) / (비의 합)</div>',
+  view: (p, k) => p.t === 'eq' ? steps([`${p.a} : ${p.b} = ${p.c} : □`, `외항의 곱 = 내항의 곱: ${p.a} × □ = ${p.b} × ${p.c} = ${S1(0, k, p.b * p.c)}`, `□ = ${S1(0, k, p.b * p.c)} ÷ ${p.a} = ${S1(1, k, p.b * p.c / p.a)}`])
+    : steps([`${p.T}를 ${p.m} : ${p.n}로 나누기`, `전체를 ${p.m} + ${p.n} = ${S1(0, k, p.m + p.n)}으로 나눠요`, `${p.T} × ${fr(p.m, S1(0, k, p.m + p.n))} = ${S1(1, k, p.T / (p.m + p.n) * p.m)}`]) + '<div class="wk-cap">비례배분: 전체 × (내 몫의 비) / (비의 합)</div>',
   parts: p => p.t === 'eq' ? [{k: 0, v: p.b * p.c, w: nz([p.a * p.c, p.a * p.b, p.b + p.c])}, {k: 1, v: p.b * p.c / p.a, w: nz([p.b + p.c - p.a, p.b * p.c, p.c])}] : [{k: 0, v: p.m + p.n, w: nz([p.m * p.n, p.n, p.m])}, {k: 1, v: p.T / (p.m + p.n) * p.m, w: nz([p.T / (p.m + p.n) * p.n, p.T / (p.m + p.n), p.T * p.m])}],
   tip: p => p.t === 'eq' ? '바깥쪽 두 수의 곱과 안쪽 두 수의 곱은 같아요.' : '비의 합으로 전체를 나눈 다음, 내 비만큼 곱해요.'};
 G.propor = p => { const [x, y] = T.propor.parts(p); return p.t === 'eq' ? [{k: 0, v: x.v, hint: `안쪽 두 수(내항)를 곱해요: ${p.b} × ${p.c} = ?`}, {k: 1, v: y.v, hint: `${p.a} × □ = ${x.v}이니까 □ = ${x.v} ÷ ${p.a} = ?`}] : [{k: 0, v: x.v, hint: `비의 합: ${p.m} + ${p.n} = ?`}, {k: 1, v: y.v, hint: `${p.T} ÷ ${x.v} × ${p.m} = ?`}]; };
 T.prism = {make: () => ({n: ri(3, 8), kind: Math.random() < .5 ? '각기둥' : '각뿔', what: pk(['면', '모서리', '꼭짓점'])}),
   view: (p, k) => { const pr = p.kind === '각기둥', f = {면: pr ? [`옆면 ${p.n}개 + 밑면 2개`, p.n + 2] : [`옆면 ${p.n}개 + 밑면 1개`, p.n + 1], 모서리: pr ? [`${p.n} × 3`, 3 * p.n] : [`${p.n} × 2`, 2 * p.n], 꼭짓점: pr ? [`${p.n} × 2`, 2 * p.n] : [`${p.n} + 1`, p.n + 1]}[p.what];
-    return steps([`${p.n}각${pr ? '기둥' : '뿔'}의 ${p.what}`, `= ${f[0]} = ${slot(0, k, f[1])}`]) + `<div class="wk-cap">${pr ? '각기둥: 면 n+2, 모서리 n×3, 꼭짓점 n×2' : '각뿔: 면 n+1, 모서리 n×2, 꼭짓점 n+1'} (n: 밑면의 변의 수)</div>`; },
+    return steps([`${p.n}각${pr ? '기둥' : '뿔'}의 ${p.what}`, `= ${f[0]} = ${S1(0, k, f[1])}`]) + `<div class="wk-cap">${pr ? '각기둥: 면 n+2, 모서리 n×3, 꼭짓점 n×2' : '각뿔: 면 n+1, 모서리 n×2, 꼭짓점 n+1'} (n: 밑면의 변의 수)</div>`; },
   parts: p => { const pr = p.kind === '각기둥', v = {면: pr ? p.n + 2 : p.n + 1, 모서리: pr ? 3 * p.n : 2 * p.n, 꼭짓점: pr ? 2 * p.n : p.n + 1}[p.what], o = {면: pr ? p.n + 1 : p.n + 2, 모서리: pr ? 2 * p.n : 3 * p.n, 꼭짓점: pr ? p.n + 1 : 2 * p.n}[p.what]; return [{k: 0, v, w: nz([o, p.n, v + 1])}]; },
   tip: () => '밑면의 변의 수 n을 먼저 세고, 공식에 넣어요.'};
 G.prism = p => [{k: 0, v: T.prism.parts(p)[0].v, hint: `밑면이 ${p.n}각형이에요. 위의 식대로 계산해요.`}];
 T.volume = {make: () => ({t: Math.random() < .6 ? 'v' : 's', a: ri(2, 12), b: ri(2, 12), c: ri(2, 10)}),
-  view: (p, k) => p.t === 'v' ? steps([`(부피) = (가로) × (세로) × (높이)`, `밑넓이: ${p.a} × ${p.b} = ${slot(0, k, p.a * p.b)}`, `× 높이: ${slot(0, k, p.a * p.b)} × ${p.c} = ${slot(1, k, p.a * p.b * p.c)} (cm³)`])
-    : steps([`세 면의 넓이: ${p.a} × ${p.b} = ${slot(0, k, p.a * p.b)}, ${p.b} × ${p.c} = ${slot(1, k, p.b * p.c)}, ${p.c} × ${p.a} = ${slot(2, k, p.c * p.a)}`, `합: ${slot(3, k, p.a * p.b + p.b * p.c + p.c * p.a)}`, `× 2 = ${slot(4, k, 2 * (p.a * p.b + p.b * p.c + p.c * p.a))} (cm²)`]),
+  view: (p, k) => p.t === 'v' ? steps([`(부피) = (가로) × (세로) × (높이)`, `밑넓이: ${p.a} × ${p.b} = ${S1(0, k, p.a * p.b)}`, `× 높이: ${S1(0, k, p.a * p.b)} × ${p.c} = ${S1(1, k, p.a * p.b * p.c)} (cm³)`])
+    : steps([`세 면의 넓이: ${p.a} × ${p.b} = ${S1(0, k, p.a * p.b)}, ${p.b} × ${p.c} = ${S1(1, k, p.b * p.c)}, ${p.c} × ${p.a} = ${S1(2, k, p.c * p.a)}`, `합: ${S1(3, k, p.a * p.b + p.b * p.c + p.c * p.a)}`, `× 2 = ${S1(4, k, 2 * (p.a * p.b + p.b * p.c + p.c * p.a))} (cm²)`]),
   parts: p => p.t === 'v' ? [{k: 0, v: p.a * p.b, w: nz([p.a + p.b, 2 * (p.a + p.b)])}, {k: 1, v: p.a * p.b * p.c, w: nz([p.a * p.b + p.c, p.a * p.b * p.c * 2])}]
     : [{k: 3, v: p.a * p.b + p.b * p.c + p.c * p.a, w: nz([p.a * p.b * p.c, p.a + p.b + p.c])}, {k: 4, v: 2 * (p.a * p.b + p.b * p.c + p.c * p.a), w: nz([p.a * p.b + p.b * p.c + p.c * p.a, p.a * p.b * p.c, 6 * p.a * p.b])}],
   tip: p => p.t === 'v' ? '부피는 세 모서리를 곱해요 (단위 cm³).' : '겉넓이는 마주 보는 면이 2개씩이라 세 면의 합 × 2 (단위 cm²).'};
 G.volume = p => p.t === 'v' ? [{k: 0, v: p.a * p.b, hint: `밑면의 넓이: ${p.a} × ${p.b} = ?`}, {k: 1, v: p.a * p.b * p.c, hint: `높이를 곱해요: ${p.a * p.b} × ${p.c} = ?`}]
   : [{k: 0, v: p.a * p.b, hint: `${p.a} × ${p.b} = ?`}, {k: 1, v: p.b * p.c, hint: `${p.b} × ${p.c} = ?`}, {k: 2, v: p.c * p.a, hint: `${p.c} × ${p.a} = ?`}, {k: 3, v: p.a * p.b + p.b * p.c + p.c * p.a, hint: `세 넓이를 더해요.`}, {k: 4, v: 2 * (p.a * p.b + p.b * p.c + p.c * p.a), hint: `마주 보는 면이 2개씩이니 × 2`}];
 T.circarea = {make: () => ({t: Math.random() < .5 ? 'a' : 'c', r: ri(2, 10)}),
-  view: (p, k) => { const pi = x => decStr(F(x * 314, 100)); return p.t === 'a' ? steps([`(원의 넓이) = (반지름) × (반지름) × (원주율)`, `${p.r} × ${p.r} = ${slot(0, k, p.r * p.r)}`, `${slot(0, k, p.r * p.r)} × 3.14 = ${slot(1, k, pi(p.r * p.r))} (cm²)`])
-    : steps([`(원주) = (지름) × (원주율)`, `지름: ${p.r} × 2 = ${slot(0, k, 2 * p.r)}`, `${slot(0, k, 2 * p.r)} × 3.14 = ${slot(1, k, pi(2 * p.r))} (cm)`]) + ''; },
+  view: (p, k) => { const pi = x => decStr(F(x * 314, 100)); return p.t === 'a' ? steps([`(원의 넓이) = (반지름) × (반지름) × (원주율)`, `${p.r} × ${p.r} = ${S1(0, k, p.r * p.r)}`, `${S1(0, k, p.r * p.r)} × 3.14 = ${S1(1, k, pi(p.r * p.r))} (cm²)`])
+    : steps([`(원주) = (지름) × (원주율)`, `지름: ${p.r} × 2 = ${S1(0, k, 2 * p.r)}`, `${S1(0, k, 2 * p.r)} × 3.14 = ${S1(1, k, pi(2 * p.r))} (cm)`]) + ''; },
   parts: p => { const pi = x => decStr(F(x * 314, 100)); return p.t === 'a' ? [{k: 0, v: p.r * p.r, w: nz([2 * p.r, 4 * p.r * p.r])}, {k: 1, v: pi(p.r * p.r), w: [pi(2 * p.r), pi(4 * p.r * p.r), String(p.r * p.r * 3)]}] : [{k: 0, v: 2 * p.r, w: nz([p.r, p.r * p.r])}, {k: 1, v: pi(2 * p.r), w: [pi(p.r), pi(p.r * p.r), String(2 * p.r * 3)]}]; },
   tip: p => p.t === 'a' ? '넓이는 반지름 × 반지름 × 3.14 (지름이 아니에요!).' : '원주는 지름 × 3.14.'};
 G.circarea = p => { const [x, y] = T.circarea.parts(p); return [{k: 0, v: x.v, hint: p.t === 'a' ? `반지름끼리 곱해요: ${p.r} × ${p.r} = ?` : `지름 = 반지름 × 2: ${p.r} × 2 = ?`}, {k: 1, v: y.v, hint: `원주율 3.14를 곱해요: ${x.v} × 3.14 = ?`}]; };
 
+
+// =====================================================================
+//  개념 주제도 빈칸 채우기 (교과서·수학익힘 □ 채우기 꼴)
+// =====================================================================
+const one = (p, k, lines, cap) => steps(lines) + (cap ? `<div class="wk-cap">${cap}</div>` : '');
+// 두 자리 수 덧셈·뺄셈 (2학년 복습): 세 자리와 같은 세로셈
+T.add2 = Object.assign({}, T.add3, {make: () => { const add = Math.random() < .5;
+  if(add){ const a = ri(15, 79), b = ri(12, 89); return a + b <= 99 && a % 10 + b % 10 >= 10 ? {a, b, add} : null; }
+  const a = ri(31, 95), b = ri(12, a - 10); return a % 10 < b % 10 ? {a, b, add} : null; }});
+G.add2 = G.add3;
+// 분수 알기: 전체를 똑같이 □로 나눈 것 중 □
+T.fracpic = {make: () => { const d = ri(3, 8); return {d, k: ri(1, d - 1)}; },
+  view: (p, k) => `<div class="wk-row">${MATH.bar(p.d, p.k)}</div>` + one(p, k, [`전체를 똑같이 ${S1(0, k, p.d)}로 나눈 것 중 ${S1(1, k, p.k)}`, `= ${fr(S1(1, k, p.k), S1(0, k, p.d))}`]),
+  parts: p => [{k: 0, v: p.d, w: nz([p.k, p.d - p.k, p.d + 1])}, {k: 1, v: p.k, w: nz([p.d, p.d - p.k, p.k + 1])}],
+  tip: () => '분모는 똑같이 나눈 전체 칸 수, 분자는 색칠한 칸 수예요.'};
+G.fracpic = p => [{k: 0, v: p.d, hint: '전체는 모두 몇 칸으로 똑같이 나누어져 있나요?'}, {k: 1, v: p.k, hint: '색칠한 칸은 몇 칸인가요?'}];
+// 대분수 ↔ 가분수
+T.mixconv = {make: () => { const d = pk([3, 4, 5, 6, 8]), w = ri(1, 5), r = ri(1, d - 1); return {d, w, r, toMix: Math.random() < .5}; },
+  view: (p, k) => { const n = p.w * p.d + p.r; return p.toMix ? one(p, k, [`${fr(n, p.d)}`, `${n} ÷ ${p.d} = ${S1(0, k, p.w)} ··· ${S1(1, k, p.r)}`, `= ${mxs(S1(0, k, p.w), S1(1, k, p.r), p.d)}`], '몫은 자연수 부분, 나머지는 분자가 돼요.')
+    : one(p, k, [`${mxs(p.w, p.r, p.d)}`, `자연수 ${p.w} = ${fr(S1(0, k, p.w * p.d), p.d)}`, `${fr(S1(0, k, p.w * p.d), p.d)} + ${fr(p.r, p.d)} = ${fr(S1(1, k, n), p.d)}`], `자연수 1은 ${fr(p.d, p.d)}이에요.`); },
+  parts: p => { const n = p.w * p.d + p.r; return p.toMix ? [{k: 0, v: p.w, w: nz([p.r, p.w + 1, n - p.d])}, {k: 1, v: p.r, w: nz([p.w, p.d - p.r, p.r + 1])}] : [{k: 0, v: p.w * p.d, w: nz([p.w + p.d, p.w, p.w * p.d + p.r])}, {k: 1, v: n, w: nz([p.w + p.r, p.w * p.d, n + 1])}]; },
+  tip: p => p.toMix ? '분자 ÷ 분모 → 몫이 자연수, 나머지가 분자' : '자연수 × 분모 + 분자 = 가분수의 분자'};
+G.mixconv = p => { const n = p.w * p.d + p.r; return p.toMix ? [{k: 0, v: p.w, hint: `${n} 안에 ${p.d}가 몇 번 들어가나요? ${n} ÷ ${p.d}의 몫`}, {k: 1, v: p.r, hint: `남는 수(나머지)가 분자예요.`}] : [{k: 0, v: p.w * p.d, hint: `자연수 ${p.w}를 분모 ${p.d}인 분수로: ${p.w} × ${p.d} = ?`}, {k: 1, v: n, hint: `분자끼리 더해요: ${p.w * p.d} + ${p.r} = ?`}]; };
+// 소수 알기 (0.1이 □개)
+T.dec3 = {make: () => { const n = ri(2, 39); return n % 10 ? {n, cm: Math.random() < .5} : null; },
+  view: (p, k) => p.cm ? one(p, k, [`${Math.floor(p.n / 10)} cm ${p.n % 10} mm`, `1 mm = ${S1(0, k, '0.1')} cm`, `= ${Math.floor(p.n / 10)} cm + ${S1(0, k, '0.1')} × ${p.n % 10} cm = ${S1(1, k, decStr(D(p.n, 1)))} cm`])
+    : one(p, k, [`0.1이 ${p.n}개`, `0.1이 10개면 ${S1(0, k, 1)}`, `0.1이 ${p.n}개면 ${S1(1, k, decStr(D(p.n, 1)))}`]),
+  parts: p => p.cm ? [{k: 0, v: '0.1', w: ['0.01', '1', '10']}, {k: 1, v: decStr(D(p.n, 1)), w: [String(p.n), decStr(D(p.n, 2)), decStr(D(p.n * 10, 1))]}] : [{k: 0, v: 1, w: nz([10, 100])}, {k: 1, v: decStr(D(p.n, 1)), w: [String(p.n), decStr(D(p.n, 2)), String(p.n * 10)]}],
+  tip: () => '0.1이 10개면 1이에요. 1 mm는 0.1 cm.'};
+G.dec3 = p => T.dec3.parts(p).map((x, i) => ({k: x.k, v: x.v, hint: i === 0 ? (p.cm ? '1 cm = 10 mm이니까 1 mm는 몇 cm?' : '0.1이 10개 모이면?') : (p.cm ? `${Math.floor(p.n / 10)}에 0.${p.n % 10}을 더해요.` : `${p.n}개면 0.1 × ${p.n} = ?`)}));
+// 자릿값 (큰 수·소수): 표에 자리마다 숫자를 나눠 쓰고 □ 채우기
+const PLACE_N = ['일', '십', '백', '천', '만', '십만', '백만', '천만', '억', '십억'], PLACE_D = ['일', '소수 첫째', '소수 둘째', '소수 셋째'];
+function placeTable(heads, digs, hi){ return `<table class="vc"><tbody><tr>${heads.map(h => `<td class="vc-n" style="text-align:center;padding:0 4px">${h}</td>`).join('')}</tr><tr>${digs.map((d, i) => `<td style="width:2.2em;text-align:center"${i === hi ? ' class="vc-q" style="background:#fef3c7"' : ''}>${d}</td>`).join('')}</tr></tbody></table>`; }
+T.place = {make: () => { const len = ri(5, 9), p = ri(1, len - 2), d = ri(2, 9), ds = []; for(let i = 0; i < len; i++) ds.push(i === len - 1 ? ri(1, 9) : ri(0, 9)); ds[p] = d; return {ds, p, d}; },
+  view: (q, k) => { const L = q.ds.length, heads = PLACE_N.slice(0, L).reverse(), digs = q.ds.slice().reverse();
+    return `<div class="wk-row">${placeTable(heads, digs, L - 1 - q.p)}</div>` + one(q, k, [`숫자 ${q.d}는 ${PLACE_N[q.p]}의 자리 숫자`, `${q.d} × ${S1(0, k, N(10 ** q.p))} = ${S1(1, k, N(q.d * 10 ** q.p))}`]); },
+  parts: q => [{k: 0, v: 10 ** q.p, w: nz([10 ** (q.p + 1), 10 ** (q.p - 1) || 100, q.p])}, {k: 1, v: q.d * 10 ** q.p, w: nz([q.d * 10 ** (q.p + 1), q.d * 10 ** (q.p - 1) || q.d * 100, q.d])}],
+  tip: () => '자리마다 10배씩 커져요. 만은 0이 4개, 억은 0이 8개!'};
+G.place = q => [{k: 0, v: 10 ** q.p, hint: `${PLACE_N[q.p]}의 자리 1은 얼마인가요? (1 뒤에 0이 ${q.p}개)`}, {k: 1, v: q.d * 10 ** q.p, hint: `${q.d} × ${N(10 ** q.p)} = ?`}];
+T.decbase = {make: () => { const ds = [ri(1, 9), ri(0, 9), ri(0, 9), ri(1, 9)], p = ri(1, 3); return {ds, p, d: ds[p]}; },
+  view: (q, k) => `<div class="wk-row">${placeTable(PLACE_D.map((h, i) => i ? h : '일'), q.ds.map((d, i) => i === 0 ? d + '.' : d), q.p)}</div>` + one(q, k, [`숫자 ${q.d}는 ${PLACE_D[q.p]} 자리 숫자`, `${q.d} × ${S1(0, k, decStr(D(1, q.p)))} = ${S1(1, k, decStr(D(q.d, q.p)))}`]),
+  parts: q => [{k: 0, v: decStr(D(1, q.p)), w: [decStr(D(1, q.p === 1 ? 2 : 1)), '1', decStr(D(1, q.p === 3 ? 2 : 3))]}, {k: 1, v: decStr(D(q.d, q.p)), w: [decStr(D(q.d, q.p === 1 ? 2 : 1)), String(q.d), decStr(D(q.d, q.p === 3 ? 2 : 3))]}],
+  tip: () => '소수 첫째 자리는 0.1, 둘째 자리는 0.01, 셋째 자리는 0.001짜리예요.'};
+G.decbase = q => [{k: 0, v: decStr(D(1, q.p)), hint: `${PLACE_D[q.p]} 자리의 1은 얼마인가요?`}, {k: 1, v: decStr(D(q.d, q.p)), hint: `${q.d}개 있으니 곱해요.`}];
+// 약수와 배수: 곱이 n이 되는 두 수 짝 찾기
+T.factor = {make: () => { const n = pk([12, 16, 18, 20, 24, 28, 30, 32, 36, 40, 42, 48]); return {n}; },
+  vals: q => { const r = []; for(let i = 1; i * i <= q.n; i++) if(q.n % i === 0) r.push([i, q.n / i]); return r; },
+  view: (q, k) => { const P = T.factor.vals(q); return one(q, k, P.map(([a, b], i) => `${q.n} = ${a} × ${S1(i, k, b)}`).concat([`약수는 모두 ${S1(P.length, k, P.reduce((c, [a, b]) => c + (a === b ? 1 : 2), 0))}개`]), `곱해서 ${q.n}이 되는 두 수를 짝 지어 찾으면 빠뜨리지 않아요.`); },
+  parts: q => { const P = T.factor.vals(q), c = P.reduce((s, [a, b]) => s + (a === b ? 1 : 2), 0); return P.map(([a, b], i) => ({k: i, v: b, w: nz([b + 1, b - 1, q.n - a])})).concat([{k: P.length, v: c, w: nz([P.length, c - 1, c + 1])}]); },
+  tip: () => '1과 자기 자신도 약수예요. 짝을 지으면 빠뜨리지 않아요.'};
+G.factor = q => T.factor.parts(q).map((x, i, arr) => ({k: x.k, v: x.v, hint: i < arr.length - 1 ? `${q.n} ÷ ${T.factor.vals(q)[i][0]} = ?` : '찾은 수를 모두 세어요 (같은 수는 한 번만).'}));
+// 분수 → 소수: 분모를 10, 100으로
+T.fracdec = {make: () => { const [n, d] = pk([[1, 2], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 20], [3, 20], [7, 20], [1, 25], [4, 25], [6, 25], [3, 50]]); return {n, d}; },
+  view: (q, k) => { const T10 = q.d <= 10 ? 10 : 100, m = T10 / q.d; return one(q, k, [`${fr(q.n, q.d)} = ${fr(`${q.n} × ${S1(0, k, m)}`, `${q.d} × ${S1(0, k, m)}`)} = ${fr(S1(1, k, q.n * m), T10)}`, `= ${S1(2, k, decStr(F(q.n, q.d)))}`], '분모가 10, 100이 되도록 분자와 분모에 같은 수를 곱해요.'); },
+  parts: q => { const T10 = q.d <= 10 ? 10 : 100, m = T10 / q.d; return [{k: 0, v: m, w: nz([T10 - q.d, q.d, m + 1])}, {k: 1, v: q.n * m, w: nz([q.n + m, q.n, q.n * m + 1])}, {k: 2, v: decStr(F(q.n, q.d)), w: [`${q.n}.${q.d}`, decStr(F(q.n * 10, q.d)), '0.' + q.n]}]; },
+  tip: () => '분모를 10이나 100으로 만들면 소수로 바로 쓸 수 있어요.'};
+G.fracdec = q => { const T10 = q.d <= 10 ? 10 : 100; return T.fracdec.parts(q).map((x, i) => ({k: x.k, v: x.v, hint: [`${q.d} × ? = ${T10}`, `분자에도 같은 수를 곱해요: ${q.n} × ${T10 / q.d} = ?`, `${T10}분의 몇은 소수로?`][i]})); };
+// 이등변삼각형 각 · 평행사변형 이웃한 각 · 다각형 대각선
+T.trikind = {make: () => Math.random() < .5 ? {t: 'top', x: 5 * ri(5, 16)} : {t: 'base', y: 10 * ri(3, 14)},
+  view: (q, k) => q.t === 'top' ? one(q, k, [`두 밑각의 합: ${q.x}° + ${q.x}° = ${S1(0, k, 2 * q.x)}°`, `꼭지각: 180° − ${S1(0, k, 2 * q.x)}° = ${S1(1, k, 180 - 2 * q.x)}°`], `이등변삼각형의 한 밑각이 ${q.x}°`)
+    : one(q, k, [`두 밑각의 합: 180° − ${q.y}° = ${S1(0, k, 180 - q.y)}°`, `한 밑각: ${S1(0, k, 180 - q.y)}° ÷ 2 = ${S1(1, k, (180 - q.y) / 2)}°`], `이등변삼각형의 꼭지각이 ${q.y}°`),
+  parts: q => q.t === 'top' ? [{k: 0, v: 2 * q.x, w: nz([q.x, 180 - q.x])}, {k: 1, v: 180 - 2 * q.x, w: nz([180 - q.x, 2 * q.x, 90 - q.x])}] : [{k: 0, v: 180 - q.y, w: nz([360 - q.y, q.y * 2])}, {k: 1, v: (180 - q.y) / 2, w: nz([180 - q.y, q.y / 2, (360 - q.y) / 2])}],
+  tip: () => '이등변삼각형은 두 밑각의 크기가 같아요. 세 각의 합은 180°.'};
+G.trikind = q => T.trikind.parts(q).map((x, i) => ({k: x.k, v: x.v, hint: q.t === 'top' ? [`두 밑각은 크기가 같아요: ${q.x} + ${q.x} = ?`, `180에서 빼요: 180 − ${2 * q.x} = ?`][i] : [`180에서 꼭지각을 빼요: 180 − ${q.y} = ?`, `두 밑각이 같으니 반으로: ${180 - q.y} ÷ 2 = ?`][i]}));
+T.quadkind = {make: () => Math.random() < .6 ? {t: 'adj', a: 5 * ri(8, 32)} : {t: 'rh', s: ri(4, 16)},
+  view: (q, k) => q.t === 'adj' ? one(q, k, [`이웃한 두 각의 합은 ${S1(0, k, 180)}°`, `180° − ${q.a}° = ${S1(1, k, 180 - q.a)}°`], `평행사변형(마름모)에서 한 각이 ${q.a}°일 때 이웃한 각`)
+    : one(q, k, [`마름모는 네 변의 길이가 ${S1(0, k, '모두 같아요')}`, `${q.s} × 4 = ${S1(1, k, 4 * q.s)} (cm)`], `한 변이 ${q.s} cm인 마름모의 둘레`),
+  parts: q => q.t === 'adj' ? [{k: 0, v: 180, w: [360, 90, 270]}, {k: 1, v: 180 - q.a, w: nz([360 - q.a, q.a, 90 + q.a])}] : [{k: 1, v: 4 * q.s, w: nz([2 * q.s, q.s * q.s, 3 * q.s])}],
+  tip: q => q.t === 'adj' ? '평행사변형에서 이웃한 두 각의 합은 180°, 마주 보는 각은 같아요.' : '마름모는 네 변의 길이가 모두 같아요.'};
+G.quadkind = q => q.t === 'adj' ? [{k: 0, v: 180, hint: '평행사변형에서 이웃한 두 각의 합은?'}, {k: 1, v: 180 - q.a, hint: `180 − ${q.a} = ?`}] : [{k: 1, v: 4 * q.s, hint: `네 변이 같으니 ${q.s} × 4 = ?`}];
+T.polygon = {make: () => ({n: ri(4, 9)}),
+  view: (q, k) => one(q, k, [`한 꼭짓점에서 그을 수 있는 대각선: ${q.n} − 3 = ${S1(0, k, q.n - 3)}개`, `꼭짓점 ${q.n}개: ${S1(0, k, q.n - 3)} × ${q.n} = ${S1(1, k, q.n * (q.n - 3))}`, `같은 대각선을 두 번 셌으니 ÷ 2 = ${S1(2, k, q.n * (q.n - 3) / 2)}개`], `${q.n}각형의 대각선 수`),
+  parts: q => [{k: 0, v: q.n - 3, w: nz([q.n - 1, q.n - 2, q.n])}, {k: 1, v: q.n * (q.n - 3), w: nz([q.n * (q.n - 1), q.n + q.n - 3])}, {k: 2, v: q.n * (q.n - 3) / 2, w: nz([q.n * (q.n - 3), q.n, q.n - 3])}],
+  tip: () => '자기 자신과 이웃한 두 꼭짓점에는 대각선을 그을 수 없어서 n − 3개예요.'};
+G.polygon = q => T.polygon.parts(q).map((x, i) => ({k: x.k, v: x.v, hint: [`자기 자신과 양옆 꼭짓점 3개를 빼요: ${q.n} − 3 = ?`, `꼭짓점마다 그으면: ${q.n - 3} × ${q.n} = ?`, `한 대각선을 양 끝에서 두 번 셌어요: ÷ 2`][i]}));
+// 규칙 찾기 · 규칙과 대응
+T.pattern = {make: () => { const t = pk(['add', 'sub', 'mul']); if(t === 'mul'){ const a = ri(2, 5), r = pk([2, 3]); return {t, s: [0, 1, 2, 3].map(i => a * r ** i), d: r}; } const d = ri(3, 15), a = t === 'add' ? ri(5, 60) : d * 5 + ri(20, 80); return {t, s: [0, 1, 2, 3].map(i => t === 'add' ? a + d * i : a - d * i), d}; },
+  view: (q, k) => { const nx = q.t === 'add' ? q.s[3] + q.d : q.t === 'sub' ? q.s[3] - q.d : q.s[3] * q.d; return one(q, k, [`${q.s.join(', ')}, □`, `규칙: ${q.t === 'mul' ? '×' : q.t === 'add' ? '+' : '−'} ${S1(0, k, q.d)}`, `□ = ${q.s[3]} ${q.t === 'mul' ? '×' : q.t === 'add' ? '+' : '−'} ${S1(0, k, q.d)} = ${S1(1, k, nx)}`], '이웃한 두 수를 비교해 몇씩 변하는지 찾아요.'); },
+  parts: q => { const nx = q.t === 'add' ? q.s[3] + q.d : q.t === 'sub' ? q.s[3] - q.d : q.s[3] * q.d; return [{k: 0, v: q.d, w: nz([q.d + 1, q.s[1], q.d * 2])}, {k: 1, v: nx, w: nz([nx + 1, q.s[3] + q.d * 2, q.t === 'mul' ? q.s[3] + q.d : q.s[3] * 2])}]; },
+  tip: () => '두 수의 차(또는 몇 배인지)를 여러 곳에서 확인해요.'};
+G.pattern = q => T.pattern.parts(q).map((x, i) => ({k: x.k, v: x.v, hint: i ? '마지막 수에 규칙을 한 번 더 적용해요.' : `${q.s[0]}에서 ${q.s[1]}로 어떻게 변했나요?`}));
+T.corr = {make: () => ({k: ri(2, 9), xs: [1, 2, 3], X: ri(6, 15)}),
+  view: (q, k) => `<table class="qtab"><tr><th>□</th>${q.xs.map(x => `<td>${x}</td>`).join('')}<td>${q.X}</td></tr><tr><th>△</th>${q.xs.map(x => `<td>${x * q.k}</td>`).join('')}<td>?</td></tr></table>` + one(q, k, [`△ = □ × ${S1(0, k, q.k)}`, `□가 ${q.X}일 때: ${q.X} × ${S1(0, k, q.k)} = ${S1(1, k, q.X * q.k)}`], '위와 아래가 어떤 관계인지 식으로 나타내요.'),
+  parts: q => [{k: 0, v: q.k, w: nz([q.k + 1, q.k - 1, q.k * 2])}, {k: 1, v: q.X * q.k, w: nz([q.X + q.k, (q.X - 1) * q.k, q.X * (q.k + 1)])}],
+  tip: () => '□가 1 커질 때 △가 얼마나 커지는지, 또는 △가 □의 몇 배인지 봐요.'};
+G.corr = q => [{k: 0, v: q.k, hint: `□ = 1일 때 △ = ${q.k}, □ = 2일 때 △ = ${2 * q.k}. △는 □의 몇 배?`}, {k: 1, v: q.X * q.k, hint: `${q.X} × ${q.k} = ?`}];
+// 넓이의 단위 · 직육면체 모서리
+T.areaunit = {make: () => ({a: ri(2, 30)}),
+  view: (q, k) => one(q, k, [`1 m² = 100 cm × 100 cm = ${S1(0, k, N(10000))} cm²`, `${q.a} m² = ${q.a} × ${S1(0, k, N(10000))} = ${S1(1, k, N(q.a * 10000))} cm²`]),
+  parts: q => [{k: 0, v: 10000, w: [100, 1000, 100000]}, {k: 1, v: q.a * 10000, w: nz([q.a * 100, q.a * 1000, q.a * 100000])}],
+  tip: () => '1 m²는 한 변이 100 cm인 정사각형이라 100 × 100 = 10000 cm²예요 (100이 아니에요!).'};
+G.areaunit = q => [{k: 0, v: 10000, hint: '100 × 100 = ?'}, {k: 1, v: q.a * 10000, hint: `${q.a} × 10000 = ?`}];
+T.cuboid = {make: () => ({a: ri(3, 12), b: ri(3, 12), c: ri(3, 12)}),
+  view: (q, k) => one(q, k, [`길이가 같은 모서리가 ${S1(0, k, 4)}개씩`, `(${q.a} + ${q.b} + ${q.c}) × ${S1(0, k, 4)} = ${S1(1, k, q.a + q.b + q.c)} × ${S1(0, k, 4)} = ${S1(2, k, 4 * (q.a + q.b + q.c))} (cm)`], `가로 ${q.a} cm, 세로 ${q.b} cm, 높이 ${q.c} cm인 직육면체의 모든 모서리 길이의 합`),
+  parts: q => [{k: 0, v: 4, w: [2, 3, 6]}, {k: 1, v: q.a + q.b + q.c, w: nz([q.a * q.b * q.c, q.a + q.b])}, {k: 2, v: 4 * (q.a + q.b + q.c), w: nz([2 * (q.a + q.b + q.c), q.a + q.b + q.c, 3 * (q.a + q.b + q.c)])}],
+  tip: () => '직육면체의 모서리 12개는 가로·세로·높이가 4개씩이에요.'};
+G.cuboid = q => T.cuboid.parts(q).map((x, i) => ({k: x.k, v: x.v, hint: ['직육면체의 모서리 12개 중 가로와 길이가 같은 모서리는 몇 개?', `${q.a} + ${q.b} + ${q.c} = ?`, `${q.a + q.b + q.c} × 4 = ?`][i]}));
+// 그림그래프 · 표 · 띠그래프 · 쌓기나무
+T.picgraph = {make: () => ({b: ri(1, 4), s: ri(1, 9)}),
+  view: (q, k) => `<div class="seq" style="font-size:22px">${'🔵'.repeat(q.b)}${'🔹'.repeat(q.s)}</div><div class="seq">🔵 10그루 · 🔹 1그루</div>` + one(q, k, [`큰 그림: 10 × ${q.b} = ${S1(0, k, 10 * q.b)}`, `작은 그림: 1 × ${q.s} = ${q.s}`, `합: ${S1(0, k, 10 * q.b)} + ${q.s} = ${S1(1, k, 10 * q.b + q.s)}그루`]),
+  parts: q => [{k: 0, v: 10 * q.b, w: nz([q.b, q.b + 10, 10 * q.b + 10])}, {k: 1, v: 10 * q.b + q.s, w: nz([q.b + q.s, 10 * q.s + q.b, 10 * q.b + q.s + 1])}],
+  tip: () => '큰 그림과 작은 그림이 나타내는 수가 달라요. 따로 세어 더해요.'};
+G.picgraph = q => [{k: 0, v: 10 * q.b, hint: `큰 그림 ${q.b}개는 10이 ${q.b}개`}, {k: 1, v: 10 * q.b + q.s, hint: '작은 그림 수를 더해요.'}];
+T.table3 = {make: () => { const v = [0, 1, 2, 3].map(() => ri(3, 12)); return {v, h: ri(0, 3)}; },
+  view: (q, k) => { const tot = q.v.reduce((a, b) => a + b, 0), rest = tot - q.v[q.h]; return `<table class="qtab"><tr>${q.v.map((x, i) => `<td>${i === q.h ? '□' : x}</td>`).join('')}<td><b>합계 ${tot}</b></td></tr></table>` + one(q, k, [`나머지 세 칸의 합: ${q.v.filter((_, i) => i !== q.h).join(' + ')} = ${S1(0, k, rest)}`, `□ = ${tot} − ${S1(0, k, rest)} = ${S1(1, k, q.v[q.h])}`]); },
+  parts: q => { const tot = q.v.reduce((a, b) => a + b, 0), rest = tot - q.v[q.h]; return [{k: 0, v: rest, w: nz([tot, rest + 1, rest - 1])}, {k: 1, v: q.v[q.h], w: nz([tot, rest, q.v[q.h] + 1])}]; },
+  tip: () => '합계에서 아는 수를 모두 빼면 □가 나와요.'};
+G.table3 = q => T.table3.parts(q).map((x, i) => ({k: x.k, v: x.v, hint: i ? '합계에서 빼요.' : '아는 수를 모두 더해요.'}));
+T.graph6 = {make: () => { const N0 = pk([20, 40, 60, 200]), p = pk([10, 15, 20, 25, 30, 35, 40, 45]); return N0 * p % 100 ? null : {N0, p}; },
+  view: (q, k) => one(q, k, [`${q.p}% = ${fr(S1(0, k, q.p), 100)}`, `${q.N0} × ${fr(q.p, 100)} = ${S1(1, k, q.N0 * q.p / 100)}명`], `전체 ${q.N0}명 중 ${q.p}%`),
+  parts: q => [{k: 0, v: q.p, w: nz([100 - q.p, q.p * 10, 100])}, {k: 1, v: q.N0 * q.p / 100, w: nz([q.p, q.N0 - q.N0 * q.p / 100, q.N0 * q.p / 10])}],
+  tip: () => '백분율은 100분의 몇이에요. 전체에 곱해요.'};
+G.graph6 = q => [{k: 0, v: q.p, hint: `${q.p}%는 100분의 몇?`}, {k: 1, v: q.N0 * q.p / 100, hint: `${q.N0} × ${q.p} ÷ 100 = ?`}];
+
+// 새 유형의 그림은 같은 칸이 여러 번 나와도 ?는 처음 한 곳에만 (나머지는 빈칸)
+['add3','add2','divbase','fracof','unitlen','unitvw','circle','angle','fdiv1','fdiv2','ddiv1','ddiv2','ratio','propor','prism','volume','circarea','fracpic','mixconv','dec3','place','decbase','factor','fracdec','trikind','quadkind','polygon','pattern','corr','areaunit','cuboid','picgraph','table3','graph6'].forEach(id => {
+  const t = T[id]; if(!t || t._once) return; const v0 = t.view; t._once = true;
+  t.view = function(p, k){ S1 = once(k); try { return v0.call(this, p, k); } finally { S1 = slot; } }; });
 function guide(id){
   const t = T[id]; if(!t || !G[id]) return null;
   for(let n = 0; n < 30; n++){ const p = t.make(); if(!p) continue;
