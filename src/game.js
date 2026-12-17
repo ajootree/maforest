@@ -1074,6 +1074,20 @@ const springBoost = () => S.ending >= 3 ? 2 : 1; // 엔딩 뒤 봄맞이: 탐험
 // 틀리면 그 주제의 pre로 한 단계 내려가(🌱 기초 다지기) 맞히면 원래 주제로 다시 올라와요(🔁 다시 도전).
 // path: 돌아가 다시 확인할 주제들(최대 3단계), drill: 다음에 낼 주제, fails: 이번에 주제별로 틀린 횟수
 function startZoneQuiz(zone){ session = {zone, streak:0, solved:0, got:0, gold:0, path:[], drill:null, mode:'', fails:{}}; askZone(); }
+// 한 번 틀린 건 실수일 수 있어요: 같은 주제(같은 단계)를 이어서 풀게 하고, 최근 3번 중 2번 틀리면 그때 내려가요.
+// 2번 맞히면(예: 틀림·맞음·맞음) 통과 → 원래 흐름으로.
+function ladderTry(T, ok){
+  const s = session; if(!T) return ok ? ladderRight() : null;
+  if(!s.win || s.win.id !== T) s.win = {id: T, r: []};
+  s.win.r.push(ok); const r = s.win.r.slice(-3), wrong = r.filter(x => !x).length, right = r.length - wrong;
+  const restore = () => { if(s.retry){ s.drill = s.retry.drill; s.mode = s.retry.mode; s.retry = null; } };
+  if(ok){
+    if(wrong && right < 2) return; // 한 번 틀린 뒤 아직 2번 못 맞혔어요: 같은 주제 한 번 더
+    s.win = null; restore(); return ladderRight();
+  }
+  if(wrong >= 2){ s.win = null; restore(); return ladderWrong(T); } // 3번 중 2번 틀림 → 한 단계 내려가요
+  if(!s.retry){ s.retry = {drill: s.drill, mode: s.mode}; s.drill = T; s.mode = T.startsWith('S:') ? s.mode : 'again'; } // 같은 주제로 한 번 더
+}
 function ladderWrong(T){
   const s = session; s.fails[T] = (s.fails[T]||0) + 1;
   if(s.fails[T] >= 3){ s.drill = s.path.pop() || null; s.mode = s.drill ? 'up' : ''; return; } // 같은 주제를 세 번 틀리면 넘어가요
@@ -1095,7 +1109,7 @@ function ladderRight(){
 }
 function askZone(){
   if(session.drill && session.drill.startsWith('G:')) return askGuide();
-  const modeNow = session.mode;
+  const modeNow = session.mode, retryDown = !!(session.retry && session.retry.mode === 'down');
   const z = ZONES[session.zone], q = nextQ(session.zone, session.drill);
   const lad = (session.drill && session.drill.startsWith('S:')) ? '<i class="q-lad down">🪜 한 단계씩</i>' : {scaf:'<i class="q-lad down">🪜 한 단계씩</i>', down:'<i class="q-lad down">🌱 기초 다지기</i>', up:'<i class="q-lad up">🔁 다시 도전</i>', again:'<i class="q-lad up">🔁 한 번 더</i>'}[session.mode] || '';
   const m = modal(`<div class="q-meta" style="--zbg:${z.bg}"><span>${z.e} ${z.name}<i class="q-tag">${q.tag||z.unit}</i>${lad}</span><span>${springBoost()>1?'<i class="q-lad up">🌸 2배</i> ':''}🔥 연속 ${session.streak} · 이번에 ${RES[z.res].e}${session.got} 🪙${session.gold}</span></div>
@@ -1107,7 +1121,7 @@ function askZone(){
   const judge = ok => {
     logTry(q.tid, ok);
     if(ok){
-      sndOK(); const zone = session.zone; ladderRight();
+      sndOK(); const zone = session.zone; ladderTry(q.tid, true);
       { const id = q.tid || ''; S.stats.topic = S.stats.topic || {}; if(id.startsWith('S:')) S.stats.scaf++; else if(id) S.stats.topic[id] = (S.stats.topic[id] || 0) + 1;
         if(modeNow === 'down') S.stats.down++; }
       S.quiz[zone]++; session.streak++; session.solved++; S.stats.correct++; S.stats.zoneBest = Math.max(S.stats.zoneBest, session.streak);
@@ -1116,7 +1130,7 @@ function askZone(){
       if(S.night) S.stats.nightQuiz++;
       // 틀린 뒤 내려간 문제(🪜 한 칸 문제·🌱 기초 다지기)는 골드를 반만 줘요. 일부러 틀려 쉬운 문제로 내려가지 않게.
       // (자원과 퀘스트 개수는 똑같이 쳐요. 다시 올라온 원래 문제는 골드도 그대로)
-      const half = modeNow === 'scaf' || modeNow === 'down' || (q.tid || '').startsWith('S:');
+      const half = modeNow === 'scaf' || modeNow === 'down' || (q.tid || '').startsWith('S:') || retryDown;
       let gold = half ? 1 : QUIZ_GOLD;
       if(session.streak % 5 === 0){ const sg = half ? STREAK_GOLD / 2 : STREAK_GOLD; amt += 2; gold += sg; sndFan(); toast(`⚡ 5연속 정답 보너스! ${RES[z.res].e} +2 🪙+${sg}`, 'gold'); }
       amt *= springBoost(); gold *= springBoost();
@@ -1124,7 +1138,7 @@ function askZone(){
       afterChange(false);
       setTimeout(() => { if(!session) return; m.remove(); askZone(); }, 380);
     } else {
-      sndNo(); session.streak = 0; if(q.tid) ladderWrong(q.tid);
+      sndNo(); session.streak = 0; if(q.tid) ladderTry(q.tid, false);
       setTimeout(() => { m.remove(); explain(q, () => { if(session) askZone(); }); }, 300);
     }
   };
