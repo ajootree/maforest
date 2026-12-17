@@ -2148,7 +2148,8 @@ T.gcdlcm = {
     rows.forEach((r, i) => { const last = r[0] === null;
       // 물어보는 칸은 ?, 그보다 아래 줄은 빈 네모(거꾸로 맞히지 않게)
       const cell = (v, j) => !cellK ? v : (i === k.r && j === k.c) ? BQ
-        : (k.strict ? (i > k.r || (i === k.r && j > k.c)) : i > (k.c === 0 ? k.r + 1 : k.r)) ? BE : v; // 나눈 수를 물을 땐 바로 아래 몫 줄까지 보여 줘요(같이 풀기에선 안 보여요)
+        : (i === 0 && j > 0) ? v // 맨 윗줄 두 수는 문제라서 언제나 보여요
+        : (k.strict ? (i > k.r || (i === k.r && k.c > 0 && (j > k.c || j === 0))) : i > (k.c === 0 ? k.r + 1 : k.r)) ? BE : v; // 나눈 수를 물을 땐 바로 아래 몫 줄까지 보여 줘요(같이 풀기에선 안 보여요)
       h += `<tr><td class="vl-g">${last ? '' : cell(r[0], 0)}</td><td class="${last ? 'vl-q' : 'vl-n vl-b'}">${cell(r[1], 1)}</td><td class="${last ? 'vl-q' : 'vl-n'}">${cell(r[2], 2)}</td></tr>`; });
     h += '</tbody></table>';
     // 식을 고르는 문제(gx·lx)면 식을 감춰요(왼쪽 수만 곱해 답이 보이지 않게)
