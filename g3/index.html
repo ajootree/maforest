@@ -5486,8 +5486,11 @@ function askZone(){
       S.stats.zStreak = S.stats.zStreak || {}; S.stats.zStreak[zone] = Math.max(S.stats.zStreak[zone] || 0, session.streak);
       let amt = Math.random() < .8 ? 1 : 2;
       if(S.night) S.stats.nightQuiz++;
-      let gold = QUIZ_GOLD;
-      if(session.streak % 5 === 0){ amt += 2; gold += STREAK_GOLD; sndFan(); toast(`⚡ 5연속 정답 보너스! ${RES[z.res].e} +2 🪙+${STREAK_GOLD}`, 'gold'); }
+      // 틀린 뒤 내려간 문제(🪜 한 칸 문제·🌱 기초 다지기)는 골드를 반만 줘요. 일부러 틀려 쉬운 문제로 내려가지 않게.
+      // (자원과 퀘스트 개수는 똑같이 쳐요. 다시 올라온 원래 문제는 골드도 그대로)
+      const half = modeNow === 'scaf' || modeNow === 'down' || (q.tid || '').startsWith('S:');
+      let gold = half ? 1 : QUIZ_GOLD;
+      if(session.streak % 5 === 0){ const sg = half ? STREAK_GOLD / 2 : STREAK_GOLD; amt += 2; gold += sg; sndFan(); toast(`⚡ 5연속 정답 보너스! ${RES[z.res].e} +2 🪙+${sg}`, 'gold'); }
       amt *= springBoost(); gold *= springBoost();
       S.res[z.res] += amt; session.got += amt; S.gold += gold; session.gold += gold;
       afterChange(false);
@@ -5549,7 +5552,7 @@ function askGuide(){
   const finish = () => {
     document.removeEventListener('keydown', onKey); m.remove();
     // 보상: 스스로 채운 칸 수만큼 그 구역 자원 (적어도 1개), 하나도 안 틀리면 골드도
-    const amt = Math.max(1, n - miss), gold = miss ? 0 : 20;
+    const amt = Math.max(1, n - miss), gold = miss ? 0 : 10; // 틀린 뒤 나오는 풀이라 골드는 일반 문제보다 적게
     S.quiz[zoneG]++; S.stats.correct++; // 같이 풀어요를 끝내면 한 문제 맞힌 것으로 세요 (퀘스트·업적에 반영)
     S.res[z.res] += amt; S.gold += gold; S.stats.guide++; if(!miss) S.stats.guidePerfect++; (S.stats.guideKinds = S.stats.guideKinds || {})[base] = 1;
     if(session){ session.got += amt; session.gold += gold; } sndFan(); afterChange(false);
