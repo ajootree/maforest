@@ -558,6 +558,216 @@ G.line = () => {
 };
 
 // =====================================================================
+//  3·4·6학년 주제 (grades.js에서 학년별로 골라 써요)
+//  오답 보기는 그 학년 학생들이 자주 하는 실수에서 골라요.
+// =====================================================================
+const digs = n => String(n).split('').map(Number);
+// 받아올림 없이 자리끼리 더하기 / 자리끼리 큰 수에서 작은 수 빼기 / 받아내림하고 윗자리 안 줄이기
+const addNoCarry = (a, b) => { const A = digs(a).reverse(), B = digs(b).reverse(); let r = 0; for(let i = 0; i < Math.max(A.length, B.length); i++) r += (((A[i] || 0) + (B[i] || 0)) % 10) * 10 ** i; return r; };
+const subBigSmall = (a, b) => { const A = digs(a).reverse(), B = digs(b).reverse(); let r = 0; for(let i = 0; i < A.length; i++) r += Math.abs((A[i] || 0) - (B[i] || 0)) * 10 ** i; return r; };
+const subNoDec = (a, b) => { const A = digs(a).reverse(), B = digs(b).reverse(); let r = 0; for(let i = 0; i < A.length; i++){ let d = (A[i] || 0) - (B[i] || 0); if(d < 0) d += 10; r += d * 10 ** i; } return r; };
+
+// ----- 2학년 복습 -----
+G.add2 = () => {
+  if(Math.random() < .5){ const a = ri(15, 79), b = ri(12, 89 - a + 10); if(a % 10 + b % 10 < 10 || a + b > 99) return null;
+    return mcN(`${a} + ${b} = ?`, a + b, [addNoCarry(a, b), a + b + 10, a + b - 1, a + b + 1], `일의 자리 ${a % 10} + ${b % 10} = ${a % 10 + b % 10}. 10은 십의 자리로 받아올려요 → ${a + b}`); }
+  const a = ri(31, 95), b = ri(12, a - 10); if(a % 10 >= b % 10) return null;
+  return mcN(`${a} − ${b} = ?`, a - b, [subBigSmall(a, b), subNoDec(a, b), a - b + 1, a - b - 1], `일의 자리 ${a % 10}에서 ${b % 10}를 뺄 수 없으니 십의 자리에서 10을 받아내려요 → ${a - b}`);
+};
+G.mulfact = () => { const a = ri(2, 9), b = ri(2, 9);
+  return mcN(`${a} × ${b} = ?`, a * b, [a * (b + 1), a * (b - 1), a + b, (a + 1) * b], `${a}씩 ${b}묶음 → ${a} × ${b} = ${a * b}`); };
+
+// ----- 3학년 1학기 -----
+G.add3 = () => {
+  if(Math.random() < .5){ const a = ri(125, 689), b = ri(117, 899 - a + 99); if(a + b > 999) return null;
+    const c = a + b; if((a % 10) + (b % 10) < 10 && Math.floor(a / 10) % 10 + Math.floor(b / 10) % 10 < 10) return null;
+    return wkx(mcN(`${a} + ${b} = ?`, c, [addNoCarry(a, b), c + 100, c - 10, c + 10], `일의 자리부터 더하고, 10이 되면 윗자리로 받아올려요 → ${c}<br>받아올린 1을 잊지 말아요!`), 'add3', {a, b, add: true}); }
+  const a = ri(312, 951), b = ri(118, a - 100); const d = digs(a), e = digs(b).reverse().concat([0, 0]).slice(0, 3).reverse();
+  if(d[2] >= e[2] && d[1] >= e[1]) return null;
+  return wkx(mcN(`${a} − ${b} = ?`, a - b, [subBigSmall(a, b), subNoDec(a, b), a - b + 10, a - b - 10], `뺄 수 없으면 윗자리에서 받아내려요(10을 더하고, 윗자리는 1 작아져요) → ${a - b}`), 'add3', {a, b, add: false});
+};
+G.divbase = () => { const b = ri(2, 9), q = ri(2, 9), a = b * q;
+  const t = Math.random() < .5;
+  return wkx(mcN(t ? `${a} ÷ ${b} = ?` : `사탕 ${a}개를 ${b}명에게 똑같이 나누면 한 명에게 몇 개씩일까요?`, q, [a - b, q + 1, q - 1, b, a * b], `${b} × ${q} = ${a}이니까 ${a} ÷ ${b} = ${q}. 나눗셈은 곱셈구구로 몫을 찾아요.`, t ? '' : '개'), 'divbase', {a, b}); };
+G.mul21 = () => { const a = ri(12, 49), b = ri(2, 9); if(a % 10 === 0 || (a % 10) * b < 10) return null;
+  return wkx(mcN(`${a} × ${b} = ?`, a * b, [Math.floor(a / 10) * b * 10 + ((a % 10) * b) % 10, Math.floor(a / 10) * b + (a % 10) * b, a * b + 10, a * (b + 1)], `일의 자리 ${a % 10} × ${b} = ${(a % 10) * b}에서 ${Math.floor((a % 10) * b / 10)}을 십의 자리로 올려요 → ${a * b}`), 'mul21', {a, b}); };
+G.plane3 = () => {
+  const F3 = [
+    ['두 점을 곧게 이은 선은?', '선분', ['직선', '반직선', '곡선']],
+    ['선분을 양쪽으로 끝없이 늘인 곧은 선은?', '직선', ['선분', '반직선', '꺾은선']],
+    ['한 점에서 시작하여 한쪽으로 끝없이 늘인 곧은 선은?', '반직선', ['선분', '직선', '곡선']],
+    ['한 점에서 그은 두 반직선으로 이루어진 도형은?', '각', ['선분', '직각', '꼭짓점']],
+    ['종이를 반듯하게 두 번 접었을 때 생기는 각은?', '직각', ['예각', '둔각', '평각']],
+    ['한 각이 직각인 삼각형은?', '직각삼각형', ['정삼각형', '이등변삼각형', '직사각형']],
+    ['네 각이 모두 직각인 사각형은?', '직사각형', ['직각삼각형', '사다리꼴', '마름모']],
+    ['네 각이 모두 직각이고 네 변의 길이가 모두 같은 사각형은?', '정사각형', ['직사각형', '마름모', '직각삼각형']]];
+  if(Math.random() < .7){ const [q, a, w] = pk(F3); return mc(q, a, shuffle(w), `${a}: ${q.replace('은?', '이에요.').replace('는?', '예요.')}`); }
+  const [n, v] = pk([['직사각형', 4], ['정사각형', 4], ['직각삼각형', 1]]);
+  return mcN(`${n}에는 직각이 몇 개 있을까요?`, v, [v === 4 ? 2 : 3, v === 4 ? 3 : 2, 0, v + 1], `${n}의 직각은 ${v}개예요.`, '개');
+};
+// 길이·들이·무게 계산 (받아올림·받아내림을 1000 또는 10으로)
+function unitCalc(sets, word){
+  const [U, u, m] = pk(sets), add = Math.random() < .5, big = m === 1000;
+  const b1 = big ? 10 * ri(10, 90) : ri(1, 9), b2 = big ? 10 * ri(10, 90) : ri(1, 9);
+  let a1 = ri(2, 8), a2 = ri(1, add ? 6 : a1 - 1);
+  if(add && b1 + b2 < m) return null; if(!add && b1 >= b2) return null; if(!add && a1 - 1 - a2 < 1) return null;
+  const tot = add ? (a1 + a2) * m + b1 + b2 : (a1 - a2) * m + b1 - b2, A = Math.floor(tot / m), B = tot % m, S = (x, y) => `${x} ${U} ${y} ${u}`;
+  const wr = add ? [S(a1 + a2, b1 + b2), S(a1 + a2, B), big ? S(A, b1 + b2 - 100) : S(A + 1, B), S(A + 1, B)]
+    : [S(A, B + m - 100 > 0 && big ? b1 + 100 - b2 : B + 1), S(a1 - a2, b2 - b1), S(A + 1, B), S(A, B + (big ? 100 : 1))];
+  return wkx(mc(`${S(a1, b1)} ${add ? '+' : '−'} ${S(a2, b2)} = ?`, S(A, B), wr.filter(x => !/-|NaN/.test(x)),
+    `1 ${U} = ${N(m)} ${u}예요. ${add ? `${u}끼리 더해 ${N(m)} ${u}가 넘으면 1 ${U}로 받아올려요` : `${u}끼리 뺄 수 없으면 1 ${U}를 ${N(m)} ${u}로 받아내려요`} → ${S(A, B)}`), word, {U, u, m, a1, b1, a2, b2, add});
+}
+const LEN_SETS = [['km', 'm', 1000], ['cm', 'mm', 10]], VW_SETS = [['L', 'mL', 1000], ['kg', 'g', 1000]];
+G.unitlen = () => Math.random() < .5 ? unitCalc(LEN_SETS, 'unitlen') : (() => { const q = G.unit(); return q && /km|mm/.test(q.q) ? q : null; })();
+G.unitvw = () => Math.random() < .55 ? unitCalc(VW_SETS, 'unitvw') : (() => { const q = G.unit(); return q && /mL|kg/.test(q.q) ? q : null; })();
+G.dec3 = () => { const t = ri(1, 3);
+  if(t === 1){ const n = ri(2, 29); if(n % 10 === 0) return null; return mcD(`0.1이 ${n}개인 수는?`, D(n, 1), [D(n, 2), F(n), D(n * 10, 1)], `0.1이 10개면 1이에요. 0.1이 ${n}개면 ${decStr(D(n, 1))}`); }
+  if(t === 2){ const a = ri(1, 15), b = ri(1, 9); return mcD(`${a} cm ${b} mm는 몇 cm일까요?`, D(a * 10 + b, 1), [F(a * 10 + b), D(a * 100 + b, 2), D(a * 10 + b, 2)], `1 mm = 0.1 cm예요. ${a} cm ${b} mm = ${decStr(D(a * 10 + b, 1))} cm`, ' cm'); }
+  const a = ri(11, 89), b = ri(11, 89); if(a === b || Math.floor(a / 10) === Math.floor(b / 10) && false) return null;
+  const x = D(a, 1), y = D(b, 1), big = a > b ? x : y;
+  return mcD(`${decStr(x)}와 ${decStr(y)} 중 더 큰 수는?`, big, [a > b ? y : x], `자연수 부분부터, 같으면 소수 첫째 자리를 비교해요.`, '');
+};
+G.fracof = () => { const b = pk([2, 3, 4, 5, 6, 8]), a = ri(1, b - 1), k = ri(2, 6), n = b * k; if(gcd(a, b) > 1) return null;
+  return wkx(mcN(`${n}의 ${fr(a, b)}는 얼마일까요?`, k * a, [k, n * a, n - a, k + a], `${n}을 똑같이 ${b}묶음으로 나누면 한 묶음은 ${k}. 그중 ${a}묶음이니 ${k} × ${a} = ${k * a}`), 'fracof', {n, a, b}); };
+G.fcmp = () => {
+  if(Math.random() < .5){ const ds = shuffle([2, 3, 4, 5, 6, 8, 10]).slice(0, 4), big = Math.random() < .5, s = ds.slice().sort((x, y) => x - y), r = big ? s[0] : s[3];
+    return mc(`다음 중 가장 ${big ? '큰' : '작은'} 분수는?`, fr(1, r), ds.filter(x => x !== r).map(x => fr(1, x)), `분자가 1인 분수(단위분수)는 분모가 클수록 작아요. 똑같이 나눈 조각이 많을수록 한 조각은 작아지니까요.`); }
+  const d = pk([5, 6, 7, 8, 9, 10, 12]), ns = shuffle(range(1, d - 1)).slice(0, 4), s = ns.slice().sort((x, y) => x - y), big = Math.random() < .5, r = big ? s[3] : s[0];
+  return mc(`다음 중 가장 ${big ? '큰' : '작은'} 분수는?`, fr(r, d), ns.filter(x => x !== r).map(x => fr(x, d)), `분모가 같으면 분자가 클수록 커요.`);
+};
+
+// ----- 3학년 2학기 -----
+const mulNoCarry = (a, b) => digs(a).reverse().reduce((r, d, i) => r + ((d * b) % 10) * 10 ** i, 0);
+G.mul3 = () => {
+  if(Math.random() < .5){ const a = ri(112, 489), b = ri(2, 9); if(a % 10 === 0) return null;
+    return wkx(mcN(`${a} × ${b} = ?`, a * b, [mulNoCarry(a, b), a * b + 100, a * b - 10, a * (b + 1)], `일의 자리부터 곱하고, 올림한 수를 윗자리 곱에 더해요 → ${N(a * b)}`), 'mul3', {a, b}); }
+  const a = ri(12, 49), b = ri(12, 39); if(a % 10 === 0 || b % 10 === 0) return null; const o = b % 10, t = Math.floor(b / 10);
+  return wkx(mcN(`${a} × ${b} = ?`, a * b, [a * o + a * t, a * o + a * t * 100, a * t * 10, a * b + 10], `${a} × ${o} = ${a * o}, ${a} × ${t * 10} = ${a * t * 10}, 두 수를 더해 ${a * b}. 십의 자리를 곱할 땐 한 칸 옮겨 써요.`), 'mul3', {a, b});
+};
+G.div3 = () => { const b = ri(2, 9), big = Math.random() < .5, q = big ? ri(21, 99) : ri(11, 19), r = Math.random() < .6 ? ri(1, b - 1) : 0, a = b * q + r; if(a > 999 || a < 20) return null;
+  const o = (x, y) => y ? `몫 ${x}, 나머지 ${y}` : `몫 ${x}`;
+  return wkx(mc(`${a} ÷ ${b}${r ? '의 몫과 나머지는?' : ' = ?'}`, o(q, r), [r ? o(q - 1, r + b) : o(q + 1, 0), o(q + 10, r), o(q, r + 1 < b ? r + 1 : 0) , r ? o(q + 1, r) : o(q * 10, 0), o(Math.floor(q / 10), r)].filter((x, i, arr) => arr.indexOf(x) === i && x !== o(q, r)),
+    `${b} × ${q} = ${b * q}${r ? `, ${a} − ${b * q} = ${r}. 나머지 ${r}는 나누는 수 ${b}보다 작아야 해요.` : ''}`), 'div3', {a, b});
+};
+G.circle = () => { const t = ri(1, 3);
+  if(t === 1){ const r = ri(2, 15); return wkx(mcN(`반지름이 ${r} cm인 원의 지름은?`, 2 * r, [r, r + 2, r * 4, r / 2 % 1 ? r + 1 : r / 2], `지름은 반지름의 2배예요. ${r} × 2 = ${2 * r} (cm)`, ' cm'), 'circle', {t: 'd', r}); }
+  if(t === 2){ const r = ri(2, 15); return wkx(mcN(`지름이 ${2 * r} cm인 원의 반지름은?`, r, [4 * r, 2 * r, r + 2, r - 1], `반지름은 지름의 반이에요. ${2 * r} ÷ 2 = ${r} (cm)`, ' cm'), 'circle', {t: 'r', r}); }
+  const r = ri(2, 9), n = ri(2, 5);
+  return wkx(mcN(`반지름이 ${r} cm인 원 ${n}개를 한 줄로 맞닿게 이어 그렸어요. 양 끝 사이의 길이는?`, 2 * r * n, [r * n, 2 * r * (n - 1), 2 * r + n, r * n + r], `원 하나의 지름 ${r} × 2 = ${2 * r} cm, ${n}개면 ${2 * r} × ${n} = ${2 * r * n} (cm)`, ' cm'), 'circle', {t: 'n', r, n});
+};
+const PIC_ROW = (v, big) => '<span style="letter-spacing:2px">' + '🔵'.repeat(Math.floor(v / big)) + '🔹'.repeat(v % big) + '</span>';
+G.picgraph = () => { const big = pk([10, 10, 100]), unit = big === 10 ? '그루' : '개', names = shuffle(['가', '나', '다', '라']).map(x => x + ' 마을');
+  const small = big === 10 ? 1 : 10, vals = names.map(() => big === 10 ? ri(11, 48) : 10 * ri(11, 48)), smallN = v => big === 10 ? v : v / 10;
+  const tbl = `<table class="qtab"><tr><th>마을</th><th>${big === 10 ? '나무' : '사과'} 수</th></tr>${names.map((n, i) => `<tr><td>${n}</td><td>${'🔵'.repeat(Math.floor(vals[i] / big))}${'🔹'.repeat(Math.round((vals[i] % big) / small))}</td></tr>`).join('')}</table><div class="seq">🔵 ${big}${unit} · 🔹 ${small}${unit}</div>`;
+  const t = ri(1, 3), i = ri(0, 3), j = (i + 1 + ri(0, 2)) % 4;
+  if(t === 1) return mcN(`${names[i]}의 ${big === 10 ? '나무' : '사과'}는 몇 ${unit}일까요?${tbl}`, vals[i], [Math.floor(vals[i] / big) + Math.round((vals[i] % big) / small), Math.floor(vals[i] / big) * small + (vals[i] % big) / small * big, vals[i] + big, vals[i] - small], `큰 그림 ${Math.floor(vals[i] / big)}개 = ${Math.floor(vals[i] / big) * big}, 작은 그림 ${Math.round((vals[i] % big) / small)}개 = ${vals[i] % big} → ${vals[i]}${unit}`, unit);
+  if(t === 2){ const tot = vals.reduce((a, b) => a + b, 0); return mcN(`네 마을의 ${big === 10 ? '나무' : '사과'}는 모두 몇 ${unit}일까요?${tbl}`, tot, [tot + big, tot - small, tot + small * 2, vals.reduce((a, v) => a + Math.floor(v / big) + Math.round((v % big) / small), 0)], `${vals.join(' + ')} = ${tot}`, unit); }
+  if(vals[i] === vals[j]) return null;
+  return mcN(`${names[i]}와 ${names[j]}의 ${big === 10 ? '나무' : '사과'} 수의 차는?${tbl}`, Math.abs(vals[i] - vals[j]), [vals[i] + vals[j], Math.abs(vals[i] - vals[j]) + big, Math.abs(vals[i] - vals[j]) + small, Math.max(vals[i], vals[j])], `${Math.max(vals[i], vals[j])} − ${Math.min(vals[i], vals[j])} = ${Math.abs(vals[i] - vals[j])}`, unit);
+};
+G.table3 = () => { const cats = shuffle(['봄', '여름', '가을', '겨울']), vals = cats.map(() => ri(3, 12)), tot = vals.reduce((a, b) => a + b, 0), hide = ri(0, 4);
+  const cell = i => i === hide ? '□' : (i === 4 ? tot : vals[i]);
+  const tbl = `<div class="seq">좋아하는 계절별 학생 수</div><table class="qtab"><tr><th>계절</th>${cats.map(c => `<th>${c}</th>`).join('')}<th>합계</th></tr><tr><td>학생 수(명)</td>${[0, 1, 2, 3, 4].map(i => `<td>${cell(i)}</td>`).join('')}</tr></table>`;
+  const v = hide === 4 ? tot : vals[hide];
+  return mcN(`□ 안에 알맞은 수는?${tbl}`, v, hide === 4 ? [tot - 1, tot + 1, Math.max(...vals) * 4] : [tot, tot - v + 1, v + 2, v - 1].filter(x => x !== v), hide === 4 ? `합계 = ${vals.join(' + ')} = ${tot}` : `${tot} − (나머지 세 계절의 합) = ${v}`, '명');
+};
+
+// ----- 4학년 -----
+G.move = () => { const t = ri(1, 3);
+  if(t === 1){ const pool = [0, 1, 6, 8, 9]; let n; do { n = [pk(pool.slice(1)), pk(pool), pk(pool.slice(1))]; } while(n[0] === n[2]);
+    const s = n.join(''), rot = s.split('').reverse().map(d => ({6: 9, 9: 6}[d] ?? d)).join('');
+    if(rot === s || rot.startsWith('0')) return null;
+    return mc(`숫자 카드 ${s}를 180°만큼 돌리면 어떤 수가 될까요?`, rot, [s.split('').reverse().join(''), s.split('').map(d => ({6: 9, 9: 6}[d] ?? d)).join(''), s].filter(x => x !== rot), `180° 돌리면 순서가 거꾸로 되고, 6은 9로, 9는 6으로 보여요 → ${rot}`); }
+  if(t === 2){ const [q, a, w] = pk([['도형을 시계 방향으로 90°만큼 몇 번 돌리면 처음 도형과 같아질까요?', '4번', ['2번', '3번', '1번']],
+      ['도형을 오른쪽으로 2번 뒤집으면 어떻게 될까요?', '처음 도형과 같아요', ['왼쪽으로 뒤집은 모양', '위쪽으로 뒤집은 모양', '180° 돌린 모양']],
+      ['도형을 시계 방향으로 180° 돌린 모양과 같은 것은?', '시계 반대 방향으로 180° 돌린 모양', ['시계 방향으로 90° 돌린 모양', '오른쪽으로 뒤집은 모양', '처음 모양']],
+      ['도형을 밀면 무엇이 달라질까요?', '위치만 달라져요', ['모양이 달라져요', '크기가 달라져요', '방향이 뒤집혀요']],
+      ['도형을 위쪽으로 뒤집으면 어떻게 될까요?', '위쪽과 아래쪽이 바뀌어요', ['왼쪽과 오른쪽이 바뀌어요', '처음 도형과 같아요', '모양이 커져요']]]);
+    return mc(q, a, shuffle(w), `밀기는 위치만, 뒤집기는 방향(위↔아래, 왼쪽↔오른쪽)이, 돌리기는 각도만큼 방향이 바뀌어요.`); }
+  const k = ri(1, 3), d = pk(['시계 방향', '시계 반대 방향']), a = 90 * k, n = 4 + k, tot = (a * n) % 360;
+  return mcN(`도형을 ${d}으로 ${a}°씩 ${n}번 돌린 모양은 ${d}으로 몇 °만큼 돌린 모양과 같을까요? (0° 이상 360° 미만)`, tot, [a * n, a, (tot + 90) % 360, 360 - tot === tot ? 270 : 360 - tot], `${a}° × ${n} = ${a * n}°. 360°를 돌면 처음과 같으니 ${a * n} − 360 = ${tot}°`, '°');
+};
+
+// ----- 6학년 -----
+G.fdiv1 = () => { const t = ri(1, 3);
+  if(t === 1){ const b = pk([3, 4, 5, 6, 7, 8, 9]), a = ri(1, 2 * b); if(a === b || gcd(a, b) > 1 && a % b === 0) return null; const s = F(a, b);
+    return wkx(mcF(`${a} ÷ ${b}의 몫을 분수로 나타내면?`, s, [F(b, a), F(a, b + a), F(a * b, 1), F(1, a * b)], `${a} ÷ ${b} = ${fr(a, b)}${s.d !== b || a > b ? ` = ${H(s)}` : ''}. 나누어지는 수가 분자, 나누는 수가 분모예요.`), 'fdiv1', {t: 'nn', a, b}); }
+  const b = pk([2, 3, 4, 5, 6, 8]), n = ri(2, 6), a = t === 2 ? n * ri(1, 3) : ri(1, b * 2); if(gcd(a, b) > 1 && t === 3) return null; const s = F(a, b * n);
+  return wkx(mcF(`${fr(a, b)} ÷ ${n} = ?`, s, [F(a * n, b), F(a, b + n), F(n, a * b) , F(a + n, b * n)], `${fr(a, b)} ÷ ${n} = ${fr(a, b)} × ${fr(1, n)} = ${fr(a, b * n)}${s.d !== b * n ? ` = ${H(s)}` : ''}. ÷ ${n}는 × ${fr(1, n)}과 같아요.`), 'fdiv1', {t: 'fn', a, b, n});
+};
+G.fdiv2 = () => { const [b, d] = denPick(); const a = cop(b), c = cop(d); if(feq(F(a, b), F(c, d))) return null;
+  const s = F(a * d, b * c), same = Math.random() < .35;
+  if(same){ const L = b, x = ri(2, 3 * L), y = ri(1, L - 1); if(x === y || gcd(y, L) > 1) return null; const r = F(x, y);
+    return wkx(mcF(`${fr(x, L)} ÷ ${fr(y, L)} = ?`, r, [F(x, L * y), F(x * y, L * L), F(y, x), F(x - y, L)], `분모가 같으면 분자끼리 나눠요: ${x} ÷ ${y} = ${H(r)}`), 'fdiv2', {a: x, b: L, c: y, d: L}); }
+  return wkx(mcF(`${fr(a, b)} ÷ ${fr(c, d)} = ?`, s, [F(a * c, b * d), F(b * c, a * d), F(a, b * c), F(a * d + 1, b * c)], `나누는 분수의 분자와 분모를 바꾸어 곱해요: ${fr(a, b)} × ${fr(d, c)} = ${fr(a * d, b * c)} = ${H(s)}`), 'fdiv2', {a, b, c, d});
+};
+// 소수 ÷ 자연수: 자연수처럼 나누고 소수점을 그대로 올려 찍어요
+G.ddiv1 = () => { const n = ri(2, 9), q = ri(12, 99), pp = pk([1, 1, 2]), P = n * q; if(q % 10 === 0) return null;
+  const x = D(P, pp), s = D(q, pp);
+  return wkx(mcD(`${decStr(x)} ÷ ${n} = ?`, s, [fmul(s, F(10)), fmul(s, F(1, 10)), F(q), fadd(s, D(1, pp))], `소수점을 생각하지 않고 ${P} ÷ ${n} = ${q}로 나눈 뒤, 나누어지는 수의 소수점 바로 위에 몫의 소수점을 찍어요 → ${decStr(s)}`), 'ddiv1', {P, pp, n});
+};
+// 소수 ÷ 소수: 두 수에 똑같이 10, 100을 곱해 자연수의 나눗셈으로
+G.ddiv2 = () => { const y = ri(2, 9), q = ri(2, 19), t = Math.random() < .5, Y = D(y, 1), X = t ? D(y * q, 1) : D(y * q, 2), s = t ? F(q) : D(q, 1);
+  if(q % 10 === 0) return null;
+  return wkx(mcD(`${decStr(X)} ÷ ${decStr(Y)} = ?`, s, [fmul(s, F(10)), fmul(s, F(1, 10)), fmul(s, F(1, 100)), fadd(s, F(1))], `나누는 수가 자연수가 되도록 두 수의 소수점을 똑같이 한 자리씩 옮겨요: ${decStr(fmul(X, F(10)))} ÷ ${y} = ${decStr(s)}`), 'ddiv2', {Xi: y * q, px: t ? 1 : 2, y});
+};
+G.ratio = () => { const t = ri(1, 3);
+  if(t === 1){ const a = ri(2, 9), b = ri(2, 9); if(a === b) return null; const s = F(a, b);
+    return mcF(`${a} : ${b}의 비율을 분수로 나타내면?`, s, [F(b, a), F(a, a + b), F(b, a + b)], `비율 = (비교하는 양) ÷ (기준량) = ${a} ÷ ${b} = ${H(s)}. 기호 : 의 오른쪽이 기준량이에요.`); }
+  if(t === 2){ const N = pk([20, 25, 40, 50, 200, 500]), M = N * ri(1, 19) / 20; if(M % 1 || M <= 0 || M >= N) return null; const pct = M / N * 100;
+    return wkx(mcN(`전체 ${N}명 중 ${M}명이 안경을 썼어요. 안경을 쓴 학생은 전체의 몇 %일까요?`, pct, [M, 100 - pct, Math.round(N / M * 100) > 1000 ? pct + 5 : Math.round(N / M * 100), pct / 10 % 1 ? pct + 10 : pct / 10], `${M} ÷ ${N} = ${decStr(F(M, N))}, 백분율은 × 100 → ${pct}%`, '%'), 'ratio', {N, M}); }
+  const a = ri(2, 9), b = ri(2, 9); if(a === b) return null;
+  return mc(`"${b}에 대한 ${a}의 비"를 바르게 나타낸 것은?`, `${a} : ${b}`, [`${b} : ${a}`, `${a} : ${a + b}`, `${b} : ${a + b}`], `"~에 대한"의 ~가 기준량이라 : 의 오른쪽에 써요 → ${a} : ${b}`);
+};
+G.propor = () => {
+  if(Math.random() < .55){ const a = ri(2, 9), k = ri(2, 6), b = ri(2, 9); if(a === b) return null; const c = a * k, x = b * k;
+    return wkx(mcN(`비례식 ${a} : ${b} = ${c} : □에서 □에 알맞은 수는?`, x, [b + c - a, c, a * b, b * c], `외항의 곱 = 내항의 곱: ${a} × □ = ${b} × ${c} = ${b * c} → □ = ${b * c} ÷ ${a} = ${x}`), 'propor', {t: 'eq', a, b, c}); }
+  const m = ri(1, 5), n = ri(1, 5); if(m === n || gcd(m, n) > 1) return null; const T = (m + n) * ri(3, 12), v = T / (m + n) * m;
+  return wkx(mcN(`구슬 ${T}개를 가와 나에게 ${m} : ${n}로 나누어 주면 가는 몇 개를 가질까요?`, v, [T / m % 1 ? T / (m + n) * n : T / m, T / (m + n) * n, T * m / n % 1 ? v + m : T * m / n, T / (m + n)].filter(x => x !== v), `${T} × ${fr(m, m + n)} = ${v}. 전체를 ${m} + ${n} = ${m + n}으로 나눈 것 중 ${m}만큼이에요.`, '개'), 'propor', {t: 'share', T, m, n});
+};
+G.graph6 = () => { const it = shuffle(['축구', '피구', '줄넘기', '수영']); let p = [ri(3, 8) * 5, ri(2, 6) * 5, ri(2, 5) * 5]; p.push(100 - p[0] - p[1] - p[2]); if(p[3] <= 0) return null;
+  const N = pk([20, 40, 60, 200]), i = ri(0, 3), cnt = N * p[i] / 100; if(cnt % 1) return null;
+  const W0 = 300, band = `<svg class="qfig" width="${W0 + 4}" height="56" viewBox="-2 -2 ${W0 + 4} 56">${(() => { let x = 0; return p.map((v, k) => { const w = W0 * v / 100, s = `<rect x="${x}" y="0" width="${w}" height="34" fill="${['#9dd0f7', '#fde68a', '#bbf7d0', '#fbcfe8'][k]}" stroke="${INK}" stroke-width="2"/>` + lbl(x + w / 2, 17, `${it[k]}`, 11) + lbl(x + w / 2, 46, `${v}%`, 11); x += w; return s; }).join(''); })()}</svg>`;
+  if(Math.random() < .5) return mcN(`좋아하는 운동을 조사한 띠그래프예요. 조사한 학생이 ${N}명이면 ${it[i]}를 좋아하는 학생은 몇 명일까요?${band}`, cnt, [p[i], N - cnt, cnt * 2, N / p[i] % 1 ? cnt + 1 : N / p[i]], `${N} × ${p[i]}/100 = ${cnt}명`, '명');
+  const j = (i + 1) % 4; if(p[i] % p[j] || p[i] === p[j]) return null;
+  return mcN(`${it[i]}를 좋아하는 학생 수는 ${it[j]}를 좋아하는 학생 수의 몇 배일까요?${band}`, p[i] / p[j], [p[i] - p[j], p[i] / p[j] + 1, p[j] / p[i] < 1 ? 2 * p[i] / p[j] : 1], `${p[i]}% ÷ ${p[j]}% = ${p[i] / p[j]}배`, '배');
+};
+G.prism = () => { const n = ri(3, 8), NM = {3: '삼', 4: '사', 5: '오', 6: '육', 7: '칠', 8: '팔'}[n], kind = Math.random() < .5 ? '각기둥' : '각뿔', what = pk(['면', '모서리', '꼭짓점']);
+  const v = kind === '각기둥' ? {면: n + 2, 모서리: 3 * n, 꼭짓점: 2 * n}[what] : {면: n + 1, 모서리: 2 * n, 꼭짓점: n + 1}[what];
+  const other = kind === '각기둥' ? {면: n + 1, 모서리: 2 * n, 꼭짓점: n + 1}[what] : {면: n + 2, 모서리: 3 * n, 꼭짓점: 2 * n}[what];
+  return wkx(mcN(`${NM}${kind}의 ${what}은 모두 몇 개일까요?`, v, [other, n, v + 1, v - 1, 2 * n + 2], kind === '각기둥' ? `${n}각기둥: 면 ${n} + 2 = ${n + 2}, 모서리 ${n} × 3 = ${3 * n}, 꼭짓점 ${n} × 2 = ${2 * n}` : `${n}각뿔: 면 ${n} + 1 = ${n + 1}, 모서리 ${n} × 2 = ${2 * n}, 꼭짓점 ${n} + 1 = ${n + 1}`, '개'), 'prism', {n, kind, what});
+};
+G.volume = () => { const t = ri(1, 4), a = ri(2, 12), b = ri(2, 12), c = ri(2, 10);
+  if(t === 1) return wkx(mcN(`가로 ${a} cm, 세로 ${b} cm, 높이 ${c} cm인 직육면체의 부피는?`, a * b * c, [2 * (a * b + b * c + c * a), a * b + b * c + c * a, a + b + c, a * b * c + a * b], `(가로) × (세로) × (높이) = ${a} × ${b} × ${c} = ${a * b * c} (cm³)`, ' cm³'), 'volume', {t: 'v', a, b, c});
+  if(t === 2) return wkx(mcN(`가로 ${a} cm, 세로 ${b} cm, 높이 ${c} cm인 직육면체의 겉넓이는?`, 2 * (a * b + b * c + c * a), [a * b * c, a * b + b * c + c * a, 6 * a * b, 2 * (a * b + b * c + c * a) - a * b], `(세 면의 넓이의 합) × 2 = (${a * b} + ${b * c} + ${c * a}) × 2 = ${2 * (a * b + b * c + c * a)} (cm²)`, ' cm²'), 'volume', {t: 's', a, b, c});
+  if(t === 3) return wkx(mcN(`한 모서리가 ${a} cm인 정육면체의 부피는?`, a ** 3, [a * a * 6, a * 3, a * a, a * 12], `${a} × ${a} × ${a} = ${a ** 3} (cm³)`, ' cm³'), 'volume', {t: 'v', a, b: a, c: a});
+  const m = ri(2, 9); return mcN(`${m} m³는 몇 cm³일까요?`, m * 1000000, [m * 1000, m * 100, m * 10000], `1 m³ = 100 cm × 100 cm × 100 cm = 1000000 cm³`, ' cm³');
+};
+G.circarea = () => { const t = ri(1, 3), r = ri(2, 10), PI = D(314, 2);
+  if(t === 1){ const s = fmul(F(2 * r), PI); return wkx(mcD(`반지름이 ${r} cm인 원의 원주는? (원주율 3.14)`, s, [fmul(F(r), PI), fmul(F(r * r), PI), fmul(F(4 * r), PI)], `원주 = 지름 × 원주율 = ${2 * r} × 3.14 = ${decStr(s)} (cm)`, ' cm'), 'circarea', {t: 'c', r}); }
+  if(t === 2){ const s = fmul(F(r * r), PI); return wkx(mcD(`반지름이 ${r} cm인 원의 넓이는? (원주율 3.14)`, s, [fmul(F(2 * r), PI), fmul(F(4 * r * r), PI), fmul(F(r), PI)], `원의 넓이 = 반지름 × 반지름 × 원주율 = ${r} × ${r} × 3.14 = ${decStr(s)} (cm²)<br>지름을 곱하면 안 돼요!`, ' cm²'), 'circarea', {t: 'a', r}); }
+  const d = 2 * r, c = fmul(F(d), PI);
+  return mcD(`원주가 ${decStr(c)} cm인 원의 지름은? (원주율 3.14)`, F(d), [F(r), F(d * 2), fmul(c, F(1, 2))], `지름 = 원주 ÷ 원주율 = ${decStr(c)} ÷ 3.14 = ${d} (cm)`, ' cm');
+};
+G.space = () => { const cells = range(1, ri(4, 6)).map(() => ri(1, 3)), tot = cells.reduce((a, b) => a + b, 0);
+  return mcN(`위에서 본 모양의 각 칸에 그 자리에 쌓은 쌓기나무 수를 썼어요. 쌓기나무는 모두 몇 개일까요?<div class="seq">${cells.map(v => `<b style="display:inline-block;width:30px;border:2px solid #35507a;text-align:center;margin:1px">${v}</b>`).join('')}</div>`, tot, [cells.length, Math.max(...cells) * cells.length, tot + 1, tot - 1], `각 칸의 수를 모두 더해요: ${cells.join(' + ')} = ${tot}개`, '개'); };
+G.solid = () => {
+  if(Math.random() < .35){ const r = ri(2, 8), s = fmul(F(2 * r), D(314, 2)); return mcD(`밑면의 반지름이 ${r} cm인 원기둥의 전개도에서 옆면(직사각형)의 가로는? (원주율 3.14)`, s, [fmul(F(r), D(314, 2)), F(2 * r), fmul(F(r * r), D(314, 2))], `옆면의 가로 = 밑면의 둘레 = ${2 * r} × 3.14 = ${decStr(s)} (cm)`, ' cm'); }
+  const [q, a, w] = pk([['원뿔에서 꼭짓점은 몇 개일까요?', '1개', ['2개', '0개', '3개']], ['원기둥의 두 밑면은 어떤가요?', '서로 평행하고 합동인 원', ['서로 수직인 원', '크기가 다른 원', '합동인 다각형']],
+    ['어느 방향에서 보아도 모양이 원인 입체도형은?', '구', ['원기둥', '원뿔', '정육면체']], ['원기둥의 전개도에서 옆면의 모양은?', '직사각형', ['원', '삼각형', '부채꼴']],
+    ['원뿔의 밑면은 몇 개일까요?', '1개', ['2개', '0개', '3개']], ['직각삼각형의 한 변을 기준으로 한 바퀴 돌리면 생기는 입체도형은?', '원뿔', ['원기둥', '구', '각뿔']],
+    ['직사각형의 한 변을 기준으로 한 바퀴 돌리면 생기는 입체도형은?', '원기둥', ['원뿔', '구', '각기둥']], ['반원의 지름을 기준으로 한 바퀴 돌리면 생기는 입체도형은?', '구', ['원뿔', '원기둥', '반구']]]);
+  return mc(q, a, shuffle(w), `원기둥: 밑면 2개(평행·합동), 원뿔: 밑면 1개·꼭짓점 1개, 구: 어느 쪽에서 봐도 원`);
+};
+// 4학년 각도의 합·차
+const angleSc = G.angle;
+G.angle = () => { const q = angleSc(); if(!q) return null;
+  const m = q.q.match(/^삼각형에서[\s\S]*?/) && q.exp.match(/180° − (\d+)° − (\d+)°/); if(m) return wkx(q, 'angle', {t: 'tri', a: +m[1], b: +m[2]});
+  const m2 = q.exp.match(/360° − (\d+)° − (\d+)° − (\d+)°/); if(m2) return wkx(q, 'angle', {t: 'quad', a: +m2[1], b: +m2[2], c: +m2[3]});
+  return q; };
+
+
+// =====================================================================
 //  별똥별 돌발 퀴즈 (OX)
 // =====================================================================
 const OX = {
@@ -700,6 +910,86 @@ W.w_unit = () => {
   return {q: `무게가 ${a} kg ${b} g인 가방에서 ${c} g인 책을 꺼냈어요. 가방의 무게는 몇 g일까요?`, ans: F(a * 1000 + b - c), unit: 'g', exp: `${a} kg ${b} g = ${a * 1000 + b} g, ${a * 1000 + b} − ${c} = ${a * 1000 + b - c} g`};
 };
 
+// ===================== 3·4·6학년 문장제 =====================
+W.w_add3 = () => { const who = nm();
+  if(Math.random() < .5){ const a = ri(125, 589), b = ri(118, 399); if(a + b > 999) return null; return {q: `${JW(who)} 줄넘기를 어제 ${a}번, 오늘 ${b}번 했어요. 이틀 동안 모두 몇 번 했을까요?`, ans: F(a + b), unit: '번', exp: `${a} + ${b} = ${a + b}`, wk: ['add3', {a, b, add: true}]}; }
+  const a = ri(412, 950), b = ri(128, a - 100); return {q: `도서관에 책이 ${a}권 있었어요. 그중 ${b}권을 빌려 갔다면 남은 책은 몇 권일까요?`, ans: F(a - b), unit: '권', exp: `${a} − ${b} = ${a - b}`, wk: ['add3', {a, b, add: false}]}; };
+W.w_mul3 = () => { const t = ri(1, 3);
+  if(t === 1){ const a = ri(12, 49), b = ri(3, 9); return {q: `한 상자에 사과가 ${a}개씩 들어 있어요. ${b}상자에 든 사과는 모두 몇 개일까요?`, ans: F(a * b), unit: '개', exp: `${a} × ${b} = ${a * b}`, wk: ['mul21', {a, b}]}; }
+  if(t === 2){ const a = ri(112, 350), b = ri(3, 8); return {q: `하루에 ${a}걸음씩 ${b}일 동안 걸었어요. 모두 몇 걸음을 걸었을까요?`, ans: F(a * b), unit: '걸음', exp: `${a} × ${b} = ${a * b}`, wk: ['mul3', {a, b}]}; }
+  const a = ri(12, 39), b = ri(12, 29); if(a % 10 === 0 || b % 10 === 0) return null; return {q: `한 줄에 ${a}명씩 ${b}줄로 서 있어요. 모두 몇 명일까요?`, ans: F(a * b), unit: '명', exp: `${a} × ${b} = ${a * b}`, wk: ['mul3', {a, b}]}; };
+W.w_div3 = () => { const b = ri(3, 9), q = ri(6, 25), r = ri(1, b - 1), a = b * q + r;
+  if(Math.random() < .5) return {q: `연필 ${a}자루를 한 명에게 ${b}자루씩 나누어 주면 몇 명에게 줄 수 있을까요?`, ans: F(q), unit: '명', exp: `${a} ÷ ${b} = ${q} ··· ${r}. 남는 ${r}자루로는 한 명에게 줄 수 없어요.`, wk: ['div3', {a, b}]};
+  return {q: `학생 ${a}명이 한 모둠에 ${b}명씩 앉으려고 해요. 모두 앉으려면 모둠 책상은 적어도 몇 개 필요할까요?`, ans: F(q + 1), unit: '개', exp: `${a} ÷ ${b} = ${q} ··· ${r}. 남은 ${r}명도 앉아야 하니 ${q} + 1 = ${q + 1}개`, wk: ['div3', {a, b}]}; };
+W.w_fracof = () => { const b = pk([3, 4, 5, 6, 8]), a = ri(1, b - 1), k = ri(2, 6), n = b * k; if(gcd(a, b) > 1) return null;
+  return {q: `귤 ${n}개 중 ${fr(a, b)}를 먹었어요. 먹은 귤은 몇 개일까요?`, ans: F(k * a), unit: '개', exp: `${n} ÷ ${b} = ${k}, ${k} × ${a} = ${k * a}`, wk: ['fracof', {n, a, b}]}; };
+W.w_time3 = () => { const h1 = ri(1, 3), m1 = ri(20, 50), m2 = ri(15, 55); if(m1 + m2 < 60) return null; const tot = h1 * 60 + m1 + m2;
+  return {q: `${JW(nm())} 공부를 ${h1}시간 ${m1}분 하고, 운동을 ${m2}분 했어요. 모두 몇 분 동안 했을까요?`, ans: F(tot), unit: '분', exp: `${h1}시간 ${m1}분 = ${h1 * 60 + m1}분, ${h1 * 60 + m1} + ${m2} = ${tot}분`}; };
+W.w_len3 = () => { const a = ri(1, 4), b = 10 * ri(10, 90), c = ri(1, 3), d = 10 * ri(10, 90); const tot = (a + c) * 1000 + b + d;
+  return {q: `집에서 공원까지 ${a} km ${b} m, 공원에서 학교까지 ${c} km ${d} m예요. 집에서 공원을 지나 학교까지는 몇 m일까요?`, ans: F(tot), unit: 'm', exp: `${a * 1000 + b} + ${c * 1000 + d} = ${tot} m (1 km = 1000 m)`}; };
+W.w_big4 = () => { const t = ri(1, 2);
+  if(t === 1){ const m = ri(12, 98) * 10000 + ri(1, 9999); return {q: `${N(m)}원을 10000원짜리 지폐로 최대 몇 장까지 바꿀 수 있을까요?`, ans: F(Math.floor(m / 10000)), unit: '장', exp: `${N(m)}에서 만의 자리까지 보면 ${Math.floor(m / 10000)}만 → ${Math.floor(m / 10000)}장`}; }
+  const a = ri(2, 9) * 10000, k = ri(3, 6), st = pk([1000, 10000]); return {q: `${N(a)}에서 ${N(st)}씩 ${k}번 뛰어 센 수는?`, ans: F(a + st * k), unit: '', exp: `${N(a)} + ${N(st)} × ${k} = ${N(a + st * k)}`}; };
+W.w_mul4 = () => { const a = ri(112, 450), b = ri(12, 45); if(b % 10 === 0) return null;
+  return Math.random() < .5 ? {q: `한 상자에 ${a}원인 지우개를 ${b}개 샀어요. 모두 얼마일까요?`, ans: F(a * b), unit: '원', exp: `${a} × ${b} = ${a * b}`, wk: ['mul', {a, b}]}
+    : (() => { const q = ri(11, 29), r = ri(1, b - 1), A = b * q + r; return A > 999 || A < 100 ? null : {q: `구슬 ${A}개를 한 봉지에 ${b}개씩 담으면 몇 봉지가 되고 몇 개가 남을까요? (봉지 수만 쓰세요)`, ans: F(q), unit: '봉지', exp: `${A} ÷ ${b} = ${q} ··· ${r}`, wk: ['div', {a: A, b}]}; })(); };
+W.w_fsame = () => { const d = pk([4, 5, 6, 8, 10, 12]), a = ri(1, d - 1), b = ri(1, d - 1), w1 = ri(1, 4), w2 = ri(1, 3), x = F(w1 * d + a, d), y = F(w2 * d + b, d);
+  if(Math.random() < .5){ const s = fadd(x, y); return {q: `밀가루를 어제 ${H(x)} kg, 오늘 ${H(y)} kg 썼어요. 이틀 동안 쓴 밀가루는 모두 몇 kg일까요?`, ans: s, unit: 'kg', exp: `${H(x)} + ${H(y)} = ${H(s)}`}; }
+  if(x.n * y.d <= y.n * x.d) return null; const s = fsub(x, y); return {q: `끈이 ${H(x)} m 있었어요. 그중 ${H(y)} m를 썼다면 남은 끈은 몇 m일까요?`, ans: s, unit: 'm', exp: `${H(x)} − ${H(y)} = ${H(s)}`}; };
+W.w_dadd = () => { const a = ri(11, 99), b = ri(101, 499); if(a % 10 === 0 || b % 10 === 0) return null;
+  if(Math.random() < .5){ const s = D(a * 10 + b, 2); return {q: `${JW(nm())} 우유를 ${decStr(D(a, 1))} L, 주스를 ${decStr(D(b, 2))} L 샀어요. 모두 몇 L일까요?`, ans: s, unit: 'L', kind: 'dec', exp: `${decStr(D(a, 1))} + ${decStr(D(b, 2))} = ${decStr(s)}`}; }
+  const big = Math.max(a * 10, b), small = Math.min(a * 10, b); if(big === small) return null; const s = D(big - small, 2);
+  return {q: `물이 ${decStr(D(big, 2))} L 있었어요. 그중 ${decStr(D(small, 2))} L를 마셨다면 남은 물은 몇 L일까요?`, ans: s, unit: 'L', kind: 'dec', exp: `${decStr(D(big, 2))} − ${decStr(D(small, 2))} = ${decStr(s)}`}; };
+W.w_fdiv = () => { const t = ri(1, 3);
+  if(t === 1){ const b = ri(3, 8), a = ri(2, 9); if(a % b === 0) return null; const s = F(a, b); return {q: `피자 ${a}판을 ${b}명이 똑같이 나누어 먹으면 한 명이 먹는 피자는 몇 판일까요?`, ans: s, unit: '판', exp: `${a} ÷ ${b} = ${H(s)}`}; }
+  if(t === 2){ const b = pk([2, 3, 4, 5]), a = cop(b), n = ri(2, 5), s = F(a, b * n); return {q: `주스 ${fr(a, b)} L를 컵 ${n}개에 똑같이 나누어 담으면 한 컵에 몇 L씩일까요?`, ans: s, unit: 'L', exp: `${fr(a, b)} ÷ ${n} = ${fr(a, b)} × ${fr(1, n)} = ${H(s)}`}; }
+  const [b, d] = denPick(), a = cop(b), c = cop(d), s = F(a * d, b * c); return {q: `${fr(c, d)} m의 무게가 ${fr(a, b)} kg인 철사가 있어요. 이 철사 1 m의 무게는 몇 kg일까요?`, ans: s, unit: 'kg', exp: `${fr(a, b)} ÷ ${fr(c, d)} = ${fr(a, b)} × ${fr(d, c)} = ${H(s)}`, wk: ['fdiv2', {a, b, c, d}]}; };
+W.w_ddiv = () => { const n = ri(2, 9), q = ri(12, 89); if(q % 10 === 0) return null;
+  if(Math.random() < .5){ const x = D(n * q, 1), s = D(q, 1); return {q: `리본 ${decStr(x)} m를 ${n}명이 똑같이 나누어 가지면 한 명이 몇 m씩 가질까요?`, ans: s, unit: 'm', kind: 'dec', exp: `${decStr(x)} ÷ ${n} = ${decStr(s)}`, wk: ['ddiv1', {P: n * q, pp: 1, n}]}; }
+  const y = ri(2, 9), k = ri(3, 19); return {q: `물 ${decStr(D(y * k, 1))} L를 ${decStr(D(y, 1))} L씩 병에 나누어 담으면 몇 병이 될까요?`, ans: F(k), unit: '병', exp: `${decStr(D(y * k, 1))} ÷ ${decStr(D(y, 1))} = ${y * k} ÷ ${y} = ${k}`, wk: ['ddiv2', {Xi: y * k, px: 1, y}]}; };
+W.w_ratio = () => { if(Math.random() < .5){ const N = pk([20, 25, 50]), M = N * ri(1, 19) / 20; if(M % 1) return null; return {q: `슛을 ${N}번 던져 ${M}번 넣었어요. 성공률은 몇 %일까요?`, ans: F(M / N * 100), unit: '%', exp: `${M} ÷ ${N} × 100 = ${M / N * 100}%`}; }
+  const price = 1000 * ri(2, 20), pct = pk([10, 20, 25, 30, 40, 50]); return {q: `${N(price)}원짜리 물건을 ${pct}% 할인해서 사면 얼마를 내야 할까요?`, ans: F(price * (100 - pct) / 100), unit: '원', exp: `할인 금액 ${N(price)} × ${pct}/100 = ${N(price * pct / 100)}원, ${N(price)} − ${N(price * pct / 100)} = ${N(price * (100 - pct) / 100)}원`}; };
+W.w_propor = () => { if(Math.random() < .5){ const a = ri(2, 5), b = ri(2, 9) * 100, k = ri(2, 6); return {q: `물 ${a} L에 설탕 ${b} g을 넣는 비율로, 물 ${a * k} L에는 설탕을 몇 g 넣어야 할까요?`, ans: F(b * k), unit: 'g', exp: `${a} : ${b} = ${a * k} : □ → ${a} × □ = ${b} × ${a * k} → □ = ${b * k}`, wk: ['propor', {t: 'eq', a, b, c: a * k}]}; }
+  const m = ri(1, 4), n = ri(2, 5); if(m === n || gcd(m, n) > 1) return null; const T = (m + n) * 1000 * ri(1, 5);
+  return {q: `용돈 ${N(T)}원을 형과 동생이 ${m} : ${n}로 나누어 가지면 동생은 얼마를 가질까요?`, ans: F(T / (m + n) * n), unit: '원', exp: `${N(T)} × ${fr(n, m + n)} = ${N(T / (m + n) * n)}원`, wk: ['propor', {t: 'share', T, m: n, n: m}]}; };
+W.w_circle = () => { const r = ri(2, 10);
+  if(Math.random() < .5) return {q: `반지름이 ${r} m인 원 모양 꽃밭의 넓이는 몇 m²일까요? (원주율 3.14)`, ans: fmul(F(r * r), D(314, 2)), unit: 'm²', kind: 'dec', exp: `${r} × ${r} × 3.14 = ${decStr(fmul(F(r * r), D(314, 2)))}`, wk: ['circarea', {t: 'a', r}]};
+  return {q: `지름이 ${2 * r} cm인 바퀴가 한 바퀴 굴러간 거리는 몇 cm일까요? (원주율 3.14)`, ans: fmul(F(2 * r), D(314, 2)), unit: 'cm', kind: 'dec', exp: `원주 = ${2 * r} × 3.14 = ${decStr(fmul(F(2 * r), D(314, 2)))}`, wk: ['circarea', {t: 'c', r}]}; };
+W.w_volume = () => { const a = ri(3, 12), b = ri(3, 12), c = ri(2, 10);
+  if(Math.random() < .6) return {q: `가로 ${a} cm, 세로 ${b} cm, 높이 ${c} cm인 상자의 부피는 몇 cm³일까요?`, ans: F(a * b * c), unit: 'cm³', exp: `${a} × ${b} × ${c} = ${a * b * c}`, wk: ['volume', {t: 'v', a, b, c}]};
+  return {q: `가로 ${a} cm, 세로 ${b} cm, 높이 ${c} cm인 상자의 겉면을 모두 포장지로 싸려면 포장지는 적어도 몇 cm² 필요할까요?`, ans: F(2 * (a * b + b * c + c * a)), unit: 'cm²', exp: `(${a * b} + ${b * c} + ${c * a}) × 2 = ${2 * (a * b + b * c + c * a)}`, wk: ['volume', {t: 's', a, b, c}]}; };
+
+// ===================== 학년별 별똥별 OX =====================
+const oxF = list => list.map(([s, t]) => () => [s, t, t ? '맞아요!' : '틀린 말이에요. 개념을 다시 확인해 봐요.']);
+const OXG = {
+ 3: {1: [() => { const a = ri(125, 589), b = ri(118, 399), t = Math.random() < .5; return [`${a} + ${b} = ${t ? a + b : addNoCarry(a, b)}`, t || a + b === addNoCarry(a, b), `${a} + ${b} = ${a + b}`]; },
+         () => { const a = ri(2, 9), b = ri(2, 9), t = Math.random() < .5; return [`${a * b} ÷ ${a} = ${t ? b : b + 1}`, t, `${a} × ${b} = ${a * b}이니까 ${a * b} ÷ ${a} = ${b}`]; },
+         () => { const a = ri(12, 39), b = ri(3, 9), t = Math.random() < .5; return [`${a} × ${b} = ${t ? a * b : a * b + 10}`, t, `${a} × ${b} = ${a * b}`]; },
+         ...oxF([['나눗셈의 나머지는 나누는 수보다 작아야 해요.', true], ['0을 어떤 수로 나누면 몫은 0이에요.', true]])],
+     2: [...oxF([[`${fr(1, 2)}은 ${fr(1, 3)}보다 커요.`, true], [`${fr(1, 5)}은 ${fr(1, 4)}보다 커요.`, false], ['0.1이 10개이면 1이에요.', true], ['5 mm는 0.5 cm예요.', true], [`${fr(7, 4)}은 진분수예요.`, false], [`${fr(3, 3)}은 가분수예요.`, true]]),
+         () => { const b = pk([3, 4, 6]), k = ri(2, 5), t = Math.random() < .5; return [`${b * k}의 ${fr(1, b)}은 ${t ? k : k + 1}이에요.`, t, `${b * k} ÷ ${b} = ${k}`]; }],
+     3: [...oxF([['선분은 양쪽으로 끝없이 늘인 곧은 선이에요.', false], ['직사각형은 네 각이 모두 직각이에요.', true], ['정사각형은 직사각형이라고 할 수 있어요.', true], ['원의 지름은 반지름의 2배예요.', true], ['한 원에서 반지름은 모두 길이가 같아요.', true], ['1 km는 100 m예요.', false], ['1 L는 1000 mL예요.', true], ['1 kg은 100 g이에요.', false], ['1분은 60초예요.', true]])],
+     4: [...oxF([['그림그래프에서 큰 그림은 작은 그림보다 더 큰 수를 나타내요.', true], ['표의 합계는 각 항목의 수를 모두 더한 것이에요.', true]]),
+         () => { const a = ri(3, 9), b = ri(3, 9), c = ri(3, 9), t = Math.random() < .5; return [`${a}명, ${b}명, ${c}명의 합계는 ${t ? a + b + c : a + b + c + 1}명이에요.`, t, `${a} + ${b} + ${c} = ${a + b + c}`]; }]},
+ 4: {1: [...oxF([['10000은 9999보다 1 큰 수예요.', true], ['1억은 1000만이 10개인 수예요.', true], ['10000이 10개이면 10만이에요.', true]]),
+         () => { const a = ri(112, 399), b = ri(12, 39), t = Math.random() < .5; return [`${a} × ${b} = ${t ? a * b : a * (b % 10) + a * Math.floor(b / 10)}`, t, `${a} × ${b} = ${a * b}`]; },
+         () => { const b = ri(12, 30), q = ri(11, 25), a = b * q, t = Math.random() < .5; return [`${a} ÷ ${b} = ${t ? q : q + 1}`, t, `${b} × ${q} = ${a}`]; }],
+     2: [...oxF([['분모가 같은 분수의 덧셈은 분모끼리도 더해요.', false], ['0.25는 0.01이 25개인 수예요.', true], ['0.3과 0.30은 같은 수예요.', true], ['0.125는 0.13보다 커요.', false]]),
+         () => { const d = pk([5, 7, 9]), a = ri(1, 3), b = ri(1, 3), t = Math.random() < .5; return [`${fr(a, d)} + ${fr(b, d)} = ${t ? fr(a + b, d) : fr(a + b, 2 * d)}`, t, `분모는 그대로, 분자끼리 더해요: ${fr(a + b, d)}`]; }],
+     3: [...oxF([['삼각형의 세 각의 크기의 합은 180°예요.', true], ['사각형의 네 각의 크기의 합은 360°예요.', true], ['둔각은 90°보다 작은 각이에요.', false], ['정삼각형은 세 각의 크기가 모두 60°예요.', true], ['정사각형은 마름모예요.', true], ['평행사변형은 마주 보는 두 변의 길이가 같아요.', true], ['오각형의 대각선은 5개예요.', true], ['도형을 밀면 모양이 바뀌어요.', false], ['도형을 시계 방향으로 90°씩 4번 돌리면 처음 도형과 같아요.', true]])],
+     4: [...oxF([['꺾은선그래프는 시간에 따라 변하는 모양을 알아보기 좋아요.', true], ['막대그래프에서 막대가 길수록 수량이 많아요.', true]]),
+         () => { const a = ri(2, 9), d = ri(3, 7), t = Math.random() < .5; return [`${a}, ${a + d}, ${a + 2 * d}, ${a + 3 * d} 다음에 올 수는 ${t ? a + 4 * d : a + 4 * d + 1}예요.`, t, `${d}씩 커져요.`]; }]},
+ 6: {1: [() => { const n = ri(2, 9), q = ri(12, 49), t = Math.random() < .5; return [`${decStr(D(n * q, 1))} ÷ ${n} = ${decStr(t ? D(q, 1) : D(q, 2))}`, t, `${n * q} ÷ ${n} = ${q} → ${decStr(D(q, 1))}`]; },
+         () => { const y = ri(2, 9), k = ri(3, 15), t = Math.random() < .5; return [`${decStr(D(y * k, 1))} ÷ ${decStr(D(y, 1))} = ${t ? k : decStr(D(k, 1))}`, t, `${y * k} ÷ ${y} = ${k}`]; },
+         ...oxF([['소수 ÷ 소수는 두 수의 소수점을 똑같이 옮겨 계산해요.', true], ['어떤 수를 1보다 작은 수로 나누면 몫은 처음 수보다 커요.', true]])],
+     2: [...oxF([[`${fr(1, 2)} ÷ ${fr(1, 4)} = 2`, true], [`${fr(2, 3)} ÷ 2 = ${fr(4, 3)}`, false], ['분수의 나눗셈은 나누는 분수의 분자와 분모를 바꾸어 곱해요.', true], [`3 ÷ 4 = ${fr(4, 3)}`, false]]),
+         () => { const [b, d] = denPick(), a = cop(b), c = cop(d), t = Math.random() < .5, s = F(a * d, b * c); return [`${fr(a, b)} ÷ ${fr(c, d)} = ${t ? H(s) : H(F(a * c, b * d))}`, t || feq(s, F(a * c, b * d)), `${fr(a, b)} × ${fr(d, c)} = ${H(s)}`]; }],
+     3: [...oxF([['오각기둥의 꼭짓점은 10개예요.', true], ['사각뿔의 면은 5개예요.', true], ['육각기둥의 모서리는 12개예요.', false], ['1 m³는 1000000 cm³예요.', true], ['원주율은 원의 크기에 따라 달라져요.', false], ['원의 넓이는 반지름 × 반지름 × 원주율이에요.', true], ['원뿔의 꼭짓점은 1개예요.', true], ['구는 어느 방향에서 보아도 원이에요.', true], ['원기둥의 두 밑면은 서로 수직이에요.', false]]),
+         () => { const a = ri(2, 9), b = ri(2, 9), c = ri(2, 9), t = Math.random() < .5; return [`가로 ${a} cm, 세로 ${b} cm, 높이 ${c} cm인 직육면체의 부피는 ${t ? a * b * c : 2 * (a * b + b * c + c * a)} cm³예요.`, t, `${a} × ${b} × ${c} = ${a * b * c}`]; }],
+     4: [...oxF([['3 : 5에서 기준량은 5예요.', true], ['비율 0.25를 백분율로 나타내면 25%예요.', true], ['비례식에서 외항의 곱과 내항의 곱은 같아요.', true], ['띠그래프의 각 항목 백분율을 모두 더하면 100%예요.', true], ['3 : 4와 4 : 3은 같은 비예요.', false]]),
+         () => { const a = ri(2, 6), k = ri(2, 5), b = ri(2, 9), t = Math.random() < .5; return [`${a} : ${b} = ${a * k} : ${t ? b * k : b + k}`, t, `전항과 후항에 같은 수 ${k}를 곱해요: ${b} × ${k} = ${b * k}`]; }]}
+};
+
 // ---------- 주제 고르기 ----------
 function pickW(list){ const tot = list.reduce((a, x) => a + (x.w || 0), 0); let r = Math.random() * tot; for(const x of list){ r -= (x.w || 0); if(r < 0) return x; } return list[0]; }
 // 잘 풀고 있을 때: 본 문항(LEVEL.now 학기)이 기본, 복습 문항은 LEVEL.review 비율로만 섞여요.
@@ -725,7 +1015,7 @@ function quiz(zone, id){
 }
 function ox(zone){
   for(let k = 0; k < 20; k++){
-    try { const [q, t, exp] = pk(OX[zone])(); if(q) return {ox: true, q, truth: !!t, exp}; } catch(e){ console.warn(e); }
+    try { const pool = (OXG[GRADE.n] && OXG[GRADE.n][zone]) || OX[zone]; const [q, t, exp] = pk(pool)(); if(q) return {ox: true, q, truth: !!t, exp}; } catch(e){ console.warn(e); }
   }
   return {ox: true, q: '1 + 1 = 2', truth: true, exp: ''};
 }

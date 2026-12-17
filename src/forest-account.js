@@ -286,9 +286,9 @@ const ForestAccount = (() => {
     status = message;
     const el = document.querySelector("#who .nm small");
     if (el)
-      el.textContent = storageWarning
+      el.textContent = (typeof GRADE !== "undefined" ? GRADE.label + " · " : "") + (storageWarning
         ? "⚠ 기기 저장 실패"
-        : message || "☁ 계정 · 기기 저장";
+        : message || "☁ 계정 · 기기 저장");
   }
   function backup(serial) {
     try {

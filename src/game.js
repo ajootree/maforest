@@ -3,7 +3,7 @@
 // =====================================================================
 // 주소 끝에 #all 을 붙이면 모든 단계를 끝낸 체험용 숲이 열려요 (학생 저장과 따로 저장)
 const DEMO = location.hash === '#all' || !!window.SF_DEMO;
-const SAVE_KEY = DEMO ? 'maforest_demo' : 'maforest_v1';
+const SAVE_KEY = DEMO ? 'maforest_demo' + (GRADE.n === 5 ? '' : '_g' + GRADE.n) : GRADE.save; // 학년마다 따로 저장
 const N = 30, TW = 64, TH = 32, OX = N*TW/2, OY = 230;
 const VIEW_MAX_W = 22*TW + 48; // 이보다 넓은 섬은 양옆이 잘리고 끌어서 둘러봐요
 const landSize = () => LAND[S.land||0], landOff = () => (N - landSize())/2;
@@ -2440,7 +2440,7 @@ function playStory(done, STORY = storyFor()){
 // ---------- 시작 ----------
 const stayOpen = bg => bg.addEventListener('pointerdown', e => { if(e.target === bg) e.stopImmediatePropagation(); }, true); // 바깥을 눌러도 안 닫히게
 function intro(){
-  const m = modal(`<h2 style="text-align:center;font-size:26px">🌲 모여봐요 수학의숲</h2>
+  const m = modal(`<h2 style="text-align:center;font-size:26px">🌲 모여봐요 수학의숲 <small style="font-size:.6em;color:#7a8bb0">${GRADE.label}</small></h2>
     <p style="text-align:center;line-height:1.8;margin-bottom:14px;word-break:keep-all">한파에 숫자들이 꽁꽁 언 겨울 숲, 세계수가 깊이 잠들어 있어요.<br>수학 문제를 풀어 모은 조각으로<br>잠든 세계수를 깨워 주세요!</p>
     <input class="q-input" id="nm" maxlength="10" placeholder="우리 숲 이름을 지어 주세요 (최대 10자)">
     <button class="mbtn" id="go" style="width:100%">🌙 시작하기</button>`);
