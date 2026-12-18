@@ -1069,7 +1069,7 @@ function nextQ(zone, id){
 // 돌발 퀴즈는 OX
 function nextOX(zone){ const x = MATH.ox(zone), a = TEST_EASY ? 0 : (x.truth ? 0 : 1); return {ox:true, q:x.q, o:['O (맞아요)','X (아니에요)'], a, exp:x.exp}; }
 const STREAK_GOLD = 10; // 구역 퀴즈 5연속 정답마다 골드
-const QUIZ_GOLD = 3;    // 수학은 계산이 필요하니 정답마다 골드도 조금씩
+const QUIZ_GOLD = 5;    // 수학은 계산이 필요하니 정답마다 골드도
 const springBoost = () => S.ending >= 3 ? 2 : 1; // 엔딩 뒤 봄맞이: 탐험 자원·골드, 농산물 2배
 // 틀리면 그 주제의 pre로 한 단계 내려가(🌱 기초 다지기) 맞히면 원래 주제로 다시 올라와요(🔁 다시 도전).
 // path: 돌아가 다시 확인할 주제들(최대 3단계), drill: 다음에 낼 주제, fails: 이번에 주제별로 틀린 횟수
@@ -1131,7 +1131,7 @@ function askZone(){
       // 틀린 뒤 내려간 문제(🪜 한 칸 문제·🌱 기초 다지기)는 골드를 반만 줘요. 일부러 틀려 쉬운 문제로 내려가지 않게.
       // (자원과 퀘스트 개수는 똑같이 쳐요. 다시 올라온 원래 문제는 골드도 그대로)
       const half = modeNow === 'scaf' || modeNow === 'down' || (q.tid || '').startsWith('S:') || retryDown;
-      let gold = half ? 1 : QUIZ_GOLD;
+      let gold = half ? 2 : QUIZ_GOLD;
       if(session.streak % 5 === 0){ const sg = half ? STREAK_GOLD / 2 : STREAK_GOLD; amt += 2; gold += sg; sndFan(); toast(`⚡ 5연속 정답 보너스! ${RES[z.res].e} +2 🪙+${sg}`, 'gold'); }
       amt *= springBoost(); gold *= springBoost();
       S.res[z.res] += amt; session.got += amt; S.gold += gold; session.gold += gold;

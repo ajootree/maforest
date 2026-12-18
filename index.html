@@ -999,10 +999,10 @@ const GRADE_N = 5;
 
 // ---------- 자원 ----------
 const RES = {
-  num:{n:'수 조각',e:'🔢',sell:3},      bead:{n:'셈 구슬',e:'🧮',sell:15},
-  frac:{n:'분수 조각',e:'🍰',sell:3},   potion:{n:'성장 물약',e:'🧪',sell:15},
-  shape:{n:'도형 조각',e:'🔷',sell:3},  block:{n:'직육면체 블록',e:'🧊',sell:15},
-  card:{n:'규칙 카드',e:'🃏',sell:3},   cloth:{n:'무늬 천',e:'🧶',sell:20},
+  num:{n:'수 조각',e:'🔢',sell:5},      bead:{n:'셈 구슬',e:'🧮',sell:25},
+  frac:{n:'분수 조각',e:'🍰',sell:5},   potion:{n:'성장 물약',e:'🧪',sell:25},
+  shape:{n:'도형 조각',e:'🔷',sell:5},  block:{n:'직육면체 블록',e:'🧊',sell:25},
+  card:{n:'규칙 카드',e:'🃏',sell:5},   cloth:{n:'무늬 천',e:'🧶',sell:32},
   seed:{n:'배추 씨앗',e:'🌱',sell:0,buy:10}, veg:{n:'채소(아무거나)',e:'🥬',sell:0,virtual:true},
   v_spinach:{n:'시금치',e:'🥬',sell:10}, v_cabbage:{n:'배추',e:'🥬',sell:20}, v_carrot:{n:'당근',e:'🥕',sell:20},
   v_garlic:{n:'마늘',e:'🧄',sell:18}, v_radish:{n:'무',e:'🥬',sell:22}, v_berry:{n:'딸기',e:'🍓',sell:25},
@@ -1139,42 +1139,42 @@ const WORD_TOPICS = [
 // assets/items/<id>.png 그림을 넣으면 상자·이모지 대신 그림이 나와요
 const ITEMS = [
   // 가공소 (설치비에 다른 구역 자원이 들어가서 네 구역을 고루 탐험하게 돼요)
-  {id:'calc',cat:'craft',name:'계산 공방',e:'🧮',w:2,d:2,h:40,c:['#8b7bd0','#5d4f9c','#4a3f80'],cost:{gold:100,shape:30},unlockQ:'q_calc',env:20,desc:'수 조각 3개를 꿰어 🧮셈 구슬 1개를 만들어요.',recipe:{inp:{num:3},out:'bead',n:1,time:15}},
-  {id:'brewery',cat:'craft',name:'분수 물약 공방',e:'⚗️',w:2,d:2,h:30,c:['#8a6a45','#6e5236','#5a4229'],cost:{gold:200,num:30},unlockQ:'q_brew',env:20,desc:'1/3병씩 담긴 분수 조각 3개를 섞으면 3/3, 🧪성장 물약 1병이 돼요.',recipe:{inp:{frac:3},out:'potion',n:1,time:12}},
-  {id:'icebox',cat:'craft',name:'블록 얼음틀',e:'🧊',w:2,d:2,h:34,c:['#5fb3b3','#3f8a8a','#2f7070'],cost:{gold:300,frac:40},unlockQ:'q_icebox',env:20,desc:'도형 조각 3개를 전개도처럼 접어 얼리면 🧊직육면체 블록 1개!',recipe:{inp:{shape:3},out:'block',n:1,time:15}},
-  {id:'loom',cat:'craft',name:'무늬 베틀',e:'🧶',w:2,d:2,h:32,c:['#c9d4ee','#9aa8cc','#8090b8'],cost:{gold:400,card:10,bead:3,potion:3,block:3},unlockQ:'q_loom',env:20,desc:'규칙 카드 3장의 규칙대로 짜면 🧶무늬 천 1장이 나와요.',recipe:{inp:{card:3},out:'cloth',n:1,time:18}},
+  {id:'calc',cat:'craft',name:'계산 공방',e:'🧮',w:2,d:2,h:40,c:['#8b7bd0','#5d4f9c','#4a3f80'],cost:{gold:60,shape:30},unlockQ:'q_calc',env:20,desc:'수 조각 3개를 꿰어 🧮셈 구슬 1개를 만들어요.',recipe:{inp:{num:3},out:'bead',n:1,time:15}},
+  {id:'brewery',cat:'craft',name:'분수 물약 공방',e:'⚗️',w:2,d:2,h:30,c:['#8a6a45','#6e5236','#5a4229'],cost:{gold:120,num:30},unlockQ:'q_brew',env:20,desc:'1/3병씩 담긴 분수 조각 3개를 섞으면 3/3, 🧪성장 물약 1병이 돼요.',recipe:{inp:{frac:3},out:'potion',n:1,time:12}},
+  {id:'icebox',cat:'craft',name:'블록 얼음틀',e:'🧊',w:2,d:2,h:34,c:['#5fb3b3','#3f8a8a','#2f7070'],cost:{gold:180,frac:40},unlockQ:'q_icebox',env:20,desc:'도형 조각 3개를 전개도처럼 접어 얼리면 🧊직육면체 블록 1개!',recipe:{inp:{shape:3},out:'block',n:1,time:15}},
+  {id:'loom',cat:'craft',name:'무늬 베틀',e:'🧶',w:2,d:2,h:32,c:['#c9d4ee','#9aa8cc','#8090b8'],cost:{gold:240,card:10,bead:3,potion:3,block:3},unlockQ:'q_loom',env:20,desc:'규칙 카드 3장의 규칙대로 짜면 🧶무늬 천 1장이 나와요.',recipe:{inp:{card:3},out:'cloth',n:1,time:18}},
   // 발전 시설
-  {id:'lantern',cat:'power',name:'별빛 등불',e:'🏮',w:2,d:2,h:22,c:['#7a5c3e','#5e4630','#4b3826'],cost:{gold:600},unlockQ:'q_power',env:20,desc:'수 조각 10 + 직육면체 블록 5를 넣으면 💡빛 80.',gen:{inp:{num:10,block:5},light:80}},
-  {id:'windmill',cat:'power',name:'봄바람 풍차',e:'🌬️',w:2,d:2,h:40,c:['#b98d5e','#8f6a44','#775634'],cost:{gold:700},unlockQ:'q_power',env:20,desc:'수 조각 5 + 분수 조각 5 + 무늬 천 1을 넣으면 💡빛 80. 무늬 천이 날개가 돼요!',gen:{inp:{num:5,frac:5,cloth:1},light:80}},
-  {id:'worldtree',cat:'power',name:'잠든 세계수',e:'🌲',w:4,d:3,h:10,c:['#7a5c3e','#5e4630','#4b3826'],cost:{gold:1000},unlockQ:'q_tree',env:200,desc:'빛 1000을 모으면 꼭대기 별이 켜져요. 그다음 식량과 성장 물약으로 따스한 기운을 불어넣어요.'},
+  {id:'lantern',cat:'power',name:'별빛 등불',e:'🏮',w:2,d:2,h:22,c:['#7a5c3e','#5e4630','#4b3826'],cost:{gold:360},unlockQ:'q_power',env:20,desc:'수 조각 10 + 직육면체 블록 5를 넣으면 💡빛 80.',gen:{inp:{num:10,block:5},light:80}},
+  {id:'windmill',cat:'power',name:'봄바람 풍차',e:'🌬️',w:2,d:2,h:40,c:['#b98d5e','#8f6a44','#775634'],cost:{gold:420},unlockQ:'q_power',env:20,desc:'수 조각 5 + 분수 조각 5 + 무늬 천 1을 넣으면 💡빛 80. 무늬 천이 날개가 돼요!',gen:{inp:{num:5,frac:5,cloth:1},light:80}},
+  {id:'worldtree',cat:'power',name:'잠든 세계수',e:'🌲',w:4,d:3,h:10,c:['#7a5c3e','#5e4630','#4b3826'],cost:{gold:600},unlockQ:'q_tree',env:200,desc:'빛 1000을 모으면 꼭대기 별이 켜져요. 그다음 식량과 성장 물약으로 따스한 기운을 불어넣어요.'},
   // 농사·채집
-  {id:'greenhouse',cat:'farm',name:'온실 타일',e:'🏡',bed:true,w:2,d:2,h:0,tile:true,c:['#5b8f86','#4a7a72','#3f6a63'],cost:{gold:150},unlockQ:'q_green',env:5,desc:'씨앗을 심으면 🥬겨울 채소가 자라요. 낮에는 2배 빨리!'},
-  {id:'evergreen',cat:'farm',name:'상록수',e:'🌲',w:1,d:1,h:0,cost:{gold:200},unlockQ:'q_ever',env:100,desc:'겨울에도 푸른 나무. 가끔 🌰솔방울이 열려요(최대 5개).'},
-  {id:'cabin',cat:'farm',name:'통나무 오두막',e:'🛖',w:2,d:3,h:30,c:['#9a6b43','#7a5232','#653f22'],cost:{gold:400,veg:20},unlockQ:'q_cabin',env:30,desc:'누르면 숲의 채소와 솔방울을 한 번에 수확해요.'},
-  {id:'flowerbed',cat:'deco',name:'겨울꽃 화단',e:'🌺',bed:true,w:2,d:1,h:6,c:['#6b8f5e','#557448','#45603a'],cost:{gold:100},unlockQ:'q_flower',env:50,desc:'동백과 수선화가 핀 화단. 환경 점수 +50. 편집에서 회전할 수 있어요.'},
+  {id:'greenhouse',cat:'farm',name:'온실 타일',e:'🏡',bed:true,w:2,d:2,h:0,tile:true,c:['#5b8f86','#4a7a72','#3f6a63'],cost:{gold:90},unlockQ:'q_green',env:5,desc:'씨앗을 심으면 🥬겨울 채소가 자라요. 낮에는 2배 빨리!'},
+  {id:'evergreen',cat:'farm',name:'상록수',e:'🌲',w:1,d:1,h:0,cost:{gold:120},unlockQ:'q_ever',env:100,desc:'겨울에도 푸른 나무. 가끔 🌰솔방울이 열려요(최대 5개).'},
+  {id:'cabin',cat:'farm',name:'통나무 오두막',e:'🛖',w:2,d:3,h:30,c:['#9a6b43','#7a5232','#653f22'],cost:{gold:240,veg:20},unlockQ:'q_cabin',env:30,desc:'누르면 숲의 채소와 솔방울을 한 번에 수확해요.'},
+  {id:'flowerbed',cat:'deco',name:'겨울꽃 화단',e:'🌺',bed:true,w:2,d:1,h:6,c:['#6b8f5e','#557448','#45603a'],cost:{gold:60},unlockQ:'q_flower',env:50,desc:'동백과 수선화가 핀 화단. 환경 점수 +50. 편집에서 회전할 수 있어요.'},
   // 크리스마스·겨울 장식
-  {id:'xtree',cat:'deco',name:'크리스마스트리',e:'🎄',w:1,d:1,h:0,cost:{gold:300},unlockQ:'q_green',env:30,desc:'반짝이는 트리. 밤에 더 예뻐요.'},
-  {id:'snowman',cat:'deco',name:'눈사람',e:'⛄',w:1,d:1,h:0,cost:{gold:150},unlockQ:'q_green',env:20,desc:'숲을 지키는 눈사람.'},
-  {id:'sled',cat:'deco',name:'썰매',e:'🛷',w:1,d:1,h:0,cost:{gold:200},unlockQ:'q_green',env:20,desc:'눈밭에 어울리는 썰매.'},
-  {id:'balloon',cat:'deco',name:'열기구',e:'🎈',w:1,d:1,h:0,float:true,cost:{gold:400},unlockQ:'q_green',env:30,desc:'누르면 둥실 떠올라요.'},
-  {id:'lamp',cat:'deco',name:'가로등',e:'🏮',w:1,d:1,h:0,cost:{gold:120},unlockQ:'q_green',env:10,desc:'밤길을 비추는 작은 등.'},
+  {id:'xtree',cat:'deco',name:'크리스마스트리',e:'🎄',w:1,d:1,h:0,cost:{gold:180},unlockQ:'q_green',env:30,desc:'반짝이는 트리. 밤에 더 예뻐요.'},
+  {id:'snowman',cat:'deco',name:'눈사람',e:'⛄',w:1,d:1,h:0,cost:{gold:90},unlockQ:'q_green',env:20,desc:'숲을 지키는 눈사람.'},
+  {id:'sled',cat:'deco',name:'썰매',e:'🛷',w:1,d:1,h:0,cost:{gold:120},unlockQ:'q_green',env:20,desc:'눈밭에 어울리는 썰매.'},
+  {id:'balloon',cat:'deco',name:'열기구',e:'🎈',w:1,d:1,h:0,float:true,cost:{gold:240},unlockQ:'q_green',env:30,desc:'누르면 둥실 떠올라요.'},
+  {id:'lamp',cat:'deco',name:'가로등',e:'🏮',w:1,d:1,h:0,cost:{gold:70},unlockQ:'q_green',env:10,desc:'밤길을 비추는 작은 등.'},
   // 🎄 크리스마스 소품 (꾸미기)
-  {id:'candycane',cat:'deco',name:'지팡이 사탕',e:'🍬',w:1,d:1,h:0,cost:{gold:100},unlockQ:'q_green',env:10,desc:'빨갛고 하얀 줄무늬 사탕 지팡이.'},
-  {id:'wreath',cat:'deco',name:'크리스마스 리스',e:'🎀',w:1,d:1,h:0,cost:{gold:150},unlockQ:'q_green',env:15,desc:'솔잎과 빨간 리본으로 만든 둥근 리스.'},
-  {id:'candle',cat:'deco',name:'촛불 랜턴',e:'🕯️',w:1,d:1,h:0,cost:{gold:140},unlockQ:'q_green',env:12,desc:'눈밭을 따뜻하게 비추는 촛불.'},
-  {id:'ornament',cat:'deco',name:'반짝이 장식공',e:'🎊',w:1,d:1,h:0,cost:{gold:180},unlockQ:'q_green',env:15,desc:'알록달록 커다란 트리 장식공 더미.'},
-  {id:'snowglobe',cat:'deco',name:'스노볼',e:'🔮',w:1,d:1,h:0,cost:{gold:300},unlockQ:'q_green',env:25,desc:'흔들면 눈이 내리는 작은 유리 구슬.'},
-  {id:'reindeer',cat:'deco',name:'루돌프 사슴',e:'🦌',w:1,d:1,h:0,cost:{gold:350},unlockQ:'q_green',env:30,desc:'빨간 코가 반짝이는 사슴.'},
-  {id:'giftpile',cat:'deco',name:'선물 산더미',e:'🎁',w:2,d:2,h:0,cost:{gold:1000},unlockQ:'q_green',env:50,desc:'리본 달린 선물 상자 산더미. 하루(밤낮 한 바퀴)에 한 번 눌러서 선물을 열어요!'},
-  {id:'xtreebig',cat:'deco',name:'광장 대형 트리',e:'🎄',w:2,d:2,h:0,cost:{gold:900},unlockQ:'q_green',env:90,desc:'별과 전구가 가득한 커다란 크리스마스트리.'},
+  {id:'candycane',cat:'deco',name:'지팡이 사탕',e:'🍬',w:1,d:1,h:0,cost:{gold:60},unlockQ:'q_green',env:10,desc:'빨갛고 하얀 줄무늬 사탕 지팡이.'},
+  {id:'wreath',cat:'deco',name:'크리스마스 리스',e:'🎀',w:1,d:1,h:0,cost:{gold:90},unlockQ:'q_green',env:15,desc:'솔잎과 빨간 리본으로 만든 둥근 리스.'},
+  {id:'candle',cat:'deco',name:'촛불 랜턴',e:'🕯️',w:1,d:1,h:0,cost:{gold:80},unlockQ:'q_green',env:12,desc:'눈밭을 따뜻하게 비추는 촛불.'},
+  {id:'ornament',cat:'deco',name:'반짝이 장식공',e:'🎊',w:1,d:1,h:0,cost:{gold:110},unlockQ:'q_green',env:15,desc:'알록달록 커다란 트리 장식공 더미.'},
+  {id:'snowglobe',cat:'deco',name:'스노볼',e:'🔮',w:1,d:1,h:0,cost:{gold:180},unlockQ:'q_green',env:25,desc:'흔들면 눈이 내리는 작은 유리 구슬.'},
+  {id:'reindeer',cat:'deco',name:'루돌프 사슴',e:'🦌',w:1,d:1,h:0,cost:{gold:210},unlockQ:'q_green',env:30,desc:'빨간 코가 반짝이는 사슴.'},
+  {id:'giftpile',cat:'deco',name:'선물 산더미',e:'🎁',w:2,d:2,h:0,cost:{gold:600},unlockQ:'q_green',env:50,desc:'리본 달린 선물 상자 산더미. 하루(밤낮 한 바퀴)에 한 번 눌러서 선물을 열어요!'},
+  {id:'xtreebig',cat:'deco',name:'광장 대형 트리',e:'🎄',w:2,d:2,h:0,cost:{gold:540},unlockQ:'q_green',env:90,desc:'별과 전구가 가득한 커다란 크리스마스트리.'},
   // ---------- 수학의숲만의 수학 장식 (그림 파일 없이 src/mdeco.js가 코드로 그려요) ----------
-  {id:'m_cubes',cat:'deco',name:'쌓기나무 탑',e:'🧊',w:1,d:1,h:0,cost:{gold:250},unlockQ:'q_green',env:25,desc:'쌓기나무 7개로 쌓은 탑. 위, 앞, 옆에서 보면 모양이 달라요.'},
-  {id:'m_numblock',cat:'deco',name:'숫자 블록',e:'🔢',w:1,d:1,h:0,cost:{gold:150},unlockQ:'q_green',env:15,desc:'1, 2, 3이 쓰인 커다란 블록.'},
-  {id:'m_polylamp',cat:'deco',name:'정다면체 등불',e:'💡',w:1,d:1,h:0,cost:{gold:300},unlockQ:'q_green',env:30,desc:'정이십면체 등불. 면 20개가 모두 똑같은 정삼각형이에요. 밤에 빛나요.'},
-  {id:'m_pie',cat:'deco',name:'분수 파이 가판대',e:'🥧',w:1,d:1,h:0,cost:{gold:220},unlockQ:'q_green',env:20,desc:'6조각 중 1조각을 먹었어요. 남은 파이는 5/6!'},
-  {id:'m_sundial',cat:'deco',name:'각도기 해시계',e:'📐',w:1,d:1,h:0,cost:{gold:280},unlockQ:'q_green',env:25,desc:'각도기 눈금이 새겨진 해시계. 10°마다 눈금, 30°마다 굵은 눈금이 있어요.'},
-  {id:'m_abacus',cat:'deco',name:'주판 벤치',e:'🧮',w:2,d:1,h:0,cost:{gold:350},unlockQ:'q_green',env:30,desc:'등받이가 주판인 긴 의자. 회전할 수 있어요.'},
-  {id:'m_tangram',cat:'deco',name:'칠교 정원',e:'🧩',w:2,d:2,h:0,cost:{gold:400},unlockQ:'q_green',env:45,desc:'정사각형 하나를 7조각으로 나눈 칠교판을 깔아 만든 정원.'},
+  {id:'m_cubes',cat:'deco',name:'쌓기나무 탑',e:'🧊',w:1,d:1,h:0,cost:{gold:150},unlockQ:'q_green',env:25,desc:'쌓기나무 7개로 쌓은 탑. 위, 앞, 옆에서 보면 모양이 달라요.'},
+  {id:'m_numblock',cat:'deco',name:'숫자 블록',e:'🔢',w:1,d:1,h:0,cost:{gold:90},unlockQ:'q_green',env:15,desc:'1, 2, 3이 쓰인 커다란 블록.'},
+  {id:'m_polylamp',cat:'deco',name:'정다면체 등불',e:'💡',w:1,d:1,h:0,cost:{gold:180},unlockQ:'q_green',env:30,desc:'정이십면체 등불. 면 20개가 모두 똑같은 정삼각형이에요. 밤에 빛나요.'},
+  {id:'m_pie',cat:'deco',name:'분수 파이 가판대',e:'🥧',w:1,d:1,h:0,cost:{gold:130},unlockQ:'q_green',env:20,desc:'6조각 중 1조각을 먹었어요. 남은 파이는 5/6!'},
+  {id:'m_sundial',cat:'deco',name:'각도기 해시계',e:'📐',w:1,d:1,h:0,cost:{gold:170},unlockQ:'q_green',env:25,desc:'각도기 눈금이 새겨진 해시계. 10°마다 눈금, 30°마다 굵은 눈금이 있어요.'},
+  {id:'m_abacus',cat:'deco',name:'주판 벤치',e:'🧮',w:2,d:1,h:0,cost:{gold:210},unlockQ:'q_green',env:30,desc:'등받이가 주판인 긴 의자. 회전할 수 있어요.'},
+  {id:'m_tangram',cat:'deco',name:'칠교 정원',e:'🧩',w:2,d:2,h:0,cost:{gold:240},unlockQ:'q_green',env:45,desc:'정사각형 하나를 7조각으로 나눈 칠교판을 깔아 만든 정원.'},
   // 사치품 (별 점등 후)
   {id:'lux_aurora',cat:'lux',name:'오로라 분수',e:'⛲',w:2,d:3,h:16,c:['#7dd3fc','#38bdf8','#0ea5e9'],cost:{gold:12000},env:180,desc:'오로라 빛 물줄기가 솟는 분수.'},
   {id:'lux_moai',cat:'lux',name:'눈 모아이',e:'🗿',w:2,d:2,h:0,cost:{gold:10000},env:150,desc:'눈으로 만든 모아이. 그냥 있어 보이려고 놓는 거예요.'},
@@ -1202,7 +1202,7 @@ const PATHS = [
 // ---------- 땅 넓히기 ----------
 // 섬 크기(칸): 처음 14×14에서 시작해 골드를 내고 넓혀요 (최대 30×30)
 const LAND = [14, 18, 22, 26, 30];
-const LAND_COST = [0, 300, 1000, 2500, 6000];
+const LAND_COST = [0, 180, 600, 1500, 3600]; // 문제 수를 줄이려고 건물·땅값을 0.6배로 (사치품은 그대로)
 const SKY_STAGES = ['얼어붙은 숲','숫자가 깨어난 숲','포근한 기운','봄의 기척'];
 // =====================================================================
 //  학년별 설정 — build.sh가 맨 앞에 GRADE_N을 넣어요 (sh build.sh 3 → g3/index.html)
@@ -5441,7 +5441,7 @@ function nextQ(zone, id){
 // 돌발 퀴즈는 OX
 function nextOX(zone){ const x = MATH.ox(zone), a = TEST_EASY ? 0 : (x.truth ? 0 : 1); return {ox:true, q:x.q, o:['O (맞아요)','X (아니에요)'], a, exp:x.exp}; }
 const STREAK_GOLD = 10; // 구역 퀴즈 5연속 정답마다 골드
-const QUIZ_GOLD = 3;    // 수학은 계산이 필요하니 정답마다 골드도 조금씩
+const QUIZ_GOLD = 5;    // 수학은 계산이 필요하니 정답마다 골드도
 const springBoost = () => S.ending >= 3 ? 2 : 1; // 엔딩 뒤 봄맞이: 탐험 자원·골드, 농산물 2배
 // 틀리면 그 주제의 pre로 한 단계 내려가(🌱 기초 다지기) 맞히면 원래 주제로 다시 올라와요(🔁 다시 도전).
 // path: 돌아가 다시 확인할 주제들(최대 3단계), drill: 다음에 낼 주제, fails: 이번에 주제별로 틀린 횟수
@@ -5503,7 +5503,7 @@ function askZone(){
       // 틀린 뒤 내려간 문제(🪜 한 칸 문제·🌱 기초 다지기)는 골드를 반만 줘요. 일부러 틀려 쉬운 문제로 내려가지 않게.
       // (자원과 퀘스트 개수는 똑같이 쳐요. 다시 올라온 원래 문제는 골드도 그대로)
       const half = modeNow === 'scaf' || modeNow === 'down' || (q.tid || '').startsWith('S:') || retryDown;
-      let gold = half ? 1 : QUIZ_GOLD;
+      let gold = half ? 2 : QUIZ_GOLD;
       if(session.streak % 5 === 0){ const sg = half ? STREAK_GOLD / 2 : STREAK_GOLD; amt += 2; gold += sg; sndFan(); toast(`⚡ 5연속 정답 보너스! ${RES[z.res].e} +2 🪙+${sg}`, 'gold'); }
       amt *= springBoost(); gold *= springBoost();
       S.res[z.res] += amt; session.got += amt; S.gold += gold; session.gold += gold;
