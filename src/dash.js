@@ -2,7 +2,7 @@
 //  모여봐요 수학의숲 — 📈 학습 현황판
 //  학생이 자기 기기(또는 계정)에서 직접 보고, 그림(PNG)·표(CSV)·글로 저장해서
 //  패들렛 등에 올려 학급에서 모아 쓸 수 있어요. 교사용 학급 기능 없이도 돼요.
-//  기록: S.stats.topic(주제별 맞힌 수), S.stats.tTry(주제별 푼 수), S.stats.days(날짜별 푼 수)
+//  기록: S.stats.topic(주제별 맞힌 수), S.stats.tTry(주제별 푼 수), S.stats.days(날짜별 학습 시도, 안내 풀이의 각 칸 포함)
 // =====================================================================
 function dashData(){
   const st = S.stats, topic = st.topic || {}, tries = st.tTry || {};
@@ -13,8 +13,9 @@ function dashData(){
     rows.push({z, id: t.id, name: t.n, g: t.g, cur: cur.includes(t.s), c, n, acc: n ? c / n : null});
   }));
   const tc = rows.reduce((a, r) => a + r.c, 0), tn = rows.reduce((a, r) => a + r.n, 0);
-  const zones = [1, 2, 3, 4].map(z => { const rs = rows.filter(r => r.z === z), c = rs.reduce((a, r) => a + r.c, 0), n = rs.reduce((a, r) => a + r.n, 0);
-    return {z, name: ZONES[z].name, e: ZONES[z].e, c: Math.max(c, S.quiz[z] || 0), n: Math.max(n, S.quiz[z] || 0), acc: n ? c / n : null}; });
+  const zones = [1, 2, 3, 4].map(z => { const rs = rows.filter(r => r.z === z), c = S.quiz[z] || 0;
+    const n = Math.max(st.zTry?.[z] ?? rs.reduce((a, r) => a + r.n, 0), c);
+    return {z, name: ZONES[z].name, e: ZONES[z].e, c, n, acc: n ? c / n : null}; });
   const enough = rows.filter(r => r.n >= 5);
   const weak = enough.filter(r => r.acc < .8).sort((a, b) => a.acc - b.acc).slice(0, 3);
   const strong = enough.filter(r => r.acc >= .8).sort((a, b) => b.acc - a.acc || b.c - a.c).slice(0, 3);
@@ -43,7 +44,7 @@ function learnDash(){
       <div><div class="db-sec">💪 더 연습하면 좋은 주제</div>${D.weak.length ? D.weak.map(r => `<div class="db-tip no">${r.name} <small>${r.g} · ${pct(r.acc)}</small></div>`).join('') : '<div class="db-tip">아직 없어요. 주제마다 5문제 이상 풀면 알려 줘요.</div>'}</div>
       <div><div class="db-sec">⭐ 잘하는 주제</div>${D.strong.length ? D.strong.map(r => `<div class="db-tip ok">${r.name} <small>${r.g} · ${pct(r.acc)}</small></div>`).join('') : '<div class="db-tip">문제를 더 풀면 나타나요.</div>'}</div>
     </div>
-    <div class="db-sec">최근 14일 푼 문제</div>
+    <div class="db-sec">최근 14일 학습 시도</div>
     <div class="db-days">${D.last.map(x => `<div><i style="height:${Math.round(x.n / maxDay * 100)}%"></i><small>${x.d}</small><b>${x.n || ''}</b></div>`).join('')}</div>
     <div class="db-sec">배우는 힘</div>
     <div class="db-tiles sm">${tile('🪜', D.scaf, '한 단계씩 정답')}${tile('🧑‍🏫', D.guide, '같이 풀어요')}${tile('🌱', D.down, '기초 다지기 정답')}${tile('🪀', D.comeback, '다시 맞힌 문제')}</div>
@@ -51,7 +52,7 @@ function learnDash(){
       <table class="db-tab"><tr><th>구역</th><th>주제</th><th>학년</th><th>맞힘/푼 수</th><th>정답률</th><th></th></tr>
       ${D.rows.map(r => `<tr class="${r.cur ? 'cur' : ''}"><td>${ZONES[r.z].e}</td><td>${r.name}</td><td>${r.g}</td><td>${r.c}/${r.n}</td><td>${pct(r.acc)}</td><td>${bar(r.acc, 100)} <small>${accLabel(r)}</small></td></tr>`).join('')}</table></details>
     <div class="db-btns"><button class="mbtn" id="db-png">🖼️ 그림으로 저장</button><button class="mbtn sub" id="db-csv">📄 표로 저장 (CSV)</button><button class="mbtn sub" id="db-txt">📋 글로 복사</button></div>
-    <p class="db-note">저장한 그림을 선생님이 알려 주신 곳(패들렛 등)에 올려요. 정답률은 이 기능이 생긴 뒤부터 센 기록이에요.</p>`;
+    <p class="db-note">저장한 그림을 선생님이 알려 주신 곳(패들렛 등)에 올려요. 상단 정답률은 일반 주제 문제의 기록이고, 구역별 기록은 단계 풀이도 포함해요. 학습 시도에는 같이 풀어요의 빈칸 제출도 포함해요.</p>`;
   const m = modal(html, 'wide dash');
   m.querySelector('#db-png').onclick = () => dashPNG(D);
   m.querySelector('#db-csv').onclick = () => dashCSV(D);
@@ -74,7 +75,7 @@ function dashCSV(D){
   const q = v => `"${String(v).replace(/"/g, '""')}"`;
   const lines = [['이름', '날짜', '구역', '주제', '학년', '맞힌 수', '푼 수', '정답률'].map(q).join(',')];
   D.rows.forEach(r => lines.push([D.name, D.date, ZONES[r.z].name, r.name, r.g, r.c, r.n, pct(r.acc)].map(q).join(',')));
-  lines.push(''); lines.push([D.name, D.date, '합계', '맞힌 문제', '', D.total, D.tn, pct(D.acc)].map(q).join(','));
+  lines.push(''); lines.push([D.name, D.date, '합계', '일반 주제 문제', '', D.tc, D.tn, pct(D.acc)].map(q).join(','));
   lines.push([D.name, D.date, '문장제', '혹한 챌린지', '', D.word, D.wordTry, D.wordTry ? pct(D.word / D.wordTry) : '-'].map(q).join(','));
   dashSave(new Blob(['﻿' + lines.join('\r\n')], {type: 'text/csv'}), `수학의숲_현황_${D.name}_${D.date}.csv`);
 }
@@ -100,7 +101,7 @@ function dashPNG(D){
   (D.strong.length ? D.strong : [{name: '문제를 더 풀면 나타나요', acc: null, g: ''}]).forEach((r, i) => { R(40, 386 + i*40, 480, 32, 10, '#e6f8ef'); T(`${r.name}${r.acc !== null ? `  ${pct(r.acc)}` : ''}`, 54, 408 + i*40, 17, '#1f7a4c', 800); });
   (D.weak.length ? D.weak : [{name: '아직 없어요', acc: null, g: ''}]).forEach((r, i) => { R(560, 386 + i*40, 480, 32, 10, '#fff0f0'); T(`${r.name}${r.acc !== null ? `  ${pct(r.acc)}` : ''}`, 574, 408 + i*40, 17, '#b42318', 800); });
   // 최근 14일
-  T('최근 14일 푼 문제', 40, 538, 20, '#1f3d6b', 900); const mx = Math.max(1, ...D.last.map(d => d.n));
+  T('최근 14일 학습 시도', 40, 538, 20, '#1f3d6b', 900); const mx = Math.max(1, ...D.last.map(d => d.n));
   D.last.forEach((d, i) => { const px = 40 + i*72, h = Math.round(d.n / mx * 70); R(px + 14, 624 - h, 40, Math.max(h, 2), 6, d.n ? '#60a5fa' : '#cbd5e1'); T(d.d, px + 34, 646, 13, '#55678f', 700, 'center'); if(d.n) T(String(d.n), px + 34, 618 - h, 13, '#1e2b4d', 800, 'center'); });
   // 배우는 힘
   T(`배우는 힘   🪜 한 단계씩 ${D.scaf}   🧑‍🏫 같이 풀어요 ${D.guide}   🌱 기초 다지기 ${D.down}   🪀 다시 맞힘 ${D.comeback}`, 40, 690, 18, '#1e2b4d', 800);

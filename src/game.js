@@ -1055,9 +1055,14 @@ function bulkHarvest(){
 
 // ---------- 퀴즈 ----------
 let session = null;
-// ⚠️ 임시 테스트 모드: 객관식 정답은 항상 1번, 주관식은 1을 써도 정답. 배포 전에 false로!
-const TEST_EASY = true;
-function shuffledQ(q){ const idx = TEST_EASY ? [q.a, ...q.o.map((_,i)=>i).filter(i => i !== q.a)] : q.o.map((_,i)=>i).sort(()=>Math.random()-.5); return {q:q.q, o:idx.map(i=>q.o[i]), a:idx.indexOf(q.a), exp:q.exp, tag:q.tag, tid:q.tid, wk:q.wk, scaf:q.scaf, input:q.input, ans:q.ans}; }
+// 실제 학습에서는 정답을 섞고, 입력한 답을 계산 결과와 비교해요.
+const TEST_EASY = false;
+function shuffledQ(q){
+  const idx = q.o.map((_, i) => i);
+  if(TEST_EASY){ idx.splice(q.a, 1); idx.unshift(q.a); }
+  else for(let i = idx.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  return {...q, o: idx.map(i => q.o[i]), a: idx.indexOf(q.a)};
+}
 // 문제는 math.js가 숫자를 바꿔 가며 그때그때 새로 만들어요
 // id가 'S:주제'면 그 주제의 단계 문제(work.js)를 내요
 function nextQ(zone, id){
@@ -1119,7 +1124,7 @@ function askZone(){
   m.querySelector('#qexit').onclick = () => m.close();
   scratchPad(m, 'z' + session.zone, z.pad);
   const judge = ok => {
-    logTry(q.tid, ok);
+    logTry(q.tid, session.zone);
     if(ok){
       sndOK(); const zone = session.zone; ladderTry(q.tid, true);
       { const id = q.tid || ''; S.stats.topic = S.stats.topic || {}; if(id.startsWith('S:')) S.stats.scaf++; else if(id) S.stats.topic[id] = (S.stats.topic[id] || 0) + 1;
@@ -1160,7 +1165,7 @@ function askZone(){
   });
 }
 // ---------- 🧑‍🏫 같이 풀기 ----------
-// 세로셈·계산 과정의 빈칸을 처음부터 하나씩, 단계마다 설명을 보며 채워요. 틀리면 정답을 보여 주고 다음 칸으로.
+// 세로셈·계산 과정의 빈칸을 처음부터 하나씩 채워요. 두 번 틀리면 정답을 보여 주고, 직접 맞게 써야 다음 칸으로.
 // 다 채우면 새 숫자로 한 칸 문제(🪜)를 다시 풀고, 맞히면 원래 문제로 돌아가요.
 function askGuide(){
   const base = session.drill.slice(2), gd = WORK.guide(base), t = MATH.topic(base), z = ZONES[session.zone], zoneG = session.zone;
@@ -1199,8 +1204,9 @@ function askGuide(){
   };
   const finish = () => {
     document.removeEventListener('keydown', onKey); m.remove();
-    // 보상: 스스로 채운 칸 수만큼 그 구역 자원 (적어도 1개), 하나도 안 틀리면 골드도
+    // 단계 수·오답 횟수와 관계없이 끝까지 채웠을 때 한 번 보상해요.
     const amt = 2, gold = 5; // 끝까지 채우면 자원 2개 + 5G로 고정 (틀린 뒤 나오는 풀이라 일반 문제보다 많지 않게)
+    logZoneTry(zoneG);
     S.quiz[zoneG]++; S.stats.correct++; // 같이 풀어요를 끝내면 한 문제 맞힌 것으로 세요 (퀘스트·업적에 반영)
     S.res[z.res] += amt; S.gold += gold; S.stats.guide++; if(!miss) S.stats.guidePerfect++; (S.stats.guideKinds = S.stats.guideKinds || {})[base] = 1;
     if(session){ session.got += amt; session.gold += gold; } sndFan(); afterChange(false);
@@ -1218,7 +1224,17 @@ function askGuide(){
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 function logDay(){ const D = S.stats.days = S.stats.days || {}, t = today(); D[t] = (D[t] || 0) + 1;
   const ks = Object.keys(D).sort(); while(ks.length > 60) delete D[ks.shift()]; }
-function logTry(tid){ logDay(); if(!tid || /^[SG]:/.test(tid)) return; const T = S.stats.tTry = S.stats.tTry || {}; T[tid] = (T[tid] || 0) + 1; }
+function logZoneTry(zone){
+  const Z = S.stats.zTry = S.stats.zTry || {};
+  for(const z of [1, 2, 3, 4]) if(Z[z] === undefined){
+    // 이전 저장에는 구역별 시도가 없어요. 기존 주제 기록으로 초기값만 추정해요.
+    // 네 구역을 함께 초기화해 새로 푼 다른 구역의 선행 문제를 과거 기록으로 오인하지 않아요.
+    const old = (TOPICS[z] || []).filter(t => t.w > 0).reduce((n, t) => n + ((S.stats.tTry || {})[t.id] || 0), 0);
+    Z[z] = Math.max(old, S.quiz[z] || 0);
+  }
+  Z[zone]++;
+}
+function logTry(tid, zone){ logDay(); logZoneTry(zone); if(!tid || /^[SG]:/.test(tid)) return; const T = S.stats.tTry = S.stats.tTry || {}; T[tid] = (T[tid] || 0) + 1; }
 function explain(q, next){
   const wk = q.scaf ? '' : WORK.show(q.wk);
   const m = modal(`<h2>❌ 아쉬워요!</h2><p style="font-size:15px;margin-bottom:8px">정답: <b>${q.o[q.a]}</b></p>${wk}<div class="${wk ? 'exp-small' : ''}" style="line-height:1.7;margin-bottom:14px;word-break:keep-all">${q.exp}</div><button class="mbtn" id="nx">다음 문제 ▶</button>`, '', () => { if(next && !m._n) { session = null; render(); } });
