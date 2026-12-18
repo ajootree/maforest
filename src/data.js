@@ -153,8 +153,8 @@ const ITEMS = [
   {id:'icebox',cat:'craft',name:'블록 얼음틀',e:'🧊',w:2,d:2,h:34,c:['#5fb3b3','#3f8a8a','#2f7070'],cost:{gold:180,frac:40},unlockQ:'q_icebox',env:20,desc:'도형 조각 3개를 전개도처럼 접어 얼리면 🧊직육면체 블록 1개!',recipe:{inp:{shape:3},out:'block',n:1,time:15}},
   {id:'loom',cat:'craft',name:'무늬 베틀',e:'🧶',w:2,d:2,h:32,c:['#c9d4ee','#9aa8cc','#8090b8'],cost:{gold:240,card:10,bead:3,potion:3,block:3},unlockQ:'q_loom',env:20,desc:'규칙 카드 3장의 규칙대로 짜면 🧶무늬 천 1장이 나와요.',recipe:{inp:{card:3},out:'cloth',n:1,time:18}},
   // 발전 시설
-  {id:'lantern',cat:'power',name:'별빛 등불',e:'🏮',w:2,d:2,h:22,c:['#7a5c3e','#5e4630','#4b3826'],cost:{gold:360},unlockQ:'q_power',env:20,desc:'수 조각 10 + 직육면체 블록 5를 넣으면 💡빛 80.',gen:{inp:{num:10,block:5},light:80}},
-  {id:'windmill',cat:'power',name:'봄바람 풍차',e:'🌬️',w:2,d:2,h:40,c:['#b98d5e','#8f6a44','#775634'],cost:{gold:420},unlockQ:'q_power',env:20,desc:'수 조각 5 + 분수 조각 5 + 무늬 천 1을 넣으면 💡빛 80. 무늬 천이 날개가 돼요!',gen:{inp:{num:5,frac:5,cloth:1},light:80}},
+  {id:'lantern',cat:'power',name:'별빛 등불',e:'🏮',w:2,d:2,h:22,c:['#7a5c3e','#5e4630','#4b3826'],cost:{gold:360},unlockQ:'q_power',env:20,desc:'수 조각 5 + 직육면체 블록 3을 넣으면 💡빛 100.',gen:{inp:{num:5,block:3},light:100}},
+  {id:'windmill',cat:'power',name:'봄바람 풍차',e:'🌬️',w:2,d:2,h:40,c:['#b98d5e','#8f6a44','#775634'],cost:{gold:420},unlockQ:'q_power',env:20,desc:'수 조각 4 + 분수 조각 3 + 무늬 천 1을 넣으면 💡빛 100. 무늬 천이 날개가 돼요!',gen:{inp:{num:4,frac:3,cloth:1},light:100}},
   {id:'worldtree',cat:'power',name:'잠든 세계수',e:'🌲',w:4,d:3,h:10,c:['#7a5c3e','#5e4630','#4b3826'],cost:{gold:600},unlockQ:'q_tree',env:200,desc:'빛 1000을 모으면 꼭대기 별이 켜져요. 그다음 식량과 성장 물약으로 따스한 기운을 불어넣어요.'},
   // 농사·채집
   {id:'greenhouse',cat:'farm',name:'온실 타일',e:'🏡',bed:true,w:2,d:2,h:0,tile:true,c:['#5b8f86','#4a7a72','#3f6a63'],cost:{gold:90},unlockQ:'q_green',env:5,desc:'씨앗을 심으면 🥬겨울 채소가 자라요. 낮에는 2배 빨리!'},
