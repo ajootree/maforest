@@ -158,12 +158,18 @@ for (const grade of [3, 4, 5, 6]) {
   assert(M.check('2과 1/3', {ans:M.F(7,3)}).ok);
   assert(M.check('0.75', {ans:M.F(3,4)}).ok);
   for(const bad of ['', '1/0', '1..2', 'abc']) assert(!M.check(bad, {ans:M.F(1)}).ok);
-  vm.runInContext(game.slice(game.indexOf('const TEST_EASY'), game.indexOf('const STREAK_GOLD')) + '\nthis.play = {shuffledQ,nextOX,TEST_EASY};', c);
-  assert.equal(c.play.TEST_EASY, false, 'answer bypass enabled');
+  const quizSource = game.slice(game.indexOf('const TEST_EASY'), game.indexOf('const STREAK_GOLD'));
+  const playMode = enabled => vm.runInContext('this.play = (() => {' + quizSource.replace(/const TEST_EASY = (?:true|false);/, 'const TEST_EASY = ' + enabled + ';') + '\nreturn {shuffledQ,nextOX,TEST_EASY};})();', c);
+  playMode(false);
   const positions = [0,0,0,0];
   for(let i=0;i<20000;i++) { const q=c.play.shuffledQ({q:'test',o:['wrong0','right','wrong2','wrong3'],a:1}); assert.equal(q.o[q.a],'right'); positions[q.a]++; }
   for(const n of positions) assert(Math.abs(n/20000-.25)<.02, 'biased answer positions');
   const oxAnswers = new Set(); for(let i=0;i<100;i++) oxAnswers.add(c.play.nextOX(1).a); assert.equal(oxAnswers.size,2);
+  playMode(true);
+  assert.equal(c.play.shuffledQ({o:['wrong','right','other'],a:1}).a,0);
+  assert.equal(c.play.shuffledQ({o:['wrong','right','other'],a:1}).o[0],'right');
+  assert.equal(c.play.nextOX(1).a,0);
+  playMode(false);
   vm.runInContext('let session; const S = {name:"test",quiz:{1:0,2:0,3:0,4:0},achs:{},stats:{comeback:0,topic:{},tTry:{},days:{}}};\n' + game.slice(game.indexOf('function ladderTry'), game.indexOf('function askZone')) + '\nthis.lad = {set:s=>session=s,get:()=>session,try:ladderTry,stats:S.stats};', c);
   const id = grade===3?'add3':grade===4?'mul':grade===5?'fadd':'fdiv2';
   const fresh = () => ({zone:1,drill:null,mode:'',path:[],fails:{}});

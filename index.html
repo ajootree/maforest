@@ -5432,8 +5432,8 @@ function bulkHarvest(){
 
 // ---------- 퀴즈 ----------
 let session = null;
-// 실제 학습에서는 정답을 섞고, 입력한 답을 계산 결과와 비교해요.
-const TEST_EASY = false;
+// 테스트 편의 모드: 객관식 첫 번째·OX는 O, 입력형은 1도 정답으로 처리해요.
+const TEST_EASY = true;
 function shuffledQ(q){
   const idx = q.o.map((_, i) => i);
   if(TEST_EASY){ idx.splice(q.a, 1); idx.unshift(q.a); }
